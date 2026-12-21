@@ -32,8 +32,8 @@ const config: Config = {
           canvas: '#F5F5F7',
           surface: '#FFFFFF',
           darkCanvas: '#000000',
-          darkSurface: '#1D1D1F',
-          darkElevated: '#2C2C2E',
+          darkSurface: '#151517',
+          darkElevated: '#222225',
           ink: '#1D1D1F',
           inkSecondary: '#6E6E73',
           inkTertiary: '#86868B',
@@ -44,18 +44,18 @@ const config: Config = {
         },
       },
       borderRadius: {
-        bento: '1.5rem',
+        bento: '1.625rem',
         sheet: '1.75rem',
       },
       boxShadow: {
         'apple-card':
-          '0 1px 2px rgba(0, 0, 0, 0.03), 0 8px 24px -8px rgba(0, 0, 0, 0.06)',
+          '0 1px 2px rgba(0, 0, 0, 0.03), 0 10px 28px -10px rgba(0, 0, 0, 0.06)',
         'apple-card-hover':
-          '0 4px 12px rgba(0, 0, 0, 0.05), 0 20px 40px -12px rgba(0, 0, 0, 0.12)',
+          '0 4px 14px rgba(0, 0, 0, 0.05), 0 22px 44px -14px rgba(0, 0, 0, 0.11)',
         'apple-dark-card':
-          '0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 12px 32px -12px rgba(0, 0, 0, 0.65)',
+          '0 1px 0 rgba(255, 255, 255, 0.06) inset, 0 16px 36px -14px rgba(0, 0, 0, 0.78)',
         'apple-sheet':
-          '0 24px 80px -12px rgba(0, 0, 0, 0.28), 0 4px 16px rgba(0, 0, 0, 0.08)',
+          '0 28px 90px -14px rgba(0, 0, 0, 0.3), 0 6px 20px rgba(0, 0, 0, 0.09)',
       },
     },
   },

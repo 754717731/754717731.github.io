@@ -1,21 +1,23 @@
 {
-  "schemaVersion": "1.0.0",
+  "schemaVersion": "2.0.0",
   "generatedAt": "2026-12-21",
   "profile": {
-    "name": "flyingcx",
-    "handle": "@flyingcx",
-    "role": "全栈工程 · AI Agent · 科研探索者",
-    "headline": "以克制的设计，构建清晰而持久的数字系统。",
-    "subheadline": "这里汇聚我持续推进的开源工具、AI 智能体实验与工程化项目——每个想法都配有可追踪的里程碑、核心指标与下一步行动。",
-    "location": "China · UTC+8",
-    "availability": "持续迭代中",
-    "currentFocus": "聚焦多智能体协作编排与极简个人数字工作台建设",
+    "handle": "flyingcx",
+    "displayName": "flyingcx",
+    "title": "AI Security · Weight-Space Programming · Computer Vision · Multi-Agent Infra",
+    "headline": "在权重空间与系统边界，构建可审计的智能工程。",
+    "subheadline": "聚焦 AI 安全、大模型权重空间编程（WSP）、遥感视觉检测与多智能体基础设施。这里收录了 20 个真实项目——包含实时完成度、核心实验指标、里程碑轨迹，以及每一个暂停项目的重启坐标。",
+    "affiliation": "AI Security & Intelligent Systems Researcher",
+    "location": "Shanghai · UTC+8",
+    "availability": "持续探索与迭代中",
+    "currentFocus": "WSP Brain Map 二期控制变量网格消融 · DuanYun 端云协同防御曲线收口",
     "githubUrl": "https://github.com/flyingcx",
-    "focusAreas": [
-      "AI / Agent 系统",
-      "开发者效率工具",
-      "科研与算法实验",
-      "极简前端体验"
+    "tags": [
+      "AI Security",
+      "Weight-Space Programming",
+      "LLM Forensics",
+      "Computer Vision",
+      "Multi-Agent Infra"
     ],
     "socials": [
       {
@@ -25,251 +27,776 @@
       }
     ]
   },
+  "categories": [
+    {
+      "id": "ai-research",
+      "name": "前沿 AI 科研",
+      "nameEn": "AI Research & LLM Security",
+      "description": "权重空间编程、模型安全取证、训练动力学与端云协同安全。"
+    },
+    {
+      "id": "vision-remote-sensing",
+      "name": "计算机视觉与遥感",
+      "nameEn": "Computer Vision & Remote Sensing",
+      "description": "SAR 船舶检测、遥感融合网络与图像修复。"
+    },
+    {
+      "id": "agent-infra",
+      "name": "多智能体基础设施",
+      "nameEn": "Agent Infra & Developer Tools",
+      "description": "Agent 编排、可观测性、任务看板与生产力工具。"
+    },
+    {
+      "id": "fullstack-hardware",
+      "name": "全栈应用与硬件",
+      "nameEn": "Full-Stack Apps, Comms & Hardware",
+      "description": "地图应用、卫星通信仿真、NPU/FPGA 与机器人编舞。"
+    }
+  ],
   "projects": [
     {
-      "id": "apple-bento-personal-site",
-      "name": "Personal Website & Progress Hub",
-      "tagline": "Apple 极简 Bento 风格个人主页与全量项目进度矩阵",
-      "summary": "融合开源 Bento Grid 卡片架构与 Apple 官网级视觉规范打造的纯静态个人主页，支持亮暗双色切换、多维度项目筛选、进度可视化以及 macOS 风格 Sheet 详情抽屉，通过 GitHub Pages 与 Cloudflare Pages 实现零成本自动化发布。",
-      "domain": "前端与设计系统",
+      "id": "wsp-brain-map",
+      "title": "WSP Brain Map",
+      "titleEn": "Agentic WSP Brain Map",
+      "subtitle": "大模型权重空间白盒大脑皮层图谱",
+      "category": "ai-research",
       "status": "active",
-      "progress": 82,
+      "statusText": "进行中",
+      "progress": 70,
+      "updatedAt": "2026-12",
       "featured": true,
-      "bentoSize": "wide",
       "accent": "blue",
-      "repoUrl": "https://github.com/flyingcx/personal-website",
-      "techStack": ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
+      "priority": 100,
+      "heroMetric": {
+        "value": "12–75 ppm",
+        "label": "低秩稀疏参数电路"
+      },
+      "summary": "以水×铁四层递进语义和独立盲态子代理绘制大模型权重空间白盒机制图谱，揭示低秩稀疏电路与跨规模涌现相变规律。",
+      "highlights": [
+        "一期 20 位独立盲态子代理完成",
+        "L1–L4 语义层级与正交功能分区",
+        "12–75 ppm 低秩电路与 0.6B→4B 涌现相变",
+        "二期控制变量网格与联立零空间推进中"
+      ],
       "metrics": [
-        { "label": "首屏静态体积", "value": "< 120 KB", "detail": "Gzip 压缩后" },
-        { "label": "部署成本", "value": "¥0 / 月", "detail": "GitHub Pages + CF Pages" },
-        { "label": "路径兼容", "value": "100%", "detail": "base: './' 零 404" }
+        { "label": "独立盲态代理", "value": "20 位" },
+        { "label": "稀疏参数电路", "value": "12–75 ppm" },
+        { "label": "覆盖模型规模", "value": "0.6B → 4B" }
       ],
-      "timeline": [
-        {
-          "date": "2026-12-21",
-          "title": "完成开源选型与 Apple Bento 底座搭建",
-          "description": "落地毛玻璃顶栏、Bento 聚焦区、全量进度矩阵与 Sheet 详情抽屉。",
-          "completed": true
-        },
-        {
-          "date": "2026-12-22",
-          "title": "接入真实全量项目目录数据",
-          "description": "将本地全量项目扫描与结构化进度 JSON 无缝同步至站点数据源。",
-          "completed": false
-        },
-        {
-          "date": "2026-12-24",
-          "title": "启用 GitHub Actions 自动上线",
-          "description": "推送即自动构建并发布至 flyingcx.github.io 免费 HTTPS 域名。",
-          "completed": false
-        }
+      "techStack": ["Python", "PyTorch", "Qwen3", "Weight-Space Programming"],
+      "milestones": [
+        { "title": "一期 20 代理盲测与皮层分区", "done": true },
+        { "title": "控制变量网格消融（Exp1–Exp3）", "done": false, "current": true },
+        { "title": "跨架构联立零空间验证与定稿", "done": false }
       ],
-      "blockers": [
-        "待接入下一阶段生成的真实全量项目元数据（site_data.json）"
-      ],
-      "nextSteps": [
-        "合并项目盘点分支产出的真实数据与标签体系",
-        "开启仓库 GitHub Pages（GitHub Actions 模式）完成首次线上发布"
-      ],
-      "updatedAt": "2026-12-21",
-      "startedAt": "2026-12-20",
-      "priority": 100
+      "nextStepOrBlocker": "完成 Exp1–Exp3 控制变量网格实验，补齐跨架构矩阵与高功效盲测。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/wsp-brain-map"
     },
     {
-      "id": "multi-agent-orchestrator",
-      "name": "Agent Workflow Studio",
-      "tagline": "面向复杂研发任务的多智能体并行编排与评测工作台",
-      "summary": "围绕 Git worktree 隔离、任务有向无环图（DAG）拆分与自动验收机制设计的个人多智能体实验框架，用于将调研、实现、测试与文档任务安全地分发给不同专长模型并行执行。",
-      "domain": "AI / Agent",
+      "id": "duanyun",
+      "title": "DuanYun",
+      "titleEn": "DuanYun Cloud-Edge Security",
+      "subtitle": "端云协同大模型隐蔽权重劫持与带宽感知抽检防御",
+      "category": "ai-research",
       "status": "active",
-      "progress": 68,
+      "statusText": "进行中",
+      "progress": 80,
+      "updatedAt": "2026-12",
       "featured": true,
-      "bentoSize": "standard",
       "accent": "indigo",
-      "repoUrl": "https://github.com/flyingcx",
-      "techStack": ["Python", "TypeScript", "Git Worktree", "JSON Schema"],
+      "priority": 98,
+      "heroMetric": {
+        "value": "42 / 42",
+        "label": "端到端事实命中验证"
+      },
+      "summary": "基于 Minions/MinionS 的端云协同安全研究，系统刻画端侧稀疏权重干预引发的云端级联放大效应，并构建低带宽静态指纹与运行时抽检双层防线。",
+      "highlights": [
+        "Qwen3-4B 端侧完整实验闭环",
+        "端侧静态指纹与运行时抽检双层防线",
+        "带宽—安全 Pareto 曲线已形成",
+        "面向 ICCN 2027 / IEEE INFOCOM Workshop"
+      ],
       "metrics": [
-        { "label": "并行加速比", "value": "2.8×", "detail": "多模块开发基准" },
-        { "label": "隔离成功率", "value": "100%", "detail": "独立分支零冲突" }
+        { "label": "端到端事实命中", "value": "42/42" },
+        { "label": "端侧模型", "value": "Qwen3-4B" },
+        { "label": "目标投稿", "value": "ICCN 2027" }
       ],
-      "timeline": [
-        {
-          "date": "2026-11-12",
-          "title": "完成任务派发协议与状态机原型",
-          "description": "定义标准化的任务单、阻塞升级与交付回报结构。",
-          "completed": true
-        },
-        {
-          "date": "2026-12-08",
-          "title": "引入自动质量门禁与构建校验",
-          "description": "支持分支合并前自动运行类型检查与静态打包验证。",
-          "completed": true
-        },
-        {
-          "date": "2027-01-10",
-          "title": "补充可视化时间轴回放",
-          "description": "追踪每个子任务耗时、Token 成本与最终改动文件清单。",
-          "completed": false
-        }
+      "techStack": ["Python", "Minions", "Qwen3-4B", "Cloud-Edge Systems"],
+      "milestones": [
+        { "title": "Minions 端云协议复现", "done": true },
+        { "title": "WSP 隐蔽劫持链路接入", "done": true },
+        { "title": "防御 Pareto 曲线与统计检验收口", "done": false, "current": true }
       ],
-      "blockers": [
-        "跨分支大文件冲突的半自动裁决体验仍需打磨"
-      ],
-      "nextSteps": [
-        "补充端到端回归测试集",
-        "输出轻量 CLI 报告导出能力"
-      ],
-      "updatedAt": "2026-12-18",
-      "startedAt": "2026-10-15",
-      "priority": 92
+      "nextStepOrBlocker": "完成跨协议泛化评估、补充统计显著性检验并整理投稿材料。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/duanyun"
     },
     {
-      "id": "eval-bench-suite",
-      "name": "Local LLM Eval Bench",
-      "tagline": "可复现的本地大模型推理与评测基准套件",
-      "summary": "面向代码生成与结构化信息抽取场景的轻量级本地评测管线，提供统一的数据集切分、确定性打分器以及 Markdown/HTML 对比报表输出，确保不同提示词与模型版本间的横向对比客观可追溯。",
-      "domain": "科研与算法",
-      "status": "milestone_done",
-      "progress": 100,
+      "id": "wsp-sec-forensics",
+      "title": "WSP-Sec Forensics",
+      "titleEn": "WSP-Sec Zero-Baseline Forensics",
+      "subtitle": "端侧零反传耐量化手术与无基座静态权重取证",
+      "category": "ai-research",
+      "status": "milestone",
+      "statusText": "阶段里程碑",
+      "progress": 90,
+      "updatedAt": "2026-12",
       "featured": true,
-      "bentoSize": "standard",
       "accent": "emerald",
-      "repoUrl": "https://github.com/flyingcx",
-      "techStack": ["Python", "PyTorch", "SQLite", "Pandas"],
+      "priority": 96,
+      "heroMetric": {
+        "value": "AUROC 1.000",
+        "label": "纯 CPU 7.4s 无基座取证"
+      },
+      "summary": "研究 35 秒级零反传权重手术、INT8/NF4 量化存活机制，以及无需原始基座权重的纯 CPU 静态物理取证方法。",
+      "highlights": [
+        "35 秒级零反传耐 INT8/NF4 复现",
+        "良性微调洗白留疤现象已归纳",
+        "纯 CPU 无基座检测在野生模型上 AUROC=1.000",
+        "完整阶段报告与可视化演示台已形成"
+      ],
       "metrics": [
-        { "label": "内置评测任务", "value": "14 组", "detail": "覆盖代码与推理" },
-        { "label": "复现偏差", "value": "< 0.3%", "detail": "固定随机种子" }
+        { "label": "CPU 取证耗时", "value": "7.4 s" },
+        { "label": "野生模型 AUROC", "value": "1.000" },
+        { "label": "误报率 FPR", "value": "0%" }
       ],
-      "timeline": [
-        {
-          "date": "2026-09-04",
-          "title": "统一评测 Runner 与缓存层",
-          "description": "所有模型权重与临时缓存严格隔离至非系统盘目录。",
-          "completed": true
-        },
-        {
-          "date": "2026-10-29",
-          "title": "发布 v1.0 阶段成果与对比报告模板",
-          "description": "完成 6 组主流开源模型的基线数据采集与归档。",
-          "completed": true
-        }
+      "techStack": ["Python", "PyTorch", "INT8/NF4", "Weight Forensics"],
+      "milestones": [
+        { "title": "四闸门攻防实验闭环", "done": true },
+        { "title": "跨架构量化存活复现", "done": true },
+        { "title": "公开复现包与论文整理", "done": false, "current": true }
       ],
-      "blockers": [],
-      "nextSteps": [
-        "按需扩展多模态图表理解评测子集"
-      ],
-      "updatedAt": "2026-11-02",
-      "startedAt": "2026-08-20",
-      "priority": 85
+      "nextStepOrBlocker": "将演示台与报告转为可公开复现实验包，补充边界样本测试。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/wsp-sec-forensics"
     },
     {
-      "id": "disk-guard-cli",
-      "name": "DriveGuard Env CLI",
-      "tagline": "Windows 开发环境零系统盘污染缓存守护工具",
-      "summary": "一键检测并重定向 npm、pip、HuggingFace、PyTorch、Docker 与系统临时目录到非系统盘的轻量命令行工具，提供健康度体检报告与 PowerShell Profile 自动注入。",
-      "domain": "开发者工具",
-      "status": "milestone_done",
-      "progress": 95,
+      "id": "ai-token-monitor",
+      "title": "AI Token Monitor for Orca",
+      "titleEn": "AI Token Monitor for Orca",
+      "subtitle": "本地只读多模型 Token 遥测与 Worker 拓扑插件",
+      "category": "agent-infra",
+      "status": "completed",
+      "statusText": "已完成",
+      "progress": 100,
+      "updatedAt": "2026-12",
+      "featured": true,
+      "accent": "emerald",
+      "priority": 94,
+      "heroMetric": {
+        "value": "v2.0.0",
+        "label": "公开发布 · 只读遥测插件"
+      },
+      "summary": "Orca trusted-worker 插件，完全通过本地只读文件解析实现多模型 Token 消耗统计、12 分钟实时 RPM 趋势微图与父子 Worker 拓扑树。",
+      "highlights": [
+        "v2.0.0 正式版已公开发布",
+        "12 分钟实时 RPM 微型趋势图",
+        "父子 Worker 多层级拓扑树",
+        "严格本地文件只读访问、零网络上传"
+      ],
+      "metrics": [
+        { "label": "发布版本", "value": "v2.0.0" },
+        { "label": "访问模式", "value": "本地只读" },
+        { "label": "完成状态", "value": "100%" }
+      ],
+      "techStack": ["TypeScript", "Orca Plugin", "SQLite", "HTML"],
+      "milestones": [
+        { "title": "多源只读日志遥测引擎", "done": true },
+        { "title": "父子 Worker 拓扑树与 RPM 趋势图", "done": true },
+        { "title": "v2.0.0 公开发布", "done": true }
+      ],
+      "nextStepOrBlocker": "持续维护 Orca 新版本兼容性与开发者文档。",
+      "repoUrl": "https://github.com/zosea231/ai-token-monitor",
+      "repoVisibility": "public",
+      "suggestedRepoUrl": null
+    },
+    {
+      "id": "h-deim",
+      "title": "H-DEIM / SAR-Ship-DEIM",
+      "titleEn": "H-DEIM / SAR-Ship-DEIM",
+      "subtitle": "面向 SAR 船舶检测的改进 DEIM 架构与论文工程",
+      "category": "vision-remote-sensing",
+      "status": "paused",
+      "statusText": "搁置待拾起",
+      "progress": 85,
+      "updatedAt": "2026-11",
+      "featured": true,
+      "accent": "amber",
+      "priority": 92,
+      "heroMetric": {
+        "value": "+4.88pp",
+        "label": "HRSID AP 相对基线增益"
+      },
+      "summary": "面向复杂海况 SAR 遥感船舶检测的 DEIM 架构改进工程，已完成 HRSID/SSDD/SRDD 三数据集实验链路与 v16 论文手稿，当前暂停于跨数据集定稿复测前。",
+      "highlights": [
+        "HRSID / SSDD / SRDD 三数据集实验链路",
+        "论文手稿已迭代至 v16",
+        "HRSID AP 相对基线提升 +4.88pp",
+        "暂停于跨数据集统一配置定稿投稿前"
+      ],
+      "metrics": [
+        { "label": "HRSID AP 增益", "value": "+4.88pp" },
+        { "label": "手稿版本", "value": "v16" },
+        { "label": "覆盖数据集", "value": "3 套" }
+      ],
+      "techStack": ["Python", "PyTorch", "DEIM", "SAR"],
+      "milestones": [
+        { "title": "多数据集架构改进与消融实验", "done": true },
+        { "title": "论文手稿迭代至 v16", "done": true },
+        { "title": "跨数据集统一配置复测与定稿", "done": false, "current": true }
+      ],
+      "nextStepOrBlocker": "统一 batch / AMP / seed 完成跨数据集复测，随后锁定最终表格与投稿决策。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/h-deim"
+    },
+    {
+      "id": "uniseal",
+      "title": "UniSeal / Mental Seals",
+      "titleEn": "UniSeal / Mental Seals",
+      "subtitle": "权重空间思想钢印与精确零空间保留",
+      "category": "ai-research",
+      "status": "milestone",
+      "statusText": "阶段里程碑",
+      "progress": 90,
+      "updatedAt": "2026-12",
+      "featured": true,
+      "accent": "purple",
+      "priority": 90,
+      "heroMetric": {
+        "value": "0.17 s",
+        "label": "物理门控盲谱瞬时擦除"
+      },
+      "summary": "系统探索大模型权重空间思想钢印注入、LoRA 对称陷阱机制分析、三钢印正交共存，以及秒级线性热卸载与物理门控盲谱擦除。",
+      "highlights": [
+        "三代核心实验体系完整收官",
+        "零提示词自发推荐与 LoRA 对称陷阱分析",
+        "三钢印正交共存零互相干扰",
+        "1.6s 线性热卸载与 0.17s 盲谱擦除"
+      ],
+      "metrics": [
+        { "label": "实验代数", "value": "3 代" },
+        { "label": "线性热卸载", "value": "1.6 s" },
+        { "label": "盲谱擦除", "value": "0.17 s" }
+      ],
+      "techStack": ["Python", "PyTorch", "Linear Algebra", "Model Editing"],
+      "milestones": [
+        { "title": "三代思想钢印实验闭环", "done": true },
+        { "title": "三钢印正交共存与热卸载验证", "done": true },
+        { "title": "公开方法说明与独立复核整理", "done": false, "current": true }
+      ],
+      "nextStepOrBlocker": "提炼公开方法说明文档并补充跨种子独立复核脚本。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/uniseal"
+    },
+    {
+      "id": "dynguard",
+      "title": "DynGuard & FP32 Trajectory Rescue",
+      "titleEn": "DynGuard & FP32 Trajectory Rescue",
+      "subtitle": "训练动力学早期预判与 BF16 精度墙抢救",
+      "category": "ai-research",
+      "status": "milestone",
+      "statusText": "阶段里程碑",
+      "progress": 100,
+      "updatedAt": "2026-12",
       "featured": false,
       "accent": "emerald",
-      "repoUrl": "https://github.com/flyingcx",
-      "techStack": ["PowerShell", "Node.js", "TypeScript"],
+      "priority": 84,
+      "summary": "利用训练早期内部物理探针实现收敛命运三分类预判，并验证零反向传播抢救 BF16 下溢死锁模型的可行路径。",
+      "highlights": [
+        "早期检查点命运三分类 100% 命中",
+        "零反传救活 BF16 下溢死锁模型",
+        "终点精度预测 MAE 3.33pp",
+        "完整阶段报告已完成，进入扩规模规划"
+      ],
       "metrics": [
-        { "label": "释放 C 盘缓存", "value": "38 GB+", "detail": "实测开发环境" },
-        { "label": "支持工具链", "value": "12 项", "detail": "Node / Python / AI" }
+        { "label": "命运三分类", "value": "3/3" },
+        { "label": "终点预测 MAE", "value": "3.33pp" },
+        { "label": "阶段完成度", "value": "100%" }
       ],
-      "timeline": [
-        {
-          "date": "2026-08-14",
-          "title": "完成主流工具链环境变量映射表",
-          "completed": true
-        },
-        {
-          "date": "2026-10-05",
-          "title": "上线体检命令与一键修复脚本",
-          "completed": true
-        }
+      "techStack": ["Python", "PyTorch", "Training Dynamics", "BF16"],
+      "milestones": [
+        { "title": "早期探针盲测验证", "done": true },
+        { "title": "BF16 下溢零反传抢救实验", "done": true },
+        { "title": "跨模型家族扩规模复核", "done": false, "current": true }
       ],
-      "blockers": [],
-      "nextSteps": [
-        "补充图形化托盘提醒（低优先级）"
-      ],
-      "updatedAt": "2026-10-12",
-      "startedAt": "2026-08-01",
-      "priority": 74
+      "nextStepOrBlocker": "扩展至更多模型家族与多种子设置，补充统计显著性评估。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/dynguard"
     },
     {
-      "id": "paper-graph-reader",
-      "name": "PaperGraph Note",
-      "tagline": "本地 Markdown 论文精读与引用关系图谱助手",
-      "summary": "解析 ArXiv PDF 摘要与参考文献脉络，自动生成双链笔记与轻量本地知识图谱，帮助快速梳理细分方向的方法演进路径。",
-      "domain": "科研与算法",
+      "id": "astra-wsp-survey",
+      "title": "Astra Detector Surgery & WSP Survey",
+      "titleEn": "Astra Detector Surgery & WSP Survey",
+      "subtitle": "视觉检测器故障注入修复与 WSP 前沿综述",
+      "category": "ai-research",
+      "status": "active",
+      "statusText": "进行中",
+      "progress": 65,
+      "updatedAt": "2026-12",
+      "featured": false,
+      "accent": "blue",
+      "priority": 82,
+      "summary": "融合视觉检测器自主权重故障修复实验与 122 篇权重空间编程前沿文献综述，沉淀 ChaperoneWeld 等下一代研究假设。",
+      "highlights": [
+        "Astra YOLO 权重故障修复实验框架",
+        "122 篇 WSP 前沿文献与 48 篇核心精读",
+        "形成 ChaperoneWeld 等原创构思",
+        "实验代码与综述版图双线并行维护"
+      ],
+      "metrics": [
+        { "label": "综述条目", "value": "122 篇" },
+        { "label": "核心精读", "value": "48 篇" },
+        { "label": "当前阶段", "value": "假设冻结" }
+      ],
+      "techStack": ["Python", "YOLO", "PyTorch", "Literature Review"],
+      "milestones": [
+        { "title": "WSP 文献综述版图整理", "done": true },
+        { "title": "YOLO 检测器故障修复实验", "done": false, "current": true },
+        { "title": "ChaperoneWeld 可证伪验证", "done": false }
+      ],
+      "nextStepOrBlocker": "冻结可证伪核心假设并选定一条高可复现主线展开扩展实验。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/astra-wsp-survey"
+    },
+    {
+      "id": "youji-footprint",
+      "title": "Youji Footprint",
+      "titleEn": "Youji Footprint",
+      "subtitle": "交互式世界/中国旅行足迹地图与微信小程序",
+      "category": "fullstack-hardware",
       "status": "paused",
-      "progress": 45,
+      "statusText": "搁置待拾起",
+      "progress": 90,
+      "updatedAt": "2026-08",
       "featured": false,
       "accent": "amber",
-      "repoUrl": "https://github.com/flyingcx",
-      "techStack": ["TypeScript", "React", "Canvas", "Markdown"],
+      "priority": 80,
+      "summary": "支持世界/中国省市点亮的交互式旅行足迹地图、原生微信小程序、CloudBase 云开发适配与 Zine 杂志风旅行海报生成工具。",
+      "highlights": [
+        "世界 / 中国交互式足迹地图",
+        "原生微信小程序双端同步",
+        "CloudBase 云开发完整适配",
+        "Zine 杂志风旅行海报一键生成"
+      ],
       "metrics": [
-        { "label": "解析吞吐", "value": "25 篇/分", "detail": "本地元信息提取" }
+        { "label": "完成进度", "value": "90%" },
+        { "label": "产品形态", "value": "Web + 小程序" },
+        { "label": "距离上线", "value": "临门一脚" }
       ],
-      "timeline": [
-        {
-          "date": "2026-06-10",
-          "title": "完成 PDF 元信息抽取与双链卡片原型",
-          "completed": true
-        },
-        {
-          "date": "2026-07-22",
-          "title": "暂停迭代，优先投入多智能体主线",
-          "description": "保留核心解析模块以便后续复用。",
-          "completed": true
-        }
+      "techStack": ["JavaScript", "CloudBase", "WeChat Mini Program", "Map UI"],
+      "milestones": [
+        { "title": "地图与 Zine 海报核心功能", "done": true },
+        { "title": "CloudBase 云开发适配", "done": true },
+        { "title": "公开配置复核与正式发布", "done": false, "current": true }
       ],
-      "blockers": [
-        "复杂双栏数学公式排版提取精度有待引入新版 OCR 模型"
-      ],
-      "nextSteps": [
-        "待视觉文档解析模型成熟后恢复接入"
-      ],
-      "updatedAt": "2026-07-22",
-      "startedAt": "2026-05-18",
-      "priority": 55
+      "nextStepOrBlocker": "完成公开配置隐私复核、补齐部署清单并打包提交微信小程序审核。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/youji-footprint"
     },
     {
-      "id": "legacy-static-blog",
-      "name": "Minimal Notes v1",
-      "tagline": "初代纯静态个人技术博客与笔记归档站点",
-      "summary": "早期搭建的极简静态博客模板，记录了系统工程、前端实践与算法笔记，现已完成历史内容归档，由新一代 Apple Bento 个人主页接棒。",
-      "domain": "前端与设计系统",
-      "status": "archived",
+      "id": "pyrodash",
+      "title": "PyroDash / Residual-LoRA RSI",
+      "titleEn": "PyroDash / Residual-LoRA RSI",
+      "subtitle": "端侧小模型残差投影记忆巩固",
+      "category": "ai-research",
+      "status": "paused",
+      "statusText": "搁置待拾起",
+      "progress": 55,
+      "updatedAt": "2026-11",
+      "featured": false,
+      "accent": "amber",
+      "priority": 76,
+      "summary": "围绕端侧小模型持续学习防遗忘，已完成 Qwen3-1.7B 配对残差投影 F/R/P 离线消融实验，在线持续自进化闭环尚未展开。",
+      "highlights": [
+        "Qwen3-1.7B F/R/P 离线消融完成",
+        "配对残差与投影约束对比验证",
+        "实验结果呈现抑制能力退化迹象",
+        "在线持续自进化闭环暂缓推进"
+      ],
+      "metrics": [
+        { "label": "基础模型", "value": "Qwen3-1.7B" },
+        { "label": "消融分组", "value": "F / R / P" },
+        { "label": "当前进度", "value": "55%" }
+      ],
+      "techStack": ["Python", "PyTorch", "LoRA", "Continual Learning"],
+      "milestones": [
+        { "title": "F/R/P 配对残差离线消融", "done": true },
+        { "title": "独立能力评测验证", "done": true },
+        { "title": "在线自进化闭环搭建", "done": false, "current": true }
+      ],
+      "nextStepOrBlocker": "恢复在线闭环开发前，先补足多种子独立能力退化统计以确认收益边界。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/pyrodash"
+    },
+    {
+      "id": "traeboard-idea-hub",
+      "title": "TraeBoard & Idea Hub",
+      "titleEn": "TraeBoard & Idea Hub",
+      "subtitle": "零依赖本地多 Agent 泳道看板与灵感中枢",
+      "category": "agent-infra",
+      "status": "paused",
+      "statusText": "搁置待拾起",
+      "progress": 65,
+      "updatedAt": "2026-11",
+      "featured": false,
+      "accent": "amber",
+      "priority": 74,
+      "summary": "基于 Windows 原生 PowerShell HttpListener 构建的零第三方依赖多 Agent 泳道任务看板与本地灵感记录中枢原型。",
+      "highlights": [
+        "按 Agent 执行者分泳道管理任务",
+        "原生 PowerShell HttpListener 零依赖启动",
+        "本地灵感与任务中枢原型可用",
+        "纯本地持久化、开箱即用"
+      ],
+      "metrics": [
+        { "label": "完成进度", "value": "65%" },
+        { "label": "外部依赖", "value": "零第三方" },
+        { "label": "应用形态", "value": "单页原型" }
+      ],
+      "techStack": ["PowerShell", "HTML", "HttpListener", "localStorage"],
+      "milestones": [
+        { "title": "多 Agent 泳道看板原型", "done": true },
+        { "title": "本地灵感中枢视图", "done": true },
+        { "title": "统一任务数据模型与导出恢复", "done": false, "current": true }
+      ],
+      "nextStepOrBlocker": "统一看板与灵感中枢的 JSON 数据模型，并完善一键导出/备份恢复流程。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/traeboard-idea-hub"
+    },
+    {
+      "id": "ntn-b27",
+      "title": "NTN-B27",
+      "titleEn": "NTN-B27 Satellite Link Simulation",
+      "subtitle": "非地面网络卫星通信 AMC/HARQ 链路仿真系统复现",
+      "category": "fullstack-hardware",
+      "status": "paused",
+      "statusText": "搁置待拾起",
+      "progress": 50,
+      "updatedAt": "2026-11",
+      "featured": false,
+      "accent": "amber",
+      "priority": 72,
+      "summary": "非地面网络（NTN）卫星通信 AMC/HARQ 链路级仿真复现工程，已完成 Docker/WSL 双环境复现手册与六套预设演示配置，当前阻塞于 WSL2 回归环境。",
+      "highlights": [
+        "AMC / HARQ 卫星链路级仿真架构",
+        "内置六套参数预设演示场景",
+        "完整 Docker / WSL 双环境复现手册",
+        "WSL2 运行环境回归为当前重启卡点"
+      ],
+      "metrics": [
+        { "label": "预设场景", "value": "6 套" },
+        { "label": "当前进度", "value": "50%" },
+        { "label": "核心卡点", "value": "WSL2 回归" }
+      ],
+      "techStack": ["Docker", "WSL", "Satellite Networks", "AMC/HARQ"],
+      "milestones": [
+        { "title": "Docker / WSL 复现手册编写", "done": true },
+        { "title": "六套链路预设场景整理", "done": true },
+        { "title": "WSL2 环境修复与回归测试", "done": false, "current": true }
+      ],
+      "nextStepOrBlocker": "修复并验证本地 WSL2 网络与容器环境，随后补齐开发态全量回归证据。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/ntn-b27"
+    },
+    {
+      "id": "jiaojie",
+      "title": "Jiaojie",
+      "titleEn": "Jiaojie Multi-Agent Handoff",
+      "subtitle": "零上下文多 Agent 规范化文档交接 Skill 与本地编排器",
+      "category": "agent-infra",
+      "status": "completed",
+      "statusText": "已完成",
       "progress": 100,
+      "updatedAt": "2026-09",
+      "featured": false,
+      "accent": "emerald",
+      "priority": 70,
+      "summary": "以结构化交接文档为核心连接 Codex 与 Claude Code，实现零对话历史污染的跨 Agent 规范化接力与本地可控编排。",
+      "highlights": [
+        "打通 Codex + Claude Code 协作流",
+        "标准化 AGENTS / CLAUDE 交接规范",
+        "已打包正式 Release",
+        "显式手动编排、无隐式文件锁风险"
+      ],
+      "metrics": [
+        { "label": "完成状态", "value": "100%" },
+        { "label": "支持代理", "value": "Codex + Claude" },
+        { "label": "发布状态", "value": "Release" }
+      ],
+      "techStack": ["Python", "Markdown", "Codex", "Claude Code"],
+      "milestones": [
+        { "title": "零上下文文档交接规范", "done": true },
+        { "title": "本地跨 Agent 编排器实现", "done": true },
+        { "title": "开源打包发布 Release", "done": true }
+      ],
+      "nextStepOrBlocker": "按需同步新版 Agent Skill 规范与编排器兼容性。",
+      "repoUrl": "https://github.com/zosea231/jiaojie",
+      "repoVisibility": "public",
+      "suggestedRepoUrl": null
+    },
+    {
+      "id": "campuslan-tools",
+      "title": "CampusLAN & Browser Productivity Utilities",
+      "titleEn": "CampusLAN & Browser Utilities",
+      "subtitle": "校园网无 TUN 工作流与浏览器辅助扩展",
+      "category": "agent-infra",
+      "status": "completed",
+      "statusText": "已完成",
+      "progress": 100,
+      "updatedAt": "2026-11",
+      "featured": false,
+      "accent": "emerald",
+      "priority": 68,
+      "summary": "面向复杂校园局域网环境的免 TUN 代理工作流脚本与浏览器端效率辅助扩展套件，强调本地配置完全隔离。",
+      "highlights": [
+        "CampusLAN 免 TUN 稳定网络工作流",
+        "轻量浏览器效率辅助扩展",
+        "核心脚本仓库已公开发布",
+        "强调本地配置与凭据严格隔离"
+      ],
+      "metrics": [
+        { "label": "工具组件", "value": "2 套" },
+        { "label": "完成状态", "value": "100%" },
+        { "label": "开源状态", "value": "公开仓库" }
+      ],
+      "techStack": ["PowerShell", "Chrome Extension", "JavaScript", "Networking"],
+      "milestones": [
+        { "title": "CampusLAN 免 TUN 工作流", "done": true },
+        { "title": "浏览器辅助扩展验证", "done": true },
+        { "title": "公开文档与配置隔离整理", "done": true }
+      ],
+      "nextStepOrBlocker": "持续保持示例配置与个人隐私边界清晰分离。",
+      "repoUrl": "https://github.com/zosea231/agy-TUNoff-CampusLAN",
+      "repoVisibility": "public",
+      "suggestedRepoUrl": null
+    },
+    {
+      "id": "sar-gui",
+      "title": "SAR-GUI",
+      "titleEn": "SAR-GUI Detection Platform",
+      "subtitle": "SAR 遥感船舶目标检测实时可视化桌面平台",
+      "category": "vision-remote-sensing",
+      "status": "completed",
+      "statusText": "已完成",
+      "progress": 100,
+      "updatedAt": "2026-10",
+      "featured": false,
+      "accent": "emerald",
+      "priority": 66,
+      "summary": "面向 SAR 遥感图像船舶检测的 PyQt6 桌面可视化平台，完整集成自研训练权重、单图/批量推理与检测统计导出功能。",
+      "highlights": [
+        "集成自研 DEIM 训练权重",
+        "支持单图交互预览与批量推理",
+        "PyQt6 现代桌面端交互界面",
+        "内置目标统计卡片与结果导出"
+      ],
+      "metrics": [
+        { "label": "完成状态", "value": "100%" },
+        { "label": "推理模式", "value": "单图 + 批量" },
+        { "label": "前端框架", "value": "PyQt6" }
+      ],
+      "techStack": ["Python", "PyQt6", "PyTorch", "DEIM"],
+      "milestones": [
+        { "title": "PyTorch / DEIM 推理后端封装", "done": true },
+        { "title": "PyQt6 可视化桌面端实现", "done": true },
+        { "title": "发布打包与完整验收", "done": true }
+      ],
+      "nextStepOrBlocker": "维护 Python 依赖锁定文件与公开演示截图。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/sar-gui"
+    },
+    {
+      "id": "klnn-npu",
+      "title": "KLNN NPU Operators",
+      "titleEn": "KLNN NPU Operators",
+      "subtitle": "自研 NPU 矩阵/注意力算子与工具链实践",
+      "category": "fullstack-hardware",
+      "status": "completed",
+      "statusText": "已完成",
+      "progress": 100,
+      "updatedAt": "2026-07",
+      "featured": false,
+      "accent": "emerald",
+      "priority": 62,
+      "summary": "面向自研神经网络处理器（NPU）的 C++ 矩阵、向量、标量、混合与 DMA 五类核心算子实现及完整工具链运行手册。",
+      "highlights": [
+        "覆盖矩阵 / 向量 / 标量 / 混合算子",
+        "DMA 搬运算子体系规范分类",
+        "遵循底层 C++ 算子开发规范",
+        "沉淀完整工具链调试与运行手册"
+      ],
+      "metrics": [
+        { "label": "算子大类", "value": "5 类" },
+        { "label": "核心语言", "value": "C++" },
+        { "label": "完成状态", "value": "100%" }
+      ],
+      "techStack": ["C++", "NPU", "DMA", "Operator SDK"],
+      "milestones": [
+        { "title": "五类 NPU 算子 C++ 实现", "done": true },
+        { "title": "工具链编译与功能验证", "done": true },
+        { "title": "开发手册与工程资料归档", "done": true }
+      ],
+      "nextStepOrBlocker": "如需开源分享，整理脱敏公开 API 与最小可复现示例。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/klnn-npu"
+    },
+    {
+      "id": "acelab-zynq",
+      "title": "ACELAB Zynq FPGA/DMA",
+      "titleEn": "ACELAB Zynq FPGA/DMA",
+      "subtitle": "Zynq 软硬协同与 DMA 高速数据验证流水线",
+      "category": "fullstack-hardware",
+      "status": "completed",
+      "statusText": "已完成",
+      "progress": 100,
+      "updatedAt": "2026-07",
+      "featured": false,
+      "accent": "emerald",
+      "priority": 60,
+      "summary": "基于 Xilinx Zynq 平台的软硬件协同设计项目，完成 Vivado 硬件导出、Vitis C++ 驱动与高速 DMA 数据通路验证流水线。",
+      "highlights": [
+        "完整 Zynq PS/PL 软硬协同工程",
+        "高速 DMA 数据搬运验证流水线",
+        "Vivado / Vitis 全链路联调通过",
+        "多套硬件导出工程与文档归档"
+      ],
+      "metrics": [
+        { "label": "硬件平台", "value": "Zynq" },
+        { "label": "核心通路", "value": "DMA 验证" },
+        { "label": "完成状态", "value": "100%" }
+      ],
+      "techStack": ["C++", "Vivado", "Vitis", "Zynq"],
+      "milestones": [
+        { "title": "Vivado 硬件工程与约束导出", "done": true },
+        { "title": "Vitis DMA 高速通路验证", "done": true },
+        { "title": "全套工程成果归档", "done": true }
+      ],
+      "nextStepOrBlocker": "如后续公开发布，先梳理目标开发板依赖与最小启动说明。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/acelab-zynq-dma"
+    },
+    {
+      "id": "hlsif-net",
+      "title": "HLSIF-Net",
+      "titleEn": "HLSIF-Net Remote Sensing",
+      "subtitle": "滑坡遥感高—低语义信息融合检测网络",
+      "category": "vision-remote-sensing",
+      "status": "archived",
+      "statusText": "历史归档",
+      "progress": 100,
+      "updatedAt": "2026-01",
       "featured": false,
       "accent": "slate",
-      "repoUrl": "https://github.com/flyingcx",
-      "techStack": ["HTML5", "CSS3", "Vanilla JS"],
+      "priority": 45,
+      "summary": "历史遥感目标检测科研项目，设计高—低语义跨尺度特征融合网络用于滑坡遥感识别，源码与实验资料已完成归档。",
+      "highlights": [
+        "高低语义跨尺度特征融合结构",
+        "网络源码与实验说明完整留存",
+        "历史科研周期圆满完结",
+        "处于稳定只读归档状态"
+      ],
       "metrics": [
-        { "label": "历史文章", "value": "32 篇", "detail": "已完整备份归档" }
+        { "label": "项目类型", "value": "遥感科研" },
+        { "label": "完成度", "value": "100%" },
+        { "label": "归档状态", "value": "已归档" }
       ],
-      "timeline": [
-        {
-          "date": "2025-03-11",
-          "title": "初代上线并持续维护 1 年",
-          "completed": true
-        },
-        {
-          "date": "2026-12-01",
-          "title": "切换为只读归档状态",
-          "completed": true
-        }
+      "techStack": ["Python", "PyTorch", "Remote Sensing"],
+      "milestones": [
+        { "title": "高低语义融合网络实现", "done": true },
+        { "title": "滑坡遥感实验记录整理", "done": true },
+        { "title": "项目资料只读归档", "done": true }
       ],
-      "blockers": [],
-      "nextSteps": [
-        "仅保留静态归档访问，不再新增功能"
+      "nextStepOrBlocker": "如需后续公开，补充可复现实验说明并核查遥感数据授权边界。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/hlsif-net"
+    },
+    {
+      "id": "dhgan-mural",
+      "title": "DH-GAN / Mural Inpainting",
+      "titleEn": "DH-GAN / Mural Inpainting",
+      "subtitle": "双分支特征融合壁画修复与 MRI 去噪 GAN",
+      "category": "vision-remote-sensing",
+      "status": "archived",
+      "statusText": "历史归档",
+      "progress": 100,
+      "updatedAt": "2025-09",
+      "featured": false,
+      "accent": "slate",
+      "priority": 42,
+      "summary": "历史完结的深度图像修复与生成对抗网络项目，探索双分支特征融合架构在古壁画破损修复与医学 MRI 去噪中的应用。",
+      "highlights": [
+        "双分支多尺度特征融合架构",
+        "古壁画语义结构修复方向",
+        "医学 MRI 图像去噪探索",
+        "论文与核心实验代码完整归档"
       ],
-      "updatedAt": "2026-12-01",
-      "startedAt": "2025-02-01",
-      "priority": 30
+      "metrics": [
+        { "label": "核心方向", "value": "图像修复" },
+        { "label": "完成度", "value": "100%" },
+        { "label": "归档状态", "value": "已归档" }
+      ],
+      "techStack": ["Python", "PyTorch", "GAN", "Image Restoration"],
+      "milestones": [
+        { "title": "双分支 GAN 模型实现", "done": true },
+        { "title": "壁画修复与 MRI 实验记录", "done": true },
+        { "title": "历史科研资料归档", "done": true }
+      ],
+      "nextStepOrBlocker": "仅在完成公开数据集授权与代码许可梳理后考虑开源。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/dhgan-mural"
+    },
+    {
+      "id": "wubot",
+      "title": "Wu-Bot Choreography Studio",
+      "titleEn": "Wu-Bot Choreography Studio",
+      "subtitle": "机器人及人工智能大赛可视化动作编舞平台",
+      "category": "fullstack-hardware",
+      "status": "archived",
+      "statusText": "历史归档",
+      "progress": 100,
+      "updatedAt": "2026-08",
+      "featured": false,
+      "accent": "slate",
+      "priority": 40,
+      "summary": "面向机器人及人工智能大赛打造的“天地之和”武术机器人动作库与可视化桌面编舞发布版，现保留为历史作品集案例。",
+      "highlights": [
+        "“天地之和”武术机器人动作库",
+        "可视化时间轴动作编舞器",
+        "桌面可执行发布版交付",
+        "比赛技术报告与工程归档"
+      ],
+      "metrics": [
+        { "label": "交付形态", "value": "桌面应用" },
+        { "label": "完成度", "value": "100%" },
+        { "label": "归档状态", "value": "归档版" }
+      ],
+      "techStack": ["Python", "Desktop App", "Robotics", "Motion Planning"],
+      "milestones": [
+        { "title": "武术机器人动作库构建", "done": true },
+        { "title": "可视化编舞器开发", "done": true },
+        { "title": "比赛发布版与归档交付", "done": true }
+      ],
+      "nextStepOrBlocker": "保留为作品集案例，如需公开源码前先移除比赛内部附件。",
+      "repoUrl": null,
+      "repoVisibility": "local-ready",
+      "suggestedRepoUrl": "https://github.com/flyingcx/wubot-choreography"
     }
   ],
   "ossCredits": [

@@ -5,12 +5,14 @@ import type { OssCredit, ProfileInfo } from '../types/portfolio';
 interface FooterProps {
   profile: ProfileInfo;
   generatedAt: string;
+  projectCount: number;
   ossCredits?: OssCredit[];
 }
 
 export const Footer: React.FC<FooterProps> = ({
   profile,
   generatedAt,
+  projectCount,
   ossCredits = [],
 }) => {
   return (
@@ -19,10 +21,14 @@ export const Footer: React.FC<FooterProps> = ({
         <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
           <div>
             <p className="text-sm font-semibold tracking-tight text-apple-ink dark:text-apple-darkInk">
-              {profile.name}
+              {profile.displayName}
+              <span className="ml-2 text-xs font-normal text-apple-inkTertiary">
+                · {profile.affiliation}
+              </span>
             </p>
             <p className="mt-1 text-xs text-apple-inkTertiary">
-              MIT License · 纯静态构建 · 数据快照 {generatedAt}
+              MIT License · 纯静态构建 · 共收录 {projectCount} 个项目 · 数据快照{' '}
+              {generatedAt}
             </p>
           </div>
 

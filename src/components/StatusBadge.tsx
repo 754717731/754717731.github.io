@@ -19,7 +19,7 @@ export const StatusBadge: React.FC<StatusBadgeProps> = ({
 
   return (
     <span
-      className={`inline-flex items-center rounded-full border font-medium tracking-tight ${sizeClass} ${meta.badgeClass}`}
+      className={`inline-flex shrink-0 items-center rounded-full border font-medium tracking-tight ${sizeClass} ${meta.badgeClass}`}
     >
       <span
         className={`h-1.5 w-1.5 rounded-full ${meta.dotClass} ${

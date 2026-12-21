@@ -1,32 +1,53 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion } from 'framer-motion';
 import {
+  AlertCircle,
   ArrowUpRight,
+  CheckCircle2,
+  Circle,
+  Compass,
+  Disc,
+  FolderGit2,
+  Github,
+  PauseCircle,
   RotateCcw,
   Search,
   SlidersHorizontal,
   X,
 } from 'lucide-react';
-import { STATUS_FILTER_ORDER, STATUS_META } from '../lib/loadSiteData';
-import type { NormalizedProjectItem, ProjectStatus } from '../types/portfolio';
+import {
+  STATUS_FILTER_TABS,
+  STATUS_META,
+  matchesStatusFilter,
+} from '../lib/loadSiteData';
+import type {
+  CategoryInfo,
+  NormalizedProjectItem,
+  StatusFilterGroup,
+} from '../types/portfolio';
 import { ProgressBar } from './ProgressBar';
 import { StatusBadge } from './StatusBadge';
 
 interface ProjectMatrixProps {
+  categories: CategoryInfo[];
   projects: NormalizedProjectItem[];
+  selectedCategory: string;
+  selectedStatus: StatusFilterGroup;
+  onSelectCategory: (categoryId: string) => void;
+  onSelectStatus: (status: StatusFilterGroup) => void;
   onSelectProject: (project: NormalizedProjectItem) => void;
 }
 
 type SortKey = 'priority' | 'progress' | 'updated';
 
 export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
+  categories,
   projects,
+  selectedCategory,
+  selectedStatus,
+  onSelectCategory,
+  onSelectStatus,
   onSelectProject,
 }) => {
-  const [selectedDomain, setSelectedDomain] = useState<string>('全部');
-  const [selectedStatus, setSelectedStatus] = useState<'all' | ProjectStatus>(
-    'all'
-  );
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('priority');
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -47,46 +68,62 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const domains = useMemo(() => {
-    const set = new Set<string>();
-    projects.forEach((p) => {
-      if (p.domain) set.add(p.domain);
-    });
-    return ['全部', ...Array.from(set)];
-  }, [projects]);
-
   const statusCounts = useMemo(() => {
-    const counts: Record<'all' | ProjectStatus, number> = {
+    const counts: Record<StatusFilterGroup, number> = {
       all: projects.length,
       active: 0,
-      milestone_done: 0,
       paused: 0,
+      done: 0,
       archived: 0,
     };
-    projects.forEach((p) => {
-      counts[p.status] += 1;
-    });
+    for (const p of projects) {
+      if (p.status === 'active') counts.active += 1;
+      else if (p.status === 'paused') counts.paused += 1;
+      else if (p.status === 'milestone' || p.status === 'completed')
+        counts.done += 1;
+      else if (p.status === 'archived') counts.archived += 1;
+    }
     return counts;
   }, [projects]);
+
+  const categoryCounts = useMemo(() => {
+    const map: Record<string, number> = { all: projects.length };
+    for (const p of projects) {
+      map[p.category] = (map[p.category] ?? 0) + 1;
+    }
+    return map;
+  }, [projects]);
+
+  const pausedQueue = useMemo(
+    () =>
+      projects
+        .filter((p) => p.status === 'paused')
+        .sort((a, b) => b.progress - a.progress),
+    [projects]
+  );
 
   const filteredProjects = useMemo(() => {
     const keyword = query.trim().toLowerCase();
 
     const list = projects.filter((project) => {
-      if (selectedDomain !== '全部' && project.domain !== selectedDomain) {
+      if (selectedCategory !== 'all' && project.category !== selectedCategory) {
         return false;
       }
-      if (selectedStatus !== 'all' && project.status !== selectedStatus) {
+      if (!matchesStatusFilter(project.status, selectedStatus)) {
         return false;
       }
       if (!keyword) return true;
 
       const haystack = [
-        project.name,
-        project.tagline,
+        project.title,
+        project.titleEn ?? '',
+        project.subtitle,
         project.summary,
-        project.domain,
+        project.categoryName,
+        project.nextStepOrBlocker,
+        ...project.highlights,
         ...project.techStack,
+        ...project.milestones.map((m) => m.title),
       ]
         .join(' ')
         .toLowerCase();
@@ -94,6 +131,10 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
     });
 
     return [...list].sort((a, b) => {
+      // In Paused view with default priority sort, show closest-to-finish first
+      if (selectedStatus === 'paused' && sortBy === 'priority') {
+        return b.progress - a.progress;
+      }
       if (sortBy === 'progress') {
         return b.progress - a.progress;
       }
@@ -107,38 +148,40 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
       if (statusDiff !== 0) return statusDiff;
       return b.updatedAt.localeCompare(a.updatedAt);
     });
-  }, [projects, selectedDomain, selectedStatus, query, sortBy]);
+  }, [projects, selectedCategory, selectedStatus, query, sortBy]);
 
   const hasFilters =
-    selectedDomain !== '全部' || selectedStatus !== 'all' || query.trim() !== '';
+    selectedCategory !== 'all' ||
+    selectedStatus !== 'all' ||
+    query.trim() !== '';
 
   const resetFilters = () => {
-    setSelectedDomain('全部');
-    setSelectedStatus('all');
+    onSelectCategory('all');
+    onSelectStatus('all');
     setQuery('');
   };
 
   return (
-    <section id="projects" className="py-12 sm:py-16">
+    <section id="projects" className="scroll-mt-16 py-12 sm:py-16">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        {/* Section Heading */}
+        {/* Section Header */}
         <div className="mb-7 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-apple-inkTertiary">
-              Progress Matrix
+              Progress Matrix &amp; Recovery Tracker
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight text-apple-ink sm:text-3xl dark:text-apple-darkInk">
-              全量项目进度矩阵
+              全量项目进度矩阵与卡点追踪
             </h2>
           </div>
           <p className="text-sm tabular-nums text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-            显示 {filteredProjects.length} / {projects.length} 个项目
+            当前显示 <span className="font-semibold text-apple-ink dark:text-apple-darkInk">{filteredProjects.length}</span> / {projects.length} 个项目
           </p>
         </div>
 
-        {/* Filter & Search Toolbar */}
+        {/* Apple Filter & Search Toolbar */}
         <div className="apple-card mb-6 space-y-4 rounded-bento p-4 sm:p-5">
-          {/* Row 1: Search & Sort */}
+          {/* Row 1: Instant Search & Sort */}
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-apple-inkTertiary" />
@@ -147,9 +190,9 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="搜索项目名称、简介、领域或技术栈…（按 / 快速聚焦）"
+                placeholder="搜索项目名、研究方向、技术栈、里程碑或重启卡点…（按 / 快速聚焦）"
                 aria-label="搜索项目"
-                className="w-full rounded-xl border border-black/[0.08] bg-apple-canvas py-2.5 pl-10 pr-9 text-sm text-apple-ink placeholder:text-apple-inkTertiary focus:border-apple-blue focus:outline-none focus:ring-2 focus:ring-apple-blue/20 dark:border-white/[0.1] dark:bg-black/50 dark:text-apple-darkInk dark:focus:border-apple-blueDark dark:focus:ring-apple-blueDark/25"
+                className="w-full rounded-xl border border-black/[0.08] bg-apple-canvas py-2.5 pl-10 pr-9 text-sm text-apple-ink placeholder:text-apple-inkTertiary focus:border-apple-blue focus:outline-none focus:ring-2 focus:ring-apple-blue/20 dark:border-white/[0.1] dark:bg-black/55 dark:text-apple-darkInk dark:focus:border-apple-blueDark dark:focus:ring-apple-blueDark/25"
               />
               {query && (
                 <button
@@ -172,42 +215,47 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                 id="project-sort"
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortKey)}
-                className="rounded-xl border border-black/[0.08] bg-apple-canvas px-3 py-2 text-xs font-medium text-apple-ink focus:border-apple-blue focus:outline-none dark:border-white/[0.1] dark:bg-black/50 dark:text-apple-darkInk"
+                className="rounded-xl border border-black/[0.08] bg-apple-canvas px-3 py-2 text-xs font-medium text-apple-ink focus:border-apple-blue focus:outline-none dark:border-white/[0.1] dark:bg-black/55 dark:text-apple-darkInk"
               >
                 <option value="priority">按推荐优先级</option>
-                <option value="progress">按完成进度</option>
+                <option value="progress">按完成度排序</option>
                 <option value="updated">按最近更新</option>
               </select>
             </div>
           </div>
 
-          {/* Row 2: Status Segmented Filter */}
+          {/* Row 2: Apple Segmented Control (Status) */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-3.5 dark:border-white/[0.08]">
             <div
               role="tablist"
               aria-label="按项目状态筛选"
-              className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-apple-canvas p-1 dark:bg-black/50"
+              className="inline-flex flex-wrap items-center gap-1 rounded-[14px] bg-apple-canvas p-1 dark:bg-black/60"
             >
-              {STATUS_FILTER_ORDER.map((statusKey) => {
-                const active = selectedStatus === statusKey;
-                const label =
-                  statusKey === 'all' ? '全部状态' : STATUS_META[statusKey].label;
+              {STATUS_FILTER_TABS.map((tab) => {
+                const active = selectedStatus === tab.key;
+                const isPausedTab = tab.key === 'paused';
                 return (
                   <button
-                    key={statusKey}
+                    key={tab.key}
                     type="button"
                     role="tab"
                     aria-selected={active}
-                    onClick={() => setSelectedStatus(statusKey)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-medium transition-all ${
+                    onClick={() => onSelectStatus(tab.key)}
+                    className={`rounded-[10px] px-3.5 py-1.5 text-xs font-medium transition-all ${
                       active
-                        ? 'bg-white text-apple-ink shadow-sm dark:bg-apple-darkElevated dark:text-apple-darkInk'
+                        ? isPausedTab
+                          ? 'bg-amber-500 text-white shadow-sm dark:bg-amber-400 dark:text-black'
+                          : 'bg-white text-apple-ink shadow-sm dark:bg-apple-darkElevated dark:text-apple-darkInk'
                         : 'text-apple-inkSecondary hover:text-apple-ink dark:text-apple-darkInkSecondary dark:hover:text-apple-darkInk'
                     }`}
                   >
-                    {label}
-                    <span className="ml-1.5 text-[11px] tabular-nums opacity-65">
-                      {statusCounts[statusKey]}
+                    {tab.label}
+                    <span
+                      className={`ml-1.5 text-[11px] tabular-nums ${
+                        active ? 'opacity-85' : 'opacity-60'
+                      }`}
+                    >
+                      {statusCounts[tab.key]}
                     </span>
                   </button>
                 );
@@ -226,27 +274,90 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
             )}
           </div>
 
-          {/* Row 3: Domain Category Pills */}
+          {/* Row 3: Four Domain Category Pills */}
           <div className="flex flex-wrap items-center gap-1.5">
-            {domains.map((domain) => {
-              const active = selectedDomain === domain;
+            <button
+              type="button"
+              onClick={() => onSelectCategory('all')}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
+                selectedCategory === 'all'
+                  ? 'bg-apple-ink text-white dark:bg-white dark:text-black'
+                  : 'border border-black/[0.07] bg-white text-apple-inkSecondary hover:border-black/[0.15] hover:text-apple-ink dark:border-white/[0.1] dark:bg-apple-darkSurface dark:text-apple-darkInkSecondary dark:hover:border-white/[0.2] dark:hover:text-apple-darkInk'
+              }`}
+            >
+              全部领域
+              <span className="ml-1.5 text-[11px] tabular-nums opacity-70">
+                {categoryCounts.all}
+              </span>
+            </button>
+            {categories.map((cat) => {
+              const active = selectedCategory === cat.id;
               return (
                 <button
-                  key={domain}
+                  key={cat.id}
                   type="button"
-                  onClick={() => setSelectedDomain(domain)}
-                  className={`rounded-full px-3 py-1 text-xs font-medium transition-all ${
+                  onClick={() => onSelectCategory(cat.id)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-medium transition-all ${
                     active
                       ? 'bg-apple-ink text-white dark:bg-white dark:text-black'
                       : 'border border-black/[0.07] bg-white text-apple-inkSecondary hover:border-black/[0.15] hover:text-apple-ink dark:border-white/[0.1] dark:bg-apple-darkSurface dark:text-apple-darkInkSecondary dark:hover:border-white/[0.2] dark:hover:text-apple-darkInk'
                   }`}
                 >
-                  {domain}
+                  {cat.name}
+                  <span className="ml-1.5 text-[11px] tabular-nums opacity-70">
+                    {categoryCounts[cat.id] ?? 0}
+                  </span>
                 </button>
               );
             })}
           </div>
         </div>
+
+        {/* Dedicated Paused Projects Recovery Callout when viewing Paused */}
+        {selectedStatus === 'paused' && pausedQueue.length > 0 && (
+          <div className="mb-6 rounded-bento border border-amber-500/25 bg-gradient-to-br from-amber-500/[0.08] via-orange-500/[0.03] to-white p-5 dark:border-amber-400/25 dark:from-amber-400/[0.1] dark:via-orange-500/[0.04] dark:to-[#151517]">
+            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+              <div className="flex items-start gap-3">
+                <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-2xl bg-amber-500/15 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300">
+                  <PauseCircle className="h-5 w-5" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-semibold text-apple-ink dark:text-apple-darkInk">
+                    搁置项目重启追踪台（按距离收官从近到远排序）
+                  </h3>
+                  <p className="mt-0.5 text-xs text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                    共 {pausedQueue.length} 个暂停项目，平均完成度{' '}
+                    <span className="font-semibold tabular-nums text-apple-ink dark:text-apple-darkInk">
+                      {Math.round(
+                        pausedQueue.reduce((s, p) => s + p.progress, 0) /
+                          pausedQueue.length
+                      )}
+                      %
+                    </span>
+                    ——以下每张卡片均已高亮停下的具体里程碑与下一步重启入口。
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              {pausedQueue.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onSelectProject(item)}
+                  className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-white/90 px-3 py-1.5 text-xs font-medium text-apple-ink shadow-sm transition-all hover:border-amber-500/45 hover:bg-white dark:border-amber-400/20 dark:bg-black/50 dark:text-apple-darkInk dark:hover:border-amber-400/45"
+                >
+                  <span className="font-semibold tabular-nums text-amber-700 dark:text-amber-300">
+                    {item.progress}%
+                  </span>
+                  <span>{item.title}</span>
+                  <ArrowUpRight className="h-3 w-3 text-apple-inkTertiary" />
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* Project Cards Grid */}
         {filteredProjects.length === 0 ? (
@@ -255,7 +366,7 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
               未找到匹配的项目
             </p>
             <p className="mt-1.5 text-sm text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-              尝试调整关键词、切换领域标签或重置状态筛选条件。
+              尝试调整搜索关键词、切换领域标签或重置状态筛选。
             </p>
             <button
               type="button"
@@ -267,81 +378,177 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProjects.map((project, idx) => (
-              <motion.button
-                key={project.id}
-                type="button"
-                layout
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.35,
-                  delay: Math.min(idx * 0.03, 0.25),
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                onClick={() => onSelectProject(project)}
-                className="apple-card apple-card-interactive group flex flex-col justify-between rounded-bento p-5 text-left"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11px] font-medium text-apple-inkSecondary dark:bg-white/[0.08] dark:text-apple-darkInkSecondary">
-                      {project.domain}
-                    </span>
-                    <StatusBadge status={project.status} />
-                  </div>
+            {filteredProjects.map((project) => {
+              const isPaused = project.status === 'paused';
+              const isActive = project.status === 'active';
 
-                  <div className="mt-4 flex items-start justify-between gap-2">
-                    <h3 className="text-lg font-semibold tracking-tight text-apple-ink transition-colors group-hover:text-apple-blue dark:text-apple-darkInk dark:group-hover:text-apple-blueDark">
-                      {project.name}
-                    </h3>
-                    <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-apple-inkTertiary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-apple-blue dark:group-hover:text-apple-blueDark" />
-                  </div>
-
-                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-                    {project.tagline}
-                  </p>
-
-                  {/* Highlight First Metric if present */}
-                  {project.metrics[0] && (
-                    <div className="mt-4 flex items-center justify-between rounded-xl bg-apple-canvas px-3 py-2 text-xs dark:bg-black/40">
-                      <span className="text-apple-inkTertiary dark:text-apple-darkInkSecondary">
-                        {project.metrics[0].label}
+              return (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={() => onSelectProject(project)}
+                  className={`apple-card apple-card-interactive group flex flex-col justify-between rounded-bento p-5 text-left ${
+                    isPaused
+                      ? 'ring-1 ring-amber-500/20 dark:ring-amber-400/20'
+                      : ''
+                  }`}
+                >
+                  <div className="w-full">
+                    {/* Top badges */}
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11px] font-medium text-apple-inkSecondary dark:bg-white/[0.08] dark:text-apple-darkInkSecondary">
+                        {project.categoryName}
                       </span>
-                      <span className="font-semibold tabular-nums text-apple-ink dark:text-apple-darkInk">
-                        {project.metrics[0].value}
-                      </span>
+                      <StatusBadge status={project.status} />
                     </div>
-                  )}
-                </div>
 
-                <div className="mt-5 space-y-3 pt-1">
-                  <ProgressBar
-                    progress={project.progress}
-                    status={project.status}
-                  />
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1">
-                      {project.techStack.slice(0, 3).map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-md bg-black/[0.04] px-2 py-0.5 text-[11px] text-apple-inkSecondary dark:bg-white/[0.07] dark:text-apple-darkInkSecondary"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                      {project.techStack.length > 3 && (
-                        <span className="rounded-md px-1.5 py-0.5 text-[11px] text-apple-inkTertiary">
-                          +{project.techStack.length - 3}
-                        </span>
-                      )}
+                    {/* Title + arrow */}
+                    <div className="mt-3.5 flex items-start justify-between gap-2">
+                      <h3 className="text-[17px] font-semibold leading-snug tracking-tight text-apple-ink transition-colors group-hover:text-apple-blue dark:text-apple-darkInk dark:group-hover:text-apple-blueDark">
+                        {project.title}
+                      </h3>
+                      <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-apple-inkTertiary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-apple-blue dark:group-hover:text-apple-blueDark" />
                     </div>
-                    <span className="shrink-0 text-[11px] tabular-nums text-apple-inkTertiary">
-                      {project.updatedAt}
-                    </span>
+
+                    <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                      {project.subtitle}
+                    </p>
+
+                    {/* Compact Metrics Strip (up to 2) */}
+                    {project.metrics.length > 0 && (
+                      <div className="mt-3.5 grid grid-cols-2 gap-2">
+                        {project.metrics.slice(0, 2).map((metric) => (
+                          <div
+                            key={metric.label}
+                            className="rounded-xl bg-apple-canvas px-3 py-2 dark:bg-black/45"
+                          >
+                            <p className="truncate text-[10px] text-apple-inkTertiary dark:text-apple-darkInkSecondary">
+                              {metric.label}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs font-semibold tabular-nums text-apple-ink dark:text-apple-darkInk">
+                              {metric.value}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {/* Mini Milestone Checklist Preview */}
+                    {project.milestones.length > 0 && (
+                      <div className="mt-3.5 space-y-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-apple-inkTertiary">
+                          <span>里程碑进展</span>
+                          <span className="tabular-nums font-medium text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                            {project.completedMilestones}/{project.totalMilestones} 已完成
+                          </span>
+                        </div>
+                        <div className="space-y-1">
+                          {project.milestones.slice(0, 3).map((ms, idx) => (
+                            <div
+                              key={`${ms.title}-${idx}`}
+                              className="flex items-center gap-1.5 text-[11px]"
+                            >
+                              {ms.done ? (
+                                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-500 dark:text-[#30D158]" />
+                              ) : ms.current ? (
+                                <Disc
+                                  className={`h-3.5 w-3.5 shrink-0 ${
+                                    isPaused
+                                      ? 'text-amber-500 dark:text-amber-400'
+                                      : 'text-apple-blue dark:text-apple-blueDark'
+                                  }`}
+                                />
+                              ) : (
+                                <Circle className="h-3.5 w-3.5 shrink-0 text-apple-inkTertiary/60" />
+                              )}
+                              <span
+                                className={`truncate ${
+                                  ms.done
+                                    ? 'text-apple-inkSecondary dark:text-apple-darkInkSecondary'
+                                    : ms.current
+                                      ? 'font-medium text-apple-ink dark:text-apple-darkInk'
+                                      : 'text-apple-inkTertiary'
+                                }`}
+                              >
+                                {ms.title}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Highlighted Blocker / Resume Point for Paused & Active */}
+                    {isPaused && project.nextStepOrBlocker && (
+                      <div className="mt-3.5 rounded-xl border border-amber-500/20 bg-amber-500/[0.07] px-3 py-2.5 dark:border-amber-400/20 dark:bg-amber-400/[0.09]">
+                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                          <AlertCircle className="h-3 w-3" />
+                          中止卡点 · 下一步重启入口
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-apple-ink dark:text-apple-darkInk">
+                          {project.nextStepOrBlocker}
+                        </p>
+                      </div>
+                    )}
+
+                    {isActive && project.nextStepOrBlocker && (
+                      <div className="mt-3.5 rounded-xl border border-[#0071E3]/15 bg-[#0071E3]/[0.05] px-3 py-2 dark:border-[#2997FF]/20 dark:bg-[#2997FF]/[0.08]">
+                        <div className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-apple-blue dark:text-apple-blueDark">
+                          <Compass className="h-3 w-3" />
+                          当前推进目标
+                        </div>
+                        <p className="mt-1 line-clamp-2 text-[11.5px] leading-relaxed text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                          {project.nextStepOrBlocker}
+                        </p>
+                      </div>
+                    )}
                   </div>
-                </div>
-              </motion.button>
-            ))}
+
+                  {/* Card Footer: Progress + Tech + Repo status */}
+                  <div className="mt-4 w-full space-y-3 border-t border-black/[0.05] pt-3.5 dark:border-white/[0.07]">
+                    <ProgressBar
+                      progress={project.progress}
+                      status={project.status}
+                    />
+
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex min-w-0 flex-wrap gap-1">
+                        {project.techStack.slice(0, 2).map((tech) => (
+                          <span
+                            key={tech}
+                            className="rounded-md bg-black/[0.04] px-2 py-0.5 text-[10.5px] font-medium text-apple-inkSecondary dark:bg-white/[0.07] dark:text-apple-darkInkSecondary"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                        {project.techStack.length > 2 && (
+                          <span className="rounded-md px-1 py-0.5 text-[10.5px] text-apple-inkTertiary">
+                            +{project.techStack.length - 2}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-2">
+                        {project.repoUrl ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-apple-ink/90 px-2 py-0.5 text-[10px] font-medium text-white dark:bg-white/90 dark:text-black">
+                            <Github className="h-2.5 w-2.5" />
+                            公开仓库
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10.5px] text-apple-inkTertiary">
+                            <FolderGit2 className="h-3 w-3" />
+                            本地就绪
+                          </span>
+                        )}
+                        <span className="text-[10.5px] tabular-nums text-apple-inkTertiary">
+                          {project.updatedAt}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         )}
       </div>

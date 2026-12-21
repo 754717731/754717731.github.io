@@ -1,22 +1,36 @@
 /**
  * Canonical portfolio & project progress data schema.
- *
- * The downstream data integration task can directly populate `src/data/site_data.json`
- * conforming to `SiteData` without touching any UI component code.
+ * Drives the Apple Bento personal homepage & full project progress matrix
+ * directly from `src/data/site_data.json`.
  */
 
 export type ProjectStatus =
   | 'active' // 进行中
-  | 'milestone_done' // 阶段完成
-  | 'paused' // 搁置
-  | 'archived'; // 归档
+  | 'milestone' // 阶段里程碑
+  | 'completed' // 已完成
+  | 'paused' // 搁置待拾起
+  | 'archived'; // 历史归档
+
+export type StatusFilterGroup =
+  | 'all'
+  | 'active'
+  | 'paused'
+  | 'done' // milestone + completed
+  | 'archived';
 
 export type ProjectStatusInput =
   | ProjectStatus
+  | 'milestone_done'
   | '进行中'
+  | '阶段里程碑'
   | '阶段完成'
+  | '已完成'
+  | '暂停推进'
   | '搁置'
-  | '归档';
+  | '搁置待拾起'
+  | '归档'
+  | '已归档'
+  | '历史归档';
 
 export type AccentTone =
   | 'blue'
@@ -26,69 +40,57 @@ export type AccentTone =
   | 'purple'
   | 'slate';
 
-export interface ProjectTimelineItem {
-  /** ISO date or YYYY-MM string, e.g. "2026-11-18" or "2026-10" */
-  date: string;
-  /** Short milestone title */
-  title: string;
-  /** Optional milestone details */
-  description?: string;
-  /** Whether this milestone has been completed */
-  completed?: boolean;
+export interface CategoryInfo {
+  id: string;
+  name: string;
+  nameEn: string;
+  description: string;
 }
 
 export interface ProjectMetric {
-  /** Metric label, e.g. "测试通过率" or "推理延迟" */
   label: string;
-  /** Primary displayed value, e.g. "98.4%" or "42 ms" */
   value: string;
-  /** Optional sub-caption or trend note */
   detail?: string;
 }
 
+export interface ProjectMilestone {
+  title: string;
+  done: boolean;
+  current?: boolean;
+  date?: string;
+  description?: string;
+}
+
+export interface HeroMetricBadge {
+  value: string;
+  label: string;
+}
+
 export interface ProjectItem {
-  /** Unique slug identifier */
   id: string;
-  /** Display project title */
-  name: string;
-  /** Concise one-line value proposition */
-  tagline: string;
-  /** Detailed overview shown inside the Apple Sheet drawer */
-  summary: string;
-  /** Primary domain category for filtering (e.g. "AI / Agent", "系统工具", "科研算法") */
-  domain: string;
-  /** Lifecycle status */
+  title: string;
+  titleEn?: string;
+  subtitle: string;
+  category: string;
   status: ProjectStatusInput;
-  /** Completion percentage between 0 and 100 */
+  statusText?: string;
   progress: number;
-  /** Highlight in top Bento Grid flagship showcase */
-  featured?: boolean;
-  /** Optional Bento tile span hint: 'wide' (7-8 cols) | 'standard' (4-5 cols) */
-  bentoSize?: 'wide' | 'standard';
-  /** Subtle Apple-grade accent hue */
-  accent?: AccentTone;
-  /** Direct GitHub repository link */
-  repoUrl?: string;
-  /** Optional live preview / demo URL */
-  demoUrl?: string;
-  /** Optional documentation or paper link */
-  docsUrl?: string;
-  /** Technology stack tags */
-  techStack: string[];
-  /** Key quantitative or qualitative indicators */
-  metrics: ProjectMetric[];
-  /** Chronological milestones */
-  timeline: ProjectTimelineItem[];
-  /** Current blockers or known risks (empty array if none) */
-  blockers: string[];
-  /** Planned next steps */
-  nextSteps: string[];
-  /** Last updated date (YYYY-MM-DD) */
   updatedAt: string;
-  /** Optional start date (YYYY-MM-DD or YYYY-MM) */
-  startedAt?: string;
-  /** Optional numeric priority (higher sorts first by default) */
+  featured?: boolean;
+  accent?: AccentTone;
   priority?: number;
+  heroMetric?: HeroMetricBadge;
+  summary: string;
+  highlights: string[];
+  metrics: ProjectMetric[];
+  techStack: string[];
+  milestones: ProjectMilestone[];
+  nextStepOrBlocker: string;
+  repoUrl: string | null;
+  repoVisibility: 'public' | 'local-ready' | 'private';
+  suggestedRepoUrl: string | null;
+  demoUrl?: string | null;
+  docsUrl?: string | null;
 }
 
 export interface SocialLink {
@@ -98,17 +100,17 @@ export interface SocialLink {
 }
 
 export interface ProfileInfo {
-  name: string;
   handle: string;
-  role: string;
+  displayName: string;
+  title: string;
   headline: string;
   subheadline: string;
+  affiliation: string;
   location: string;
   availability: string;
   currentFocus: string;
   githubUrl: string;
-  email?: string;
-  focusAreas: string[];
+  tags: string[];
   socials: SocialLink[];
 }
 
@@ -123,12 +125,18 @@ export interface SiteData {
   schemaVersion: string;
   generatedAt: string;
   profile: ProfileInfo;
+  categories: CategoryInfo[];
   projects: ProjectItem[];
   ossCredits?: OssCredit[];
 }
 
 export interface NormalizedProjectItem extends Omit<ProjectItem, 'status'> {
   status: ProjectStatus;
+  categoryName: string;
+  categoryNameEn: string;
+  completedMilestones: number;
+  totalMilestones: number;
+  currentMilestoneTitle: string | null;
 }
 
 export interface NormalizedSiteData extends Omit<SiteData, 'projects'> {

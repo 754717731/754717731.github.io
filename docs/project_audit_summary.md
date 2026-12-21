@@ -45,7 +45,7 @@
 | AI Token Monitor for Orca | https://github.com/zosea231/ai-token-monitor |
 | Jiaojie | https://github.com/zosea231/jiaojie |
 | CampusLAN | https://github.com/zosea231/agy-TUNoff-CampusLAN |
-| 旧版个人网站（只读参考） | https://github.com/754717731/student-profile |
+| 旧版个人网站（只读参考） | 已脱敏归档（不纳入公开外链） |
 
 其余收录项目的根目录未检测到公开 GitHub remote，已在 JSON 中标记 `repoVisibility: "local-ready"` 并提供规范的建议仓库名；没有把非 GitHub remote 或含凭据的 remote 文本写入输出。
 

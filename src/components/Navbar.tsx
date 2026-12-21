@@ -1,12 +1,14 @@
 import React from 'react';
-import { Github, Moon, Sun } from 'lucide-react';
+import { Github, Moon, PauseCircle, Sun } from 'lucide-react';
 import type { Theme } from '../hooks/useTheme';
 import type { ProfileInfo } from '../types/portfolio';
 
 interface NavbarProps {
   profile: ProfileInfo;
   theme: Theme;
+  pausedCount: number;
   onToggleTheme: () => void;
+  onJumpToPaused: () => void;
 }
 
 const NAV_ITEMS = [
@@ -18,7 +20,9 @@ const NAV_ITEMS = [
 export const Navbar: React.FC<NavbarProps> = ({
   profile,
   theme,
+  pausedCount,
   onToggleTheme,
+  onJumpToPaused,
 }) => {
   return (
     <header className="sticky top-0 z-40 apple-glass border-b border-black/[0.06] dark:border-white/[0.08]">
@@ -29,19 +33,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="group flex items-center gap-2.5 text-sm font-semibold tracking-tight text-apple-ink dark:text-apple-darkInk"
         >
           <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-apple-ink text-xs font-bold text-white transition-transform duration-200 group-hover:scale-105 dark:bg-white dark:text-black">
-            {profile.name.slice(0, 1).toUpperCase()}
+            {profile.displayName.slice(0, 1).toUpperCase()}
           </span>
-          <span>{profile.name}</span>
+          <span>{profile.displayName}</span>
           <span className="hidden text-xs font-normal text-apple-inkTertiary sm:inline">
-            / Portfolio
+            / Progress Hub
           </span>
         </a>
 
         {/* Navigation links */}
-        <nav
-          aria-label="主导航"
-          className="hidden items-center gap-1 md:flex"
-        >
+        <nav aria-label="主导航" className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => (
             <a
               key={item.href}
@@ -51,6 +52,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               {item.label}
             </a>
           ))}
+          {pausedCount > 0 && (
+            <button
+              type="button"
+              onClick={onJumpToPaused}
+              className="inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium text-amber-700 transition-colors hover:bg-amber-500/10 dark:text-amber-300 dark:hover:bg-amber-400/15"
+            >
+              <PauseCircle className="h-3.5 w-3.5" />
+              搁置追踪
+              <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
+                {pausedCount}
+              </span>
+            </button>
+          )}
         </nav>
 
         {/* Actions */}

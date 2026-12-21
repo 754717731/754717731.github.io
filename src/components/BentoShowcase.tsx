@@ -1,242 +1,282 @@
 import React from 'react';
-import { motion } from 'framer-motion';
-import { ArrowUpRight, Compass, Layers } from 'lucide-react';
-import { ProgressBar } from './ProgressBar';
+import {
+  ArrowUpRight,
+  Compass,
+  FolderGit2,
+  Github,
+  Layers,
+  PauseCircle,
+} from 'lucide-react';
+import { ProgressRing } from './ProgressRing';
 import { StatusBadge } from './StatusBadge';
 import type {
   AccentTone,
+  CategoryInfo,
   NormalizedProjectItem,
-  ProfileInfo,
 } from '../types/portfolio';
 
 interface BentoShowcaseProps {
-  profile: ProfileInfo;
+  categories: CategoryInfo[];
   projects: NormalizedProjectItem[];
   onSelectProject: (project: NormalizedProjectItem) => void;
+  onSelectCategory: (categoryId: string) => void;
 }
 
-const ACCENT_GLOW: Record<AccentTone, string> = {
-  blue: 'from-[#0071E3]/[0.11] via-sky-400/[0.04] to-transparent dark:from-[#2997FF]/[0.18]',
+const ACCENT_WASH: Record<AccentTone, string> = {
+  blue: 'from-[#0071E3]/[0.08] via-sky-400/[0.025] to-transparent dark:from-[#2997FF]/[0.14]',
   indigo:
-    'from-indigo-500/[0.11] via-blue-400/[0.04] to-transparent dark:from-indigo-400/[0.18]',
+    'from-indigo-500/[0.08] via-blue-400/[0.025] to-transparent dark:from-indigo-400/[0.14]',
   emerald:
-    'from-emerald-500/[0.11] via-teal-400/[0.04] to-transparent dark:from-emerald-400/[0.18]',
+    'from-emerald-500/[0.08] via-teal-400/[0.025] to-transparent dark:from-emerald-400/[0.14]',
   amber:
-    'from-amber-500/[0.11] via-orange-400/[0.04] to-transparent dark:from-amber-400/[0.18]',
+    'from-amber-500/[0.09] via-orange-400/[0.025] to-transparent dark:from-amber-400/[0.14]',
   purple:
-    'from-purple-500/[0.11] via-fuchsia-400/[0.04] to-transparent dark:from-purple-400/[0.18]',
+    'from-purple-500/[0.08] via-violet-400/[0.025] to-transparent dark:from-purple-400/[0.14]',
   slate:
-    'from-slate-500/[0.08] via-zinc-400/[0.03] to-transparent dark:from-slate-400/[0.14]',
+    'from-slate-500/[0.06] via-zinc-400/[0.02] to-transparent dark:from-slate-400/[0.12]',
 };
 
+// Balanced 12-column Bento pattern for 6 flagship tiles + 1 Domain Atlas tile:
+// Row 1: 7 + 5 = 12
+// Row 2: 4 + 4 + 4 = 12
+// Row 3: 7 + 5 = 12 (tile #6 + Domain Atlas)
+const BENTO_SPANS = [
+  'md:col-span-7',
+  'md:col-span-5',
+  'md:col-span-4',
+  'md:col-span-4',
+  'md:col-span-4',
+  'md:col-span-7',
+];
+
 export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
-  profile,
+  categories,
   projects,
   onSelectProject,
+  onSelectCategory,
 }) => {
-  const featured = projects.filter((p) => p.featured).slice(0, 3);
+  const featured = projects.filter((p) => p.featured).slice(0, 6);
   const displayFeatured =
-    featured.length > 0 ? featured : projects.slice(0, 3);
+    featured.length > 0 ? featured : projects.slice(0, 6);
 
-  // Domain distribution summary for auxiliary Bento tile
-  const domainCounts = projects.reduce<Record<string, number>>((acc, item) => {
-    acc[item.domain] = (acc[item.domain] ?? 0) + 1;
-    return acc;
-  }, {});
-  const domainEntries = Object.entries(domainCounts).sort(
-    (a, b) => b[1] - a[1]
-  );
+  const domainStats = categories.map((cat) => {
+    const items = projects.filter((p) => p.category === cat.id);
+    const avg =
+      items.length > 0
+        ? Math.round(items.reduce((s, p) => s + p.progress, 0) / items.length)
+        : 0;
+    const paused = items.filter((p) => p.status === 'paused').length;
+    return {
+      ...cat,
+      count: items.length,
+      avgProgress: avg,
+      pausedCount: paused,
+      sharePct:
+        projects.length > 0
+          ? Math.round((items.length / projects.length) * 100)
+          : 0,
+    };
+  });
 
   return (
-    <section id="bento" className="py-10 sm:py-14">
+    <section id="bento" className="py-6 sm:py-9">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-7 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div className="mb-5 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-apple-inkTertiary">
-              Bento Spotlight
+              Featured Bento Showcase
             </p>
             <h2 className="mt-1 text-2xl font-semibold tracking-tight text-apple-ink sm:text-3xl dark:text-apple-darkInk">
               旗舰项目聚焦
             </h2>
           </div>
           <p className="text-sm text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-            点击任意卡片展开进度时间轴、核心指标与下一步计划
+            点击卡片查看里程碑清单、核心量化指标与下一步重启入口
           </p>
         </div>
 
-        {/* Asymmetric Apple Bento Grid inspired by Ladvace/astro-bento-portfolio */}
+        {/* 12-column Apple Bento Grid */}
         <div className="grid grid-cols-1 gap-4 md:grid-cols-12 lg:gap-5">
           {displayFeatured.map((project, index) => {
-            const isHeroTile = index === 0 || project.bentoSize === 'wide';
-            const colSpan =
-              index === 0
-                ? 'md:col-span-7 lg:col-span-8'
-                : index === 1
-                  ? 'md:col-span-5 lg:col-span-4'
-                  : 'md:col-span-7 lg:col-span-7';
-            const glow = ACCENT_GLOW[project.accent ?? 'blue'];
+            const colSpan = BENTO_SPANS[index] ?? 'md:col-span-6';
+            const isWide = colSpan === 'md:col-span-7';
+            const wash = ACCENT_WASH[project.accent ?? 'blue'];
+            const heroStat = project.heroMetric ?? {
+              value: project.metrics[0]?.value ?? `${project.progress}%`,
+              label: project.metrics[0]?.label ?? '当前完成度',
+            };
 
             return (
-              <motion.button
+              <button
                 key={project.id}
                 type="button"
                 onClick={() => onSelectProject(project)}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.55,
-                  delay: index * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={`apple-card apple-card-interactive group relative flex flex-col justify-between overflow-hidden rounded-bento p-6 text-left sm:p-7 ${colSpan}`}
+                className={`apple-card apple-card-interactive group relative flex flex-col justify-between overflow-hidden rounded-bento p-6 text-left ${colSpan}`}
               >
-                {/* Soft radial accent wash */}
+                {/* Soft radial gradient wash */}
                 <div
                   aria-hidden="true"
-                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${glow} opacity-90`}
+                  className={`pointer-events-none absolute inset-0 bg-gradient-to-br ${wash} opacity-95`}
                 />
 
-                <div className="relative z-10">
+                <div className="relative z-10 w-full">
+                  {/* Top row: Category + Status + ProgressRing */}
                   <div className="flex items-start justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-black/[0.05] px-2.5 py-0.5 text-[11px] font-medium text-apple-inkSecondary dark:bg-white/[0.08] dark:text-apple-darkInkSecondary">
-                        {project.domain}
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded-full bg-black/[0.045] px-2.5 py-0.5 text-[11px] font-medium text-apple-inkSecondary dark:bg-white/[0.08] dark:text-apple-darkInkSecondary">
+                        {project.categoryName}
                       </span>
                       <StatusBadge status={project.status} />
                     </div>
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-black/[0.06] bg-white/80 text-apple-inkSecondary transition-all duration-200 group-hover:scale-105 group-hover:border-apple-blue/30 group-hover:text-apple-blue dark:border-white/[0.1] dark:bg-white/[0.06] dark:text-apple-darkInkSecondary dark:group-hover:text-apple-blueDark">
-                      <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                    </span>
+                    <ProgressRing
+                      progress={project.progress}
+                      status={project.status}
+                      size={44}
+                      strokeWidth={3.25}
+                    />
                   </div>
 
+                  {/* Title & Subtitle */}
                   <h3
-                    className={`mt-5 font-semibold tracking-tight text-apple-ink dark:text-apple-darkInk ${
-                      isHeroTile ? 'text-2xl sm:text-[1.75rem]' : 'text-xl'
+                    className={`mt-4 font-semibold tracking-tight text-apple-ink transition-colors group-hover:text-apple-blue dark:text-apple-darkInk dark:group-hover:text-apple-blueDark ${
+                      isWide ? 'text-2xl sm:text-[1.65rem]' : 'text-xl'
                     }`}
                   >
-                    {project.name}
+                    {project.title}
                   </h3>
-                  <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-                    {project.tagline}
+                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                    {project.subtitle}
                   </p>
 
-                  {/* Core metrics preview */}
-                  {project.metrics.length > 0 && (
-                    <div
-                      className={`mt-5 grid gap-2.5 ${
-                        isHeroTile ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2'
-                      }`}
-                    >
-                      {project.metrics.slice(0, isHeroTile ? 3 : 2).map((m) => (
-                        <div
-                          key={m.label}
-                          className="rounded-2xl border border-black/[0.05] bg-apple-canvas/75 px-3.5 py-2.5 dark:border-white/[0.06] dark:bg-black/35"
-                        >
-                          <p className="text-[11px] text-apple-inkTertiary dark:text-apple-darkInkSecondary">
-                            {m.label}
-                          </p>
-                          <p className="mt-0.5 text-sm font-semibold tabular-nums text-apple-ink dark:text-apple-darkInk">
-                            {m.value}
-                          </p>
-                        </div>
-                      ))}
+                  {/* Hero Big-Number Metric Poster + Secondary Pills */}
+                  <div
+                    className={`mt-5 flex flex-col gap-3 ${
+                      isWide ? 'sm:flex-row sm:items-end sm:justify-between' : ''
+                    }`}
+                  >
+                    <div>
+                      <p className="text-2xl font-semibold tracking-tight tabular-nums text-apple-ink sm:text-[1.85rem] dark:text-apple-darkInk">
+                        {heroStat.value}
+                      </p>
+                      <p className="mt-0.5 text-[11px] font-medium text-apple-inkTertiary dark:text-apple-darkInkSecondary">
+                        {heroStat.label}
+                      </p>
+                    </div>
+
+                    {isWide && project.metrics.length > 0 && (
+                      <div className="grid grid-cols-3 gap-2 sm:max-w-[330px]">
+                        {project.metrics.slice(0, 3).map((m) => (
+                          <div
+                            key={m.label}
+                            className="rounded-2xl border border-black/[0.05] bg-apple-canvas/85 px-3 py-2 dark:border-white/[0.07] dark:bg-black/40"
+                          >
+                            <p className="truncate text-[10px] text-apple-inkTertiary dark:text-apple-darkInkSecondary">
+                              {m.label}
+                            </p>
+                            <p className="mt-0.5 truncate text-xs font-semibold tabular-nums text-apple-ink dark:text-apple-darkInk">
+                              {m.value}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Paused highlight strip directly on Bento card when paused */}
+                  {project.status === 'paused' && project.currentMilestoneTitle && (
+                    <div className="mt-4 flex items-center gap-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.07] px-3 py-2 text-[11px] text-amber-800 dark:border-amber-400/20 dark:bg-amber-400/[0.09] dark:text-amber-300">
+                      <PauseCircle className="h-3.5 w-3.5 shrink-0" />
+                      <span className="truncate">
+                        停在：{project.currentMilestoneTitle}
+                      </span>
                     </div>
                   )}
                 </div>
 
-                <div className="relative z-10 mt-6 space-y-3.5 pt-2">
-                  <ProgressBar
-                    progress={project.progress}
-                    status={project.status}
-                  />
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex flex-wrap gap-1.5">
-                      {project.techStack.slice(0, 4).map((tech) => (
-                        <span
-                          key={tech}
-                          className="rounded-md bg-black/[0.04] px-2 py-0.5 text-[11px] font-medium text-apple-inkSecondary dark:bg-white/[0.07] dark:text-apple-darkInkSecondary"
-                        >
-                          {tech}
-                        </span>
-                      ))}
-                    </div>
-                    <span className="text-[11px] tabular-nums text-apple-inkTertiary">
-                      更新于 {project.updatedAt}
-                    </span>
+                {/* Bottom metadata bar */}
+                <div className="relative z-10 mt-5 flex w-full items-center justify-between gap-2 border-t border-black/[0.05] pt-3.5 dark:border-white/[0.07]">
+                  <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                    {project.techStack.slice(0, isWide ? 4 : 2).map((tech) => (
+                      <span
+                        key={tech}
+                        className="rounded-md bg-black/[0.04] px-2 py-0.5 text-[11px] font-medium text-apple-inkSecondary dark:bg-white/[0.07] dark:text-apple-darkInkSecondary"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2">
+                    {project.repoUrl ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-apple-ink/90 px-2 py-0.5 text-[10px] font-medium text-white dark:bg-white/90 dark:text-black">
+                        <Github className="h-2.5 w-2.5" />
+                        GitHub
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-[11px] text-apple-inkTertiary">
+                        <FolderGit2 className="h-3 w-3" />
+                        本地就绪
+                      </span>
+                    )}
+                    <ArrowUpRight className="h-4 w-4 text-apple-inkTertiary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-apple-blue dark:group-hover:text-apple-blueDark" />
                   </div>
                 </div>
-              </motion.button>
+              </button>
             );
           })}
 
-          {/* Auxiliary Bento Tile: Focus Areas & Domain Distribution */}
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.55, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            className="apple-card flex flex-col justify-between rounded-bento p-6 sm:p-7 md:col-span-5 lg:col-span-5"
-          >
+          {/* 7th Bento Tile: Interactive 4-Domain Research & Engineering Atlas */}
+          <div className="apple-card flex flex-col justify-between rounded-bento p-6 md:col-span-5">
             <div>
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.12em] text-apple-inkTertiary">
                   <Compass className="h-3.5 w-3.5 text-apple-blue dark:text-apple-blueDark" />
-                  领域分布
+                  Domain Atlas
                 </span>
                 <Layers className="h-4 w-4 text-apple-inkTertiary" />
               </div>
 
-              <h3 className="mt-3 text-xl font-semibold tracking-tight text-apple-ink dark:text-apple-darkInk">
-                研究与工程版图
+              <h3 className="mt-2.5 text-xl font-semibold tracking-tight text-apple-ink dark:text-apple-darkInk">
+                四大领域版图
               </h3>
+              <p className="mt-1 text-xs text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                点击任一领域，立即筛选下方全量项目矩阵
+              </p>
 
               <div className="mt-4 space-y-2.5">
-                {domainEntries.map(([domain, count]) => {
-                  const pct =
-                    projects.length > 0
-                      ? Math.round((count / projects.length) * 100)
-                      : 0;
-                  return (
-                    <div key={domain}>
-                      <div className="mb-1 flex items-center justify-between text-xs">
-                        <span className="font-medium text-apple-ink dark:text-apple-darkInk">
-                          {domain}
-                        </span>
-                        <span className="tabular-nums text-apple-inkTertiary">
-                          {count} 项 ({pct}%)
-                        </span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]">
-                        <div
-                          className="h-full rounded-full bg-apple-ink/80 dark:bg-white/80"
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
+                {domainStats.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    onClick={() => onSelectCategory(d.id)}
+                    className="group block w-full rounded-2xl border border-transparent bg-apple-canvas/75 px-3.5 py-2.5 text-left transition-all hover:border-black/[0.08] hover:bg-apple-canvas dark:bg-black/40 dark:hover:border-white/[0.12] dark:hover:bg-black/60"
+                  >
+                    <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+                      <span className="font-medium text-apple-ink group-hover:text-apple-blue dark:text-apple-darkInk dark:group-hover:text-apple-blueDark">
+                        {d.name}
+                      </span>
+                      <span className="shrink-0 tabular-nums text-apple-inkTertiary">
+                        {d.count} 项 · 均进 {d.avgProgress}%
+                      </span>
                     </div>
-                  );
-                })}
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/[0.06] dark:bg-white/[0.1]">
+                      <div
+                        className="h-full rounded-full bg-apple-ink/80 transition-all duration-500 group-hover:bg-apple-blue dark:bg-white/80 dark:group-hover:bg-apple-blueDark"
+                        style={{ width: `${d.sharePct}%` }}
+                      />
+                    </div>
+                  </button>
+                ))}
               </div>
             </div>
 
-            {profile.focusAreas.length > 0 && (
-              <div className="mt-6 border-t border-black/[0.06] pt-4 dark:border-white/[0.08]">
-                <p className="mb-2 text-[11px] font-medium text-apple-inkTertiary">
-                  长期关注方向
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {profile.focusAreas.map((area) => (
-                    <span
-                      key={area}
-                      className="rounded-full border border-black/[0.07] bg-apple-canvas px-2.5 py-1 text-[11px] font-medium text-apple-inkSecondary dark:border-white/[0.08] dark:bg-black/40 dark:text-apple-darkInkSecondary"
-                    >
-                      {area}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            )}
-          </motion.div>
+            <div className="mt-4 flex items-center justify-between border-t border-black/[0.05] pt-3 text-[11px] text-apple-inkTertiary dark:border-white/[0.07]">
+              <span>覆盖 AI 安全、遥感视觉、Agent 基础设施与硬件</span>
+              <span className="tabular-nums font-medium text-apple-ink dark:text-apple-darkInk">
+                {projects.length} Total
+              </span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
