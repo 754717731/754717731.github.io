@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Lightweight CLI for inspecting, auditing, and validating `src/data/site_data.json`.
+ * Lightweight CLI for inspecting, auditing, and validating `src/data/site_data.json`,
+ * `src/data/deep_dossiers.json`, and `src/data/repo_links_manifest.json`.
  *
  * Usage:
  *   node scripts/manage_projects.mjs stats      # Show portfolio breakdown & progress summary
@@ -15,6 +16,13 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DATA_PATH = path.join(ROOT_DIR, 'src', 'data', 'site_data.json');
+const DOSSIERS_PATH = path.join(ROOT_DIR, 'src', 'data', 'deep_dossiers.json');
+const REPO_MANIFEST_PATH = path.join(
+  ROOT_DIR,
+  'src',
+  'data',
+  'repo_links_manifest.json'
+);
 
 const VALID_STATUSES = new Set([
   'active',
@@ -26,10 +34,17 @@ const VALID_STATUSES = new Set([
 
 const SENSITIVE_PATTERNS = [
   { name: 'GitHub PAT', regex: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/ },
-  { name: 'OpenAI/Anthropic Key', regex: /\bsk-[A-Za-z0-9_-]{20,}\b/ },
+  { name: 'OpenAI/Anthropic Key', regex: /\bsk-[A-Za-z0-9_-]{16,}\b/ },
   { name: 'Private Key Block', regex: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
-  { name: 'Password Assignment', regex: /\b(password|passwd|secret_key)\s*[:=]\s*["']?[^\s"']{4,}/i },
-  { name: 'Freelance/Xianyu Leak', regex: /(闲鱼|外包接单|代写|接单报价)/ },
+  {
+    name: 'Password Assignment',
+    regex: /\b(password|passwd|secret_key|api_key|access_token)\s*[:=]\s*["']?[^\s"']{4,}/i,
+  },
+  {
+    name: 'Student ID / Personal ID',
+    regex: /(学号\s*[:：]?\s*\d{6,}|身份证\s*[:：]?\s*\d{15,18})/,
+  },
+  { name: 'Freelance/Xianyu Leak', regex: /(闲鱼|外包接单|商业外包|代写|接单报价)/ },
   { name: 'Local Drive Path', regex: /\b[A-Z]:[\\/][^\s"']+/ },
 ];
 
@@ -42,9 +57,25 @@ function loadJson() {
   return { raw, data: JSON.parse(raw) };
 }
 
+function loadOptionalJson(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  const raw = fs.readFileSync(filePath, 'utf8');
+  return { raw, data: JSON.parse(raw) };
+}
+
+function countDossiers(dossierData) {
+  if (!dossierData || typeof dossierData !== 'object') return 0;
+  const container = dossierData.dossiers ?? dossierData.projects ?? dossierData;
+  if (Array.isArray(container)) return container.length;
+  return Object.keys(container).filter(
+    (k) => k !== 'schemaVersion' && k !== 'description' && k !== 'generatedAt'
+  ).length;
+}
+
 function cmdStats(data) {
   const projects = data.projects ?? [];
   const categories = new Map((data.categories ?? []).map((c) => [c.id, c.name]));
+  const dossierFile = loadOptionalJson(DOSSIERS_PATH);
 
   const statusCounts = {
     active: 0,
@@ -55,22 +86,29 @@ function cmdStats(data) {
   };
   const catCounts = new Map();
   let publicRepos = 0;
+  let privateRepos = 0;
   let localReady = 0;
   let progressSum = 0;
 
   for (const p of projects) {
     statusCounts[p.status] = (statusCounts[p.status] ?? 0) + 1;
     catCounts.set(p.category, (catCounts.get(p.category) ?? 0) + 1);
-    if (p.repoUrl) publicRepos += 1;
+    if (p.repoUrl && p.repoVisibility === 'private') privateRepos += 1;
+    else if (p.repoUrl) publicRepos += 1;
     else localReady += 1;
     progressSum += Number(p.progress ?? 0);
   }
 
-  const avgProgress = projects.length ? Math.round(progressSum / projects.length) : 0;
+  const avgProgress = projects.length
+    ? Math.round(progressSum / projects.length)
+    : 0;
+  const dossierCount = dossierFile ? countDossiers(dossierFile.data) : 0;
 
   console.log('\n======================================================');
   console.log(`  ${data.profile?.displayName ?? 'Portfolio'} — Project Progress Summary`);
-  console.log(`  Snapshot: ${data.generatedAt ?? 'N/A'} | Total: ${projects.length} projects | Avg: ${avgProgress}%`);
+  console.log(
+    `  Snapshot: ${data.profile?.snapshotDate ?? data.generatedAt ?? 'N/A'} | Total: ${projects.length} projects | Avg: ${avgProgress}%`
+  );
   console.log('======================================================\n');
 
   console.log('Status Breakdown:');
@@ -79,7 +117,10 @@ function cmdStats(data) {
   console.log(`  - milestone (阶段里程碑)    : ${statusCounts.milestone}`);
   console.log(`  - completed (已完成)       : ${statusCounts.completed}`);
   console.log(`  - archived (历史归档)      : ${statusCounts.archived}`);
-  console.log(`  - Public GitHub Repos      : ${publicRepos} (Local Git Ready: ${localReady})\n`);
+  console.log(
+    `  - GitHub Repos             : ${publicRepos} Public · ${privateRepos} Private · ${localReady} Local Ready`
+  );
+  console.log(`  - Deep Dossiers            : ${dossierCount}/${projects.length}\n`);
 
   console.log('Domain Breakdown:');
   for (const [id, count] of catCounts.entries()) {
@@ -88,7 +129,9 @@ function cmdStats(data) {
 
   console.log('\nFlagship Projects (Featured in Bento):');
   for (const p of projects.filter((item) => item.featured)) {
-    console.log(`  * [${String(p.progress).padStart(3)}%] ${p.title} (${p.status}) — ${p.subtitle}`);
+    console.log(
+      `  * [${String(p.progress).padStart(3)}%] ${p.title} (${p.status}) — ${p.subtitle}`
+    );
   }
   console.log('');
 }
@@ -98,14 +141,31 @@ function cmdPaused(data) {
     .filter((p) => p.status === 'paused')
     .sort((a, b) => b.progress - a.progress);
 
-  console.log(`\nPaused Projects Recovery Queue (${paused.length} items, sorted by closest to done):\n`);
+  console.log(
+    `\nPaused Projects Recovery Queue (${paused.length} items, sorted by closest to done):\n`
+  );
   for (const p of paused) {
     const doneMs = (p.milestones ?? []).filter((m) => m.done).length;
     const totalMs = (p.milestones ?? []).length;
     const currentMs = (p.milestones ?? []).find((m) => m.current)?.title ?? '未标记';
-    console.log(`  [${String(p.progress).padStart(3)}%] ${p.title}  (里程碑 ${doneMs}/${totalMs} · 当前节点: ${currentMs})`);
+    console.log(
+      `  [${String(p.progress).padStart(3)}%] ${p.title}  (里程碑 ${doneMs}/${totalMs} · 当前节点: ${currentMs})`
+    );
     console.log(`        卡点/下一步: ${p.nextStepOrBlocker}`);
-    console.log(`        仓库状态: ${p.repoUrl ?? `本地就绪 → ${p.suggestedRepoUrl ?? '待命名'}`}\n`);
+    console.log(
+      `        仓库状态: ${p.repoUrl ?? `本地就绪 → ${p.suggestedRepoUrl ?? '待命名'}`}\n`
+    );
+  }
+}
+
+function scanRawForPrivacy(rawText, label, errors) {
+  for (const rule of SENSITIVE_PATTERNS) {
+    const match = rawText.match(rule.regex);
+    if (match) {
+      errors.push(
+        `Privacy/security violation in ${label} [${rule.name}]: matched "${match[0]}"`
+      );
+    }
   }
 }
 
@@ -158,12 +218,35 @@ function cmdValidate(raw, data) {
     }
   }
 
-  // Privacy & secret scan on raw JSON
-  for (const rule of SENSITIVE_PATTERNS) {
-    const match = raw.match(rule.regex);
-    if (match) {
-      errors.push(`Privacy/security violation [${rule.name}]: matched "${match[0]}"`);
+  // Privacy & secret scan on site_data.json
+  scanRawForPrivacy(raw, 'src/data/site_data.json', errors);
+
+  // Validate optional deep_dossiers.json if present
+  let dossierCount = 0;
+  try {
+    const dossierFile = loadOptionalJson(DOSSIERS_PATH);
+    if (dossierFile) {
+      dossierCount = countDossiers(dossierFile.data);
+      scanRawForPrivacy(dossierFile.raw, 'src/data/deep_dossiers.json', errors);
     }
+  } catch (err) {
+    errors.push(`Failed to parse src/data/deep_dossiers.json: ${err.message}`);
+  }
+
+  // Validate optional repo_links_manifest.json if present
+  try {
+    const manifestFile = loadOptionalJson(REPO_MANIFEST_PATH);
+    if (manifestFile) {
+      scanRawForPrivacy(
+        manifestFile.raw,
+        'src/data/repo_links_manifest.json',
+        errors
+      );
+    }
+  } catch (err) {
+    errors.push(
+      `Failed to parse src/data/repo_links_manifest.json: ${err.message}`
+    );
   }
 
   if (warnings.length > 0) {
@@ -178,7 +261,7 @@ function cmdValidate(raw, data) {
   }
 
   console.log(
-    `\n[OK] Validation passed: ${data.projects.length} projects, ${data.categories.length} categories, 0 schema errors, 0 privacy violations.\n`
+    `\n[OK] Validation passed: ${data.projects.length} projects, ${data.categories.length} categories, ${dossierCount} deep dossiers, 0 schema errors, 0 privacy violations.\n`
   );
 }
 
@@ -201,6 +284,8 @@ switch (command) {
     cmdPaused(data);
     break;
   default:
-    console.log('Usage: node scripts/manage_projects.mjs [stats|paused|validate|all]');
+    console.log(
+      'Usage: node scripts/manage_projects.mjs [stats|paused|validate|all]'
+    );
     process.exit(1);
 }

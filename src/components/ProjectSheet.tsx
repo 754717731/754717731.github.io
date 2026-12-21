@@ -13,9 +13,13 @@ import {
   FileText,
   FolderGit2,
   Github,
+  Globe,
+  Lock,
   Sparkles,
   X,
 } from 'lucide-react';
+import { copyToClipboard } from '../lib/clipboard';
+import { getRepoVisibilityLabel } from '../lib/loadSiteData';
 import type { NormalizedProjectItem } from '../types/portfolio';
 import { ProgressBar } from './ProgressBar';
 import { StatusBadge } from './StatusBadge';
@@ -23,11 +27,13 @@ import { StatusBadge } from './StatusBadge';
 interface ProjectSheetProps {
   project: NormalizedProjectItem | null;
   onClose: () => void;
+  onOpenDetailPage: (projectId: string) => void;
 }
 
 export const ProjectSheet: React.FC<ProjectSheetProps> = ({
   project,
   onClose,
+  onOpenDetailPage,
 }) => {
   const [copiedText, setCopiedText] = useState<string | null>(null);
 
@@ -53,28 +59,20 @@ export const ProjectSheet: React.FC<ProjectSheetProps> = ({
   }, [project, onClose]);
 
   const handleCopy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedText(text);
-      window.setTimeout(() => setCopiedText(null), 2000);
-    } catch {
-      // Fallback for non-secure contexts
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      document.execCommand('copy');
-      document.body.removeChild(textarea);
+    const ok = await copyToClipboard(text);
+    if (ok) {
       setCopiedText(text);
       window.setTimeout(() => setCopiedText(null), 2000);
     }
   };
 
+  const repoInfo = project
+    ? getRepoVisibilityLabel(project.repoVisibility, Boolean(project.repoUrl))
+    : null;
+
   return (
     <AnimatePresence>
-      {project && (
+      {project && repoInfo && (
         <div
           className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6"
           role="dialog"
@@ -131,7 +129,7 @@ export const ProjectSheet: React.FC<ProjectSheetProps> = ({
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="关闭项目详情"
+                aria-label="关闭项目速览"
                 className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.05] text-apple-inkSecondary transition-colors hover:bg-black/[0.1] hover:text-apple-ink dark:bg-white/[0.08] dark:text-apple-darkInkSecondary dark:hover:bg-white/[0.15] dark:hover:text-apple-darkInk"
               >
                 <X className="h-4 w-4" />
@@ -243,7 +241,7 @@ export const ProjectSheet: React.FC<ProjectSheetProps> = ({
                 </div>
               )}
 
-              {/* Milestone Checklist (✓ / ● / ○) */}
+              {/* Milestone Checklist */}
               {project.milestones.length > 0 && (
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-apple-inkTertiary">
@@ -339,68 +337,59 @@ export const ProjectSheet: React.FC<ProjectSheetProps> = ({
             {/* Sheet Footer Action Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] bg-apple-canvas/75 px-6 py-4 dark:border-white/[0.08] dark:bg-black/40">
               <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const id = project.id;
+                    onClose();
+                    onOpenDetailPage(id);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-apple-blue px-4 py-2 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#0077ED] active:scale-[0.98] dark:bg-apple-blueDark dark:text-black"
+                >
+                  进入全屏项目深度专页
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+
                 {project.repoUrl ? (
-                  <>
-                    <a
-                      href={project.repoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-full bg-apple-ink px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 dark:bg-white dark:text-black"
-                    >
-                      <Github className="h-3.5 w-3.5" />
-                      GitHub 仓库直达
-                    </a>
+                  <a
+                    href={project.repoUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-medium transition-opacity hover:opacity-90 ${
+                      repoInfo.isPrivate
+                        ? 'bg-purple-600 text-white dark:bg-purple-500'
+                        : 'bg-apple-ink text-white dark:bg-white dark:text-black'
+                    }`}
+                  >
+                    <Github className="h-3.5 w-3.5" />
+                    {repoInfo.isPrivate ? (
+                      <Lock className="h-3 w-3" />
+                    ) : (
+                      <Globe className="h-3 w-3" />
+                    )}
+                    {repoInfo.full}
+                  </a>
+                ) : (
+                  project.suggestedRepoUrl && (
                     <button
                       type="button"
-                      onClick={() => handleCopy(project.repoUrl!)}
+                      onClick={() => handleCopy(project.suggestedRepoUrl!)}
                       className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.1] bg-white px-3.5 py-2 text-xs font-medium text-apple-ink transition-colors hover:bg-black/[0.03] dark:border-white/[0.14] dark:bg-apple-darkElevated dark:text-apple-darkInk"
                     >
-                      {copiedText === project.repoUrl ? (
+                      {copiedText === project.suggestedRepoUrl ? (
                         <>
                           <Check className="h-3.5 w-3.5 text-emerald-500" />
-                          已复制链接
+                          已复制建议仓库
                         </>
                       ) : (
                         <>
-                          <Copy className="h-3.5 w-3.5" />
-                          复制仓库地址
+                          <FolderGit2 className="h-3.5 w-3.5" />
+                          <Copy className="h-3 w-3" />
+                          复制建议仓库
                         </>
                       )}
                     </button>
-                  </>
-                ) : (
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.08] bg-white px-3.5 py-2 text-xs font-medium text-apple-inkSecondary dark:border-white/[0.1] dark:bg-apple-darkElevated dark:text-apple-darkInkSecondary">
-                      <FolderGit2 className="h-3.5 w-3.5" />
-                      本地 Git 就绪 · 待推送
-                    </span>
-                    {project.suggestedRepoUrl && (
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(project.suggestedRepoUrl!)}
-                        title={project.suggestedRepoUrl}
-                        className="inline-flex items-center gap-1.5 rounded-full bg-apple-blue px-3.5 py-2 text-xs font-medium text-white transition-all hover:bg-[#0077ED] active:scale-[0.98] dark:bg-apple-blueDark dark:text-black"
-                      >
-                        {copiedText === project.suggestedRepoUrl ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" />
-                            已复制建议地址
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            复制建议仓库：
-                            <span className="font-mono text-[11px] opacity-90">
-                              {project.suggestedRepoUrl.replace(
-                                'https://github.com/',
-                                ''
-                              )}
-                            </span>
-                          </>
-                        )}
-                      </button>
-                    )}
-                  </div>
+                  )
                 )}
 
                 {project.demoUrl && (
@@ -408,7 +397,7 @@ export const ProjectSheet: React.FC<ProjectSheetProps> = ({
                     href={project.demoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full bg-apple-blue px-4 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90 dark:bg-apple-blueDark dark:text-black"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.1] bg-white px-3.5 py-2 text-xs font-medium text-apple-ink dark:border-white/[0.14] dark:bg-apple-darkElevated dark:text-apple-darkInk"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     在线预览
@@ -419,10 +408,10 @@ export const ProjectSheet: React.FC<ProjectSheetProps> = ({
                     href={project.docsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.1] bg-white px-4 py-2 text-xs font-medium text-apple-ink hover:bg-black/[0.03] dark:border-white/[0.14] dark:bg-apple-darkElevated dark:text-apple-darkInk"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-black/[0.1] bg-white px-3.5 py-2 text-xs font-medium text-apple-ink dark:border-white/[0.14] dark:bg-apple-darkElevated dark:text-apple-darkInk"
                   >
                     <FileText className="h-3.5 w-3.5" />
-                    项目文档
+                    文档
                   </a>
                 )}
               </div>

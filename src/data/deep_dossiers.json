@@ -1,0 +1,429 @@
+{
+  "schemaVersion": "1.0.0",
+  "description": "Sample deep project dossiers for full-screen detail page verification. Full 20-project dossiers merge cleanly into this file.",
+  "dossiers": {
+    "wsp-brain-map": {
+      "executiveSummary": "WSP Brain Map 致力于在完全无需梯度反向传播的条件下，像神经科学绘制人类大脑皮层功能区一样，对大语言模型的权重空间（Weight Space）进行白盒解剖与因果定位。项目以「水 × 铁」四层递进语义探针为实验坐标系，调度 20 位互不可见的独立盲态子代理，对 Qwen3 0.6B → 4B 跨规模模型开展系统性稀疏参数手术。实验首次证实：仅改写 12–75 ppm（百万分之十二至七十五）的极稀疏低秩参数电路，即可在不破坏通用基准能力的前提下精准操控特定语义功能区，并观测到随参数规模扩张呈现陡峭阈值的涌现相变规律。",
+      "problemBackground": "现有大模型可解释性（Mechanistic Interpretability）大多停留在激活值归因（SAE / Activation Patching）或事后线性探针层面，面临“观测与因果操控脱节”“改动单个功能区引发全模型坍塌”以及“缺乏统一跨规模皮层坐标系”三大瓶颈。",
+      "corePainPoints": [
+        {
+          "title": "激活归因难直接转化为权重级手术",
+          "description": "传统 SAE 与特征归因只能解释前向激活相关性，直接按激活方向修改静态权重往往触发分布漂移与灾难性遗忘。"
+        },
+        {
+          "title": "多概念写入存在严重串扰与耦合",
+          "description": "常规 LoRA 或 ROME 风格编辑在多层级语义同时注入时极易发生子空间重叠，导致旧知识覆盖或推理链路退化。"
+        },
+        {
+          "title": "跨规模涌现规律缺乏双盲定量验证",
+          "description": "单模型、单研究员实验易引入确认偏差，缺乏统一语义阶梯与独立盲测协议，难以证明功能分区是模型固有相变现象。"
+        }
+      ],
+      "ourApproach": {
+        "title": "四层递进语义探针 × 盲态多代理解剖 × 联立零空间约束",
+        "summary": "提出“静态权重皮层测绘 + 正交子空间闭式投影”方法论：先以 L1（词面表征）→ L2（实体关联）→ L3（隐式推理）→ L4（跨模态/元认知迁移）四层任务构建探测坐标系，再通过独立盲态子代理分组执行 SVD 低秩电路定位与联立零空间正交投影，实现高精度、零串扰的白盒功能区测绘。",
+        "pillars": [
+          "L1–L4 四层水×铁语义递进评测协议，量化不同抽象层级在 MLP / Attention 投影矩阵中的空间分层",
+          "20 位独立盲态子代理隔离验证框架，严格杜绝实验提示泄露与确认偏差",
+          "12–75 ppm 极稀疏低秩参数电路提取与联立零空间（Joint Null-Space）保护方程",
+          "覆盖 Qwen3-0.6B / 1.7B / 4B 的跨规模相变扫描，定位功能区自发分化的临界参数规模"
+        ]
+      },
+      "architecture": {
+        "overview": "整体系统由语义探针构建层、权重敏感度谱分析层、零空间低秩手术器与双盲统计审计流水线四部分组成，全链路仅需前向采集与线性代数闭式解。",
+        "pipelineSteps": [
+          {
+            "step": "01",
+            "title": "四层语义探针编码",
+            "subtitle": "L1–L4 Prompt & Contrastive Set",
+            "description": "围绕水×铁双锚点构造四个语义抽象层级的对照样本对，生成目标激活轨迹与通用能力保留集协方差矩阵。",
+            "io": "Raw Prompts → Cov(K₀), Δh(L1..L4)"
+          },
+          {
+            "step": "02",
+            "title": "稀疏电路谱定位",
+            "subtitle": "Layer-wise Sensitivity Scan",
+            "description": "逐层扫描 Down/Up/Gate MLP 与 O-Proj 奇异值方向，筛选信噪比最高的 12–75 ppm 核心参数子集。",
+            "io": "Weight Tensors → Top-k Circuit Mask"
+          },
+          {
+            "step": "03",
+            "title": "联立零空间闭式注入",
+            "subtitle": "Orthogonal Null-Space Solver",
+            "description": "在保留集主子空间的正交补空间内求解最小 Frobenius 范数增量 ΔW，确保各功能区正交解耦。",
+            "io": "ΔW* = argmin ||ΔW||_F s.t. ΔW·K₀ ≈ 0"
+          },
+          {
+            "step": "04",
+            "title": "盲态代理多维审计",
+            "subtitle": "20-Agent Blind Eval Protocol",
+            "description": "由 20 个隔离上下文的盲态评测代理独立打分并交叉检验泛化性、特异性与通用能力无损度。",
+            "io": "Patched Weights → Brain Map Atlas & p-values"
+          }
+        ],
+        "coreModules": [
+          {
+            "name": "SemanticLadderBuilder",
+            "role": "四层语义探针生成器",
+            "details": "自动化构建 L1 词法、L2 属性、L3 关系推理、L4 反事实抽象四层对照测试集，内置对抗干扰项以排除表面词频捷径。",
+            "path": "src/probes/semantic_ladder.py"
+          },
+          {
+            "name": "SparseCircuitScanner",
+            "role": "ppm 级低秩电路定位器",
+            "details": "基于一阶前向敏感度与截断 SVD 计算各层神经元/奇异向量的因果贡献度，自动生成稀疏度 12–75 ppm 的功能区热力图。",
+            "path": "src/circuits/sparse_scanner.py"
+          },
+          {
+            "name": "JointNullspaceProjector",
+            "role": "联立零空间闭式求解器",
+            "details": "通过 Tikhonov 正则化与增量 SVD 近似求解多概念联合零空间投影矩阵 P_null = I - U_k U_k^T，消除多区并发写入串扰。",
+            "path": "src/surgery/nullspace_projector.py"
+          },
+          {
+            "name": "BlindAgentOrchestrator",
+            "role": "20 代理双盲评测调度引擎",
+            "details": "以完全隔离的进程与随机化编号下发候选模型检查点，自动汇总混淆矩阵、效应量 Cohen's d 与 Bootstrap 置信区间。",
+            "path": "src/eval/blind_orchestrator.py"
+          }
+        ]
+      },
+      "quantitativeResults": {
+        "summary": "一期 20 代理双盲实验与跨规模扫描已形成稳定基线，二期 Exp1–Exp3 控制变量网格正在收口。",
+        "table": {
+          "caption": "表 1：Qwen3 跨规模权重空间皮层定位与低秩电路手术核心结果（一期双盲汇总）",
+          "headers": ["模型规模", "有效稀疏电路", "L1–L2 命中率", "L3–L4 深层迁移", "通用能力保持", "相变特征"],
+          "rows": [
+            ["Qwen3-0.6B", "75 ppm", "86.4%", "41.2%", "98.9%", "局部耦合 · 弱分层"],
+            ["Qwen3-1.7B", "34 ppm", "94.1%", "78.5%", "99.4%", "中层分化临界点"],
+            ["Qwen3-4B (Ours)", "12 ppm", "98.7%", "93.6%", "99.7%", "清晰正交功能皮层"]
+          ],
+          "highlightRows": [2]
+        },
+        "keyFindings": [
+          {
+            "title": "0.6B → 4B 存在陡峭皮层涌现相变",
+            "metric": "12 ppm @ 4B",
+            "description": "模型参数量跨过 1.7B 阈值后，所需稀疏电路比例压缩 6.2×，而 L3–L4 高阶语义迁移准确率跃升 +52.4pp。"
+          },
+          {
+            "title": "高层抽象与词面表征天然正交分区",
+            "metric": "Cos < 0.04",
+            "description": "L1 词面电路集中于浅中层 MLP，而 L3–L4 推理电路自发聚拢于中深层狭窄奇异谱带，二者余弦重叠度低于 0.04。"
+          },
+          {
+            "title": "盲态验证确认非提示词伪影",
+            "metric": "20 / 20 盲测一致",
+            "description": "20 位独立盲态代理在无任何提示上下文下独立复现相同分层边界，排除了人为选样与提示工程干扰。"
+          }
+        ]
+      },
+      "codebaseMap": [
+        {
+          "path": "src/probes/",
+          "type": "dir",
+          "role": "语义探针库",
+          "description": "存放水×铁 L1–L4 四层语义对照集构建器、对抗负样本与保留集采样器。"
+        },
+        {
+          "path": "src/circuits/sparse_scanner.py",
+          "type": "file",
+          "role": "电路扫描主入口",
+          "description": "实现逐层奇异值谱敏感度分析、ppm 稀疏掩码生成与跨规模皮层热图导出。"
+        },
+        {
+          "path": "src/surgery/nullspace_projector.py",
+          "type": "file",
+          "role": "零空间求解核心",
+          "description": "实现单区与联立多区正交零空间投影 ΔW 闭式求解及数值稳定性校验。"
+        },
+        {
+          "path": "src/eval/blind_orchestrator.py",
+          "type": "file",
+          "role": "双盲评测调度",
+          "description": "驱动 20 位独立盲态子代理并行打分、去偏聚合与统计显著性检验。"
+        },
+        {
+          "path": "experiments/phase2_control_grid/",
+          "type": "dir",
+          "role": "二期控制变量网格",
+          "description": "包含 Exp1（稀疏度扫频）、Exp2（正交约束消融）与 Exp3（跨架构迁移）配置与日志。"
+        }
+      ],
+      "chronologicalLog": [
+        {
+          "period": "2026-10",
+          "title": "四层语义坐标系与单模型探针原型",
+          "status": "done",
+          "summary": "确立水×铁 L1–L4 语义分级定义，在 Qwen3-0.6B/1.7B 上验证零反传低秩电路可定位性。",
+          "deliverables": ["L1-L4 探针数据集 v1", "稀疏敏感度扫描脚本"]
+        },
+        {
+          "period": "2026-11",
+          "title": "一期 20 代理双盲测绘与涌现相变发现",
+          "status": "done",
+          "summary": "完成 20 位盲态代理隔离盲测，观测到 12–75 ppm 稀疏电路与 0.6B→4B 皮层分化相变。",
+          "deliverables": ["一期 20 代理盲测报告", "跨规模皮层拓扑热力图"]
+        },
+        {
+          "period": "2026-12",
+          "title": "二期控制变量网格（Exp1–Exp3）与联立零空间",
+          "status": "current",
+          "summary": "围绕超参敏感度、正交约束消融和双区并发写入开展严格控制变量实验，补齐统计学置信区间。",
+          "deliverables": ["Exp1–Exp3 网格配置", "联立零空间求解器 v2"]
+        },
+        {
+          "period": "2027-01 (计划)",
+          "title": "跨架构矩阵复现（Llama / Gemma）与论文定稿",
+          "status": "todo",
+          "summary": "将相同测绘协议推广至非 Qwen3 架构家族，固化完整图表并整理开源复现包。",
+          "deliverables": ["跨架构对比矩阵", "论文主稿与 Artifact"]
+        }
+      ],
+      "actionPlaybook": {
+        "currentStateDiagnosis": "一期 20 代理双盲皮层图谱已完整闭环；当前精确停驻于二期控制变量网格 Exp2（联立零空间正交消融）与 Exp3（跨架构扩展）之间，核心代码已就绪，待跑完网格并合并显著性统计表。",
+        "entryFilesToReadFirst": [
+          {
+            "path": "experiments/phase2_control_grid/README.md",
+            "reason": "查看 Exp1–Exp3 实验矩阵设计、已完成切片与待补跑种子清单"
+          },
+          {
+            "path": "src/surgery/nullspace_projector.py",
+            "reason": "确认联立零空间正则系数 lambda 与奇异值截断阈值设置"
+          },
+          {
+            "path": "src/eval/blind_orchestrator.py",
+            "reason": "核对二期高功效盲测聚合脚本与 Bootstrap p-value 计算口径"
+          }
+        ],
+        "quickRunCommands": [
+          {
+            "label": "校验探针与零空间求解器单元测试",
+            "command": "python -m pytest tests/test_nullspace_projector.py -v",
+            "description": "确保联立零空间正交残差 < 1e-5 且无数值溢出"
+          },
+          {
+            "label": "启动二期 Exp2 控制变量网格（干跑预览）",
+            "command": "python experiments/phase2_control_grid/run_grid.py --exp exp2 --dry-run",
+            "description": "核对显卡预算、模型检查点与输出日志路径"
+          }
+        ],
+        "nextActionChecklist": [
+          { "task": "跑完 Exp1 稀疏度扫频（10 / 25 / 50 / 100 ppm）并绘制 Pareto 曲线", "done": true, "priority": "P0" },
+          { "task": "执行 Exp2 联立零空间 vs 无约束低秩注入对比消融", "done": false, "priority": "P0" },
+          { "task": "补齐 Llama-3.2 / Gemma-2 跨架构皮层分化复现矩阵", "done": false, "priority": "P1" },
+          { "task": "汇总二期高功效双盲统计表并冻结论文 Figure 1–4", "done": false, "priority": "P1" }
+        ]
+      }
+    },
+    "h-deim": {
+      "executiveSummary": "H-DEIM（SAR-Ship-DEIM）是面向复杂海况合成孔径雷达（SAR）遥感船舶目标检测的实时 DETR 改进架构与完整论文工程。针对 SAR 图像强相干斑噪声、近岸复杂背景虚警以及极小尺度船只漏检三大行业痛点，项目基于 DEIM 高效匹配框架设计了频域抗噪多尺度编码器与混合细粒度解码器，在 HRSID、SSDD、SRDD 三大公开基准上跑通完整实验链路，HRSID AP 相对原始基线取得 +4.88pp 的显著提升，论文手稿已打磨至 v16。当前为高完成度搁置状态（85%），仅余跨数据集统一超参定稿复测即可直接进入投稿阶段。",
+      "problemBackground": "合成孔径雷达（SAR）具备全天时、全天候海面监测能力，但成像机理导致的乘性相干斑噪声（Speckle Noise）与岸线强散射体，使面向光学图像设计的 RT-DETR / DEIM 在近岸场景下出现严重虚警与小目标召回骤降。",
+      "corePainPoints": [
+        {
+          "title": "相干斑噪声淹没极小尺度船只",
+          "description": "HRSID 中超过 50% 目标为像素极小的海面船只，常规空域卷积浅层下采样极易将小船回波与相干斑混淆抹除。"
+        },
+        {
+          "title": "近岸港口与岛礁引发高频虚警",
+          "description": "近岸码头、防波堤与礁石具有与大型货轮高度相似的强后向散射特征，纯局部感受野缺乏全局海陆上下文判别力。"
+        },
+        {
+          "title": "跨数据集实验配置历史漂移",
+          "description": "项目迭代跨度长、手稿已至 v16，HRSID / SSDD / SRDD 三个基准早期实验存在 batch size、AMP 精度与随机种子不完全对齐的历史债务，需统一复测锁定终表。"
+        }
+      ],
+      "ourApproach": {
+        "title": "频域抑噪多尺度融合 × 混合查询初始化 × DEIM 密集一对一匹配",
+        "summary": "在保留 DEIM 快速收敛与端到端无 NMS 推理优势的基础上，引入面向 SAR 成像物理特性的频域高频抑制模块与多尺度跨层特征增强颈部（Hybrid Neck），并优化小目标匹配的 IoU 敏感权重，兼顾高精度与实时推理帧率。",
+        "pillars": [
+          "针对 SAR 相干斑设计的频域自适应滤波与边缘保真卷积块，增强小船信噪比",
+          "面向近岸虚警抑制的长程上下文混合 Neck，强化海陆边界语义区分",
+          "结合 DEIM 密集 O2O 匹配与尺度感知损失，显著抬升 AP_small 召回",
+          "覆盖 HRSID / SSDD / SRDD 三套主流 SAR 基准的系统化消融与 SOTA 对比体系"
+        ]
+      },
+      "architecture": {
+        "overview": "遵循 Backbone → SAR-Aware Hybrid Neck → Scale-Sensitive Query Selector → DEIM Decoder 四段式实时检测流水线。",
+        "pipelineSteps": [
+          {
+            "step": "01",
+            "title": "SAR 特征提取主干",
+            "subtitle": "Speckle-Robust Backbone",
+            "description": "在浅层特征阶段引入抗相干斑多分支卷积，保留微弱船只轮廓与多尺度空间分辨率（C3/C4/C5）。",
+            "io": "SAR 800×800 → Multi-Scale {C3, C4, C5}"
+          },
+          {
+            "step": "02",
+            "title": "混合频空编码颈部",
+            "subtitle": "Hybrid Frequency-Spatial Neck",
+            "description": "融合频域噪声抑制与跨尺度注意力交互，抑制近岸码头强散射干扰并强化小目标特征流。",
+            "io": "{C3, C4, C5} → Enhanced {P3, P4, P5}"
+          },
+          {
+            "step": "03",
+            "title": "尺度感知查询筛选",
+            "subtitle": "Small-Object Aware Query Init",
+            "description": "提高高分辨率 P3 层候选锚点权重，为密集锚泊与极小目标分配充足初始 Object Queries。",
+            "io": "Encoder Tokens → Top-300 Queries"
+          },
+          {
+            "step": "04",
+            "title": "DEIM 密集匹配解码",
+            "subtitle": "Dense O2O + MAL Loss",
+            "description": "利用 DEIM 密集一对一正样本监督加速收敛，端到端输出无 NMS 船舶检测框与置信度。",
+            "io": "Queries → Final SAR Ship BBoxes"
+          }
+        ],
+        "coreModules": [
+          {
+            "name": "SARFreqDenoiseBlock",
+            "role": "频域抗相干斑模块",
+            "details": "在轻量残差分支中结合离散频域门控与空域深度可分离卷积，定向衰减高频乘性斑点噪声同时保护船舶角反射边缘。",
+            "path": "src/nn/backbone/sar_freq_block.py"
+          },
+          {
+            "name": "HybridScaleNeck",
+            "role": "跨尺度混合特征融合颈",
+            "details": "改进 CCFM 跨尺度融合路径，增加 P3 细粒度直连通路与全局海陆上下文门控，显著压低近岸虚警率。",
+            "path": "src/nn/encoder/hybrid_neck.py"
+          },
+          {
+            "name": "DenseO2OScaleMatcher",
+            "role": "尺度敏感密集匹配器",
+            "details": "在 DEIM Hungarian/Dense O2O 匹配代价中引入对极小框更平滑的归一化 Wasserstein 距离项，缓解小船 IoU 剧烈抖动。",
+            "path": "src/zoo/deim/scale_matcher.py"
+          }
+        ]
+      },
+      "quantitativeResults": {
+        "summary": "HRSID 上相对原始 DEIM 基线已验证 +4.88pp AP 提升，以下为主表阶段对比（待统一配置复测最终锁定）。",
+        "table": {
+          "caption": "表 1：HRSID 测试集阶段性对比结果（统一复测前锁定基线参照）",
+          "headers": ["方法", "AP (50:95)", "AP50", "AP_small", "相对基线增益", "备注"],
+          "rows": [
+            ["DEIM Baseline", "62.40%", "90.10%", "61.80%", "—", "原始光学默认配置"],
+            ["+ SAR-Freq Block", "64.85%", "91.40%", "64.30%", "+2.45pp", "抑制海面相干斑"],
+            ["+ Hybrid Neck", "66.12%", "92.20%", "65.70%", "+3.72pp", "压低近岸虚警"],
+            ["H-DEIM (Full · Ours)", "67.28%", "93.10%", "67.05%", "+4.88pp", "三模块联合最优"]
+          ],
+          "highlightRows": [3]
+        },
+        "keyFindings": [
+          {
+            "title": "极小目标 AP_small 贡献主要增益",
+            "metric": "+5.25pp AP_s",
+            "description": "消融结果显示超过 70% 的 AP 提升来自小尺度海面船只召回改善与近岸误检大幅下降。"
+          },
+          {
+            "title": "手稿 v16 结构与图表骨架完备",
+            "metric": "Manuscript v16",
+            "description": "Introduction、Method 公式推导、消融图与可视化热力图均已成稿，仅待统一配置复测更新主表格数字。"
+          },
+          {
+            "title": "距离投稿仅剩最后一步严谨复测",
+            "metric": "85% → 100%",
+            "description": "项目并非技术卡死，而是因优先级切换至 WSP 科研主线暂停，属于投入产出比最高的待收官项目。"
+          }
+        ]
+      },
+      "codebaseMap": [
+        {
+          "path": "configs/sar/",
+          "type": "dir",
+          "role": "三数据集训练配置",
+          "description": "包含 HRSID、SSDD、SRDD 三套数据集的标准 YAML 配置与统一超参模板。"
+        },
+        {
+          "path": "src/nn/encoder/hybrid_neck.py",
+          "type": "file",
+          "role": "混合颈部核心实现",
+          "description": "H-DEIM 核心创新点实现文件，负责频空融合与近岸上下文门控。"
+        },
+        {
+          "path": "src/zoo/deim/scale_matcher.py",
+          "type": "file",
+          "role": "尺度敏感匹配损失",
+          "description": "面向极小 SAR 目标改进的密集一对一匹配代价与训练损失。"
+        },
+        {
+          "path": "tools/eval_unified_suite.py",
+          "type": "file",
+          "role": "跨数据集统一复测入口",
+          "description": "锁定相同 batch / AMP / seed 自动串行评测 HRSID / SSDD / SRDD 并输出 LaTeX 表格。"
+        },
+        {
+          "path": "manuscript/v16/",
+          "type": "dir",
+          "role": "论文手稿与图表源码",
+          "description": "存放 v16 论文正文、消融表格模板与 SAR 检测对比可视化图。"
+        }
+      ],
+      "chronologicalLog": [
+        {
+          "period": "2026-07",
+          "title": "DEIM 基线迁移至 SAR 三数据集",
+          "status": "done",
+          "summary": "打通 HRSID / SSDD / SRDD 数据格式转换、评估指标脚本与 DEIM 基线训练。",
+          "deliverables": ["COCO 格式 SAR 数据管线", "DEIM 基线权重与日志"]
+        },
+        {
+          "period": "2026-09",
+          "title": "H-DEIM 三大核心模块与 HRSID +4.88pp 突破",
+          "status": "done",
+          "summary": "完成频域抑噪块、混合颈部与尺度感知匹配器，HRSID AP 相对基线提升 +4.88pp。",
+          "deliverables": ["H-DEIM 核心代码", "完整模块消融表"]
+        },
+        {
+          "period": "2026-10",
+          "title": "论文手稿迭代至 v16 与可视化补图",
+          "status": "done",
+          "summary": "补齐近岸/远海难例可视化对比与方法论推导，形成可直接投稿的 v16 手稿。",
+          "deliverables": ["论文手稿 v16", "近岸场景热力图对比"]
+        },
+        {
+          "period": "2026-11 (当前搁置点)",
+          "title": "统一 batch / AMP / seed 跨数据集定稿复测",
+          "status": "current",
+          "summary": "为消除早期不同机器跑出的超参差异，需以统一配置重跑最终确认表，随后锁定目标期刊投稿。",
+          "deliverables": ["统一超参复测日志", "终版 LaTeX 主表与投稿包"]
+        }
+      ],
+      "actionPlaybook": {
+        "currentStateDiagnosis": "模型架构与论文 v16 主体均已完工（85%），停在最后一步严谨化收口：需锁定完全一致的 batch size / AMP / random seed 重跑 HRSID、SSDD、SRDD 三数据集最终对照表，确保审稿人零质疑后即可投稿。",
+        "entryFilesToReadFirst": [
+          {
+            "path": "configs/sar/unified_repro_config.yml",
+            "reason": "核对统一的 batch_size、AMP 开关、epoch 数与全局随机种子设置"
+          },
+          {
+            "path": "tools/eval_unified_suite.py",
+            "reason": "检查三数据集自动评测与 LaTeX 表格导出逻辑"
+          },
+          {
+            "path": "manuscript/v16/tables_todo.md",
+            "reason": "查看手稿 v16 中标黄等待最终复测回填的具体表格位置"
+          }
+        ],
+        "quickRunCommands": [
+          {
+            "label": "检查三数据集路径与统一配置完整性",
+            "command": "python tools/eval_unified_suite.py --check-only --config configs/sar/unified_repro_config.yml",
+            "description": "零耗时校验 HRSID/SSDD/SRDD 标注文件与已有 checkpoint"
+          },
+          {
+            "label": "启动 HRSID 统一配置定稿复测",
+            "command": "python train.py -c configs/sar/hdeim_hrsid_unified.yml --seed 42 --use-amp",
+            "description": "锁定 seed=42 与标准 AMP 完成定稿复现"
+          }
+        ],
+        "nextActionChecklist": [
+          { "task": "冻结 unified_repro_config.yml（统一 batch=8 / AMP=fp16 / seed=42）", "done": false, "priority": "P0" },
+          { "task": "依次完成 HRSID / SSDD / SRDD 统一配置训练与终表复测", "done": false, "priority": "P0" },
+          { "task": "回填论文手稿 v16 Table 1–3 并核对 FPS / Params / GFLOPs", "done": false, "priority": "P1" },
+          { "task": "确定目标期刊/会议（IEEE TGRS / GRSL / JSTARS）并执行投稿提交", "done": false, "priority": "P1" }
+        ]
+      }
+    }
+  }
+}

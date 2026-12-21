@@ -1,11 +1,17 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
+import { ArrowLeft } from 'lucide-react';
 import { BentoShowcase } from './components/BentoShowcase';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
 import { Navbar } from './components/Navbar';
+import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { ProjectMatrix } from './components/ProjectMatrix';
 import { ProjectSheet } from './components/ProjectSheet';
+import { ReposPage } from './components/ReposPage';
+import { RoadmapPage } from './components/RoadmapPage';
+import { SpotlightSearch } from './components/SpotlightSearch';
+import { useHashRoute } from './hooks/useHashRoute';
 import { useTheme } from './hooks/useTheme';
 import { loadSiteData } from './lib/loadSiteData';
 import type {
@@ -16,18 +22,53 @@ import type {
 export const App: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
   const siteData = useMemo(() => loadSiteData(), []);
-  const [activeProject, setActiveProject] =
+  const {
+    route,
+    navigateToHome,
+    navigateToRoadmap,
+    navigateToRepos,
+    navigateToProject,
+  } = useHashRoute();
+
+  const [quickPreviewProject, setQuickPreviewProject] =
     useState<NormalizedProjectItem | null>(null);
+  const [spotlightOpen, setSpotlightOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] =
     useState<StatusFilterGroup>('all');
+
+  // Global Cmd+K / Ctrl+K Spotlight shortcut
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSpotlightOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const pausedCount = useMemo(
     () => siteData.projects.filter((p) => p.status === 'paused').length,
     [siteData.projects]
   );
 
+  const repoCount = useMemo(
+    () => siteData.projects.filter((p) => Boolean(p.repoUrl)).length,
+    [siteData.projects]
+  );
+
+  const activeDetailProject = useMemo(() => {
+    if (route.view !== 'project') return null;
+    return siteData.projects.find((p) => p.id === route.projectId) ?? null;
+  }, [route, siteData.projects]);
+
   const scrollToProjects = () => {
+    if (route.view !== 'home') {
+      navigateToHome('projects');
+      return;
+    }
     const el = document.getElementById('projects');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -52,36 +93,102 @@ export const App: React.FC = () => {
         <Navbar
           profile={siteData.profile}
           theme={theme}
+          route={route}
           pausedCount={pausedCount}
+          repoCount={repoCount}
+          totalProjects={siteData.projects.length}
           onToggleTheme={toggleTheme}
-          onJumpToPaused={() => handleQuickStatusFilter('paused')}
+          onNavigateHome={() => navigateToHome()}
+          onNavigateRoadmap={navigateToRoadmap}
+          onNavigateRepos={navigateToRepos}
+          onOpenSpotlight={() => setSpotlightOpen(true)}
         />
 
         <main>
-          <HeroSection
-            profile={siteData.profile}
-            categories={siteData.categories}
-            projects={siteData.projects}
-            generatedAt={siteData.generatedAt}
-            onQuickFilter={handleQuickStatusFilter}
-          />
+          {route.view === 'home' && (
+            <>
+              <HeroSection
+                profile={siteData.profile}
+                categories={siteData.categories}
+                projects={siteData.projects}
+                generatedAt={siteData.generatedAt}
+                onQuickFilter={handleQuickStatusFilter}
+                onNavigateRoadmap={navigateToRoadmap}
+                onNavigateRepos={navigateToRepos}
+                onOpenSpotlight={() => setSpotlightOpen(true)}
+              />
 
-          <BentoShowcase
-            categories={siteData.categories}
-            projects={siteData.projects}
-            onSelectProject={setActiveProject}
-            onSelectCategory={handleQuickCategoryFilter}
-          />
+              <BentoShowcase
+                categories={siteData.categories}
+                projects={siteData.projects}
+                onOpenDetailPage={navigateToProject}
+                onQuickPreview={setQuickPreviewProject}
+                onSelectCategory={handleQuickCategoryFilter}
+              />
 
-          <ProjectMatrix
-            categories={siteData.categories}
-            projects={siteData.projects}
-            selectedCategory={selectedCategory}
-            selectedStatus={selectedStatus}
-            onSelectCategory={setSelectedCategory}
-            onSelectStatus={setSelectedStatus}
-            onSelectProject={setActiveProject}
-          />
+              <ProjectMatrix
+                categories={siteData.categories}
+                projects={siteData.projects}
+                selectedCategory={selectedCategory}
+                selectedStatus={selectedStatus}
+                onSelectCategory={setSelectedCategory}
+                onSelectStatus={setSelectedStatus}
+                onOpenDetailPage={navigateToProject}
+                onQuickPreview={setQuickPreviewProject}
+                onNavigateRoadmap={navigateToRoadmap}
+              />
+            </>
+          )}
+
+          {route.view === 'roadmap' && (
+            <RoadmapPage
+              categories={siteData.categories}
+              projects={siteData.projects}
+              onSelectProject={navigateToProject}
+            />
+          )}
+
+          {route.view === 'repos' && (
+            <ReposPage
+              profile={siteData.profile}
+              categories={siteData.categories}
+              projects={siteData.projects}
+              onSelectProject={navigateToProject}
+            />
+          )}
+
+          {route.view === 'project' &&
+            (activeDetailProject ? (
+              <ProjectDetailPage
+                project={activeDetailProject}
+                allProjects={siteData.projects}
+                onBackHome={() => navigateToHome()}
+                onSelectProject={navigateToProject}
+                onNavigateRoadmap={navigateToRoadmap}
+              />
+            ) : (
+              <section className="mx-auto max-w-2xl px-4 py-24 text-center">
+                <div className="apple-card rounded-bento p-8">
+                  <p className="font-mono text-xs uppercase tracking-widest text-apple-inkTertiary">
+                    404 · Project Not Found
+                  </p>
+                  <h1 className="mt-2 text-2xl font-semibold text-apple-ink dark:text-apple-darkInk">
+                    未找到项目「{route.projectId}」
+                  </h1>
+                  <p className="mt-2 text-sm text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                    该项目标识可能已更名或尚未同步至站点数据，请返回项目总览或按 ⌘K 检索。
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => navigateToHome()}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-apple-blue px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0077ED] dark:bg-apple-blueDark dark:text-black"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    返回项目总览
+                  </button>
+                </div>
+              </section>
+            ))}
         </main>
 
         <Footer
@@ -92,8 +199,18 @@ export const App: React.FC = () => {
         />
 
         <ProjectSheet
-          project={activeProject}
-          onClose={() => setActiveProject(null)}
+          project={quickPreviewProject}
+          onClose={() => setQuickPreviewProject(null)}
+          onOpenDetailPage={navigateToProject}
+        />
+
+        <SpotlightSearch
+          open={spotlightOpen}
+          projects={siteData.projects}
+          onClose={() => setSpotlightOpen(false)}
+          onSelectProject={navigateToProject}
+          onNavigateRoadmap={navigateToRoadmap}
+          onNavigateRepos={navigateToRepos}
         />
       </div>
     </MotionConfig>

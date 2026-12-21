@@ -1,13 +1,43 @@
 import rawData from '../data/site_data.json';
 import type {
+  ActionChecklistItem,
+  ArchitectureCoreModule,
+  ArchitecturePipelineStep,
   CategoryInfo,
+  ChronologicalLogEntry,
+  CodebaseNode,
+  EntryFileGuide,
+  KeyFindingItem,
+  NormalizedDeepDossier,
   NormalizedProjectItem,
   NormalizedSiteData,
+  PainPointItem,
+  ProjectItem,
   ProjectStatus,
   ProjectStatusInput,
+  QuantitativeTable,
+  QuickRunCommand,
+  RawDeepDossier,
+  RepoVisibility,
+  SecondaryRepoInput,
+  SecondaryRepoLink,
   SiteData,
   StatusFilterGroup,
 } from '../types/portfolio';
+
+/* -------------------------------------------------------------------------- */
+/*  Optional Companion Data Files (Graceful Parallel Branch Integration)      */
+/* -------------------------------------------------------------------------- */
+
+const deepDossierModules = import.meta.glob<{ default: unknown }>(
+  '../data/deep_dossiers.json',
+  { eager: true }
+);
+
+const repoManifestModules = import.meta.glob<{ default: unknown }>(
+  '../data/repo_links_manifest.json',
+  { eager: true }
+);
 
 export const STATUS_META: Record<
   ProjectStatus,
@@ -126,15 +156,714 @@ function clampProgress(value: number): number {
   return Math.max(0, Math.min(100, Math.round(value)));
 }
 
+export function extractRepoSlug(url: string | null | undefined): string {
+  if (!url) return '';
+  return url
+    .replace(/^https?:\/\/(www\.)?github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/\/+$/, '');
+}
+
+export function getRepoVisibilityLabel(
+  visibility: RepoVisibility,
+  hasRepoUrl: boolean
+): {
+  short: string;
+  full: string;
+  isPrivate: boolean;
+  isPublic: boolean;
+} {
+  if (!hasRepoUrl || visibility === 'local-ready') {
+    return {
+      short: '本地就绪',
+      full: '本地 Git 就绪',
+      isPrivate: false,
+      isPublic: false,
+    };
+  }
+  if (visibility === 'private') {
+    return {
+      short: 'Private Repo',
+      full: 'GitHub · Private Repo',
+      isPrivate: true,
+      isPublic: false,
+    };
+  }
+  return {
+    short: 'Public',
+    full: 'GitHub · Public',
+    isPrivate: false,
+    isPublic: true,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Companion File Parsers (deep_dossiers.json & repo_links_manifest.json)    */
+/* -------------------------------------------------------------------------- */
+
+interface RepoManifestPatch {
+  repoUrl?: string | null;
+  repoVisibility?: RepoVisibility;
+  secondaryRepoUrls?: SecondaryRepoInput[];
+}
+
+function parseDeepDossierMap(): Map<string, RawDeepDossier> {
+  const map = new Map<string, RawDeepDossier>();
+  const mod = Object.values(deepDossierModules)[0];
+  if (!mod || !mod.default || typeof mod.default !== 'object') return map;
+
+  const raw = mod.default as Record<string, unknown>;
+  const container =
+    (raw.dossiers as unknown) ?? (raw.projects as unknown) ?? raw;
+
+  if (Array.isArray(container)) {
+    for (const entry of container) {
+      if (entry && typeof entry === 'object') {
+        const obj = entry as RawDeepDossier;
+        const id = obj.id ?? obj.projectId;
+        if (id) map.set(id, obj);
+      }
+    }
+  } else if (container && typeof container === 'object') {
+    for (const [key, val] of Object.entries(
+      container as Record<string, unknown>
+    )) {
+      if (
+        key === 'schemaVersion' ||
+        key === 'description' ||
+        key === 'generatedAt'
+      ) {
+        continue;
+      }
+      if (val && typeof val === 'object' && !Array.isArray(val)) {
+        map.set(key, val as RawDeepDossier);
+      }
+    }
+  }
+
+  return map;
+}
+
+function normalizeVisibilityInput(val: unknown): RepoVisibility | undefined {
+  if (typeof val !== 'string') return undefined;
+  const lower = val.toLowerCase().trim();
+  if (lower === 'public') return 'public';
+  if (lower === 'private') return 'private';
+  if (lower === 'local-ready' || lower === 'local') return 'local-ready';
+  return undefined;
+}
+
+function parseRepoManifest(): {
+  patches: Map<string, RepoManifestPatch>;
+  accountGithubUrl?: string;
+} {
+  const patches = new Map<string, RepoManifestPatch>();
+  let accountGithubUrl: string | undefined;
+
+  const mod = Object.values(repoManifestModules)[0];
+  if (!mod || !mod.default || typeof mod.default !== 'object') {
+    return { patches };
+  }
+
+  const raw = mod.default as Record<string, unknown>;
+  if (typeof raw.githubUrl === 'string') {
+    accountGithubUrl = raw.githubUrl;
+  } else if (typeof raw.owner === 'string' && raw.owner.trim()) {
+    accountGithubUrl = `https://github.com/${raw.owner.trim()}`;
+  }
+
+  const container =
+    (raw.repos as unknown) ??
+    (raw.projects as unknown) ??
+    (raw.items as unknown) ??
+    raw;
+
+  const ingestRecord = (id: string, item: Record<string, unknown>) => {
+    const repoUrl =
+      typeof item.repoUrl === 'string'
+        ? item.repoUrl
+        : typeof item.url === 'string'
+          ? item.url
+          : undefined;
+    const repoVisibility = normalizeVisibilityInput(
+      item.repoVisibility ?? item.visibility
+    );
+    const secondary = Array.isArray(item.secondaryRepoUrls)
+      ? (item.secondaryRepoUrls as SecondaryRepoInput[])
+      : undefined;
+
+    patches.set(id, {
+      ...(repoUrl !== undefined ? { repoUrl } : {}),
+      ...(repoVisibility !== undefined ? { repoVisibility } : {}),
+      ...(secondary !== undefined ? { secondaryRepoUrls: secondary } : {}),
+    });
+  };
+
+  if (Array.isArray(container)) {
+    for (const entry of container) {
+      if (entry && typeof entry === 'object') {
+        const rec = entry as Record<string, unknown>;
+        const id =
+          (typeof rec.id === 'string' && rec.id) ||
+          (typeof rec.projectId === 'string' && rec.projectId) ||
+          '';
+        if (id) ingestRecord(id, rec);
+      }
+    }
+  } else if (container && typeof container === 'object') {
+    for (const [key, val] of Object.entries(
+      container as Record<string, unknown>
+    )) {
+      if (
+        key === 'schemaVersion' ||
+        key === 'generatedAt' ||
+        key === 'owner' ||
+        key === 'githubUrl'
+      ) {
+        continue;
+      }
+      if (val && typeof val === 'object' && !Array.isArray(val)) {
+        ingestRecord(key, val as Record<string, unknown>);
+      }
+    }
+  }
+
+  return { patches, accountGithubUrl };
+}
+
+function normalizeSecondaryRepos(
+  input?: SecondaryRepoInput[]
+): SecondaryRepoLink[] {
+  if (!Array.isArray(input)) return [];
+  const result: SecondaryRepoLink[] = [];
+  for (const item of input) {
+    if (typeof item === 'string' && item.trim()) {
+      result.push({
+        label: extractRepoSlug(item) || '关联仓库',
+        url: item.trim(),
+      });
+    } else if (item && typeof item === 'object' && item.url) {
+      result.push({
+        label:
+          item.label ||
+          item.name ||
+          extractRepoSlug(item.url) ||
+          '关联仓库',
+        url: item.url,
+        visibility: item.visibility,
+      });
+    }
+  }
+  return result;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Deep Dossier Normalizer + Smart Fallback Synthesizer                      */
+/* -------------------------------------------------------------------------- */
+
+function normalizeLogStatus(raw?: string): 'done' | 'current' | 'todo' {
+  const s = (raw ?? '').toLowerCase().trim();
+  if (
+    s === 'done' ||
+    s === 'completed' ||
+    s === 'finished' ||
+    s === '已完成'
+  ) {
+    return 'done';
+  }
+  if (
+    s === 'current' ||
+    s === 'in_progress' ||
+    s === 'active' ||
+    s === 'paused' ||
+    s === '进行中' ||
+    s === '当前'
+  ) {
+    return 'current';
+  }
+  return 'todo';
+}
+
+function normalizeTable(
+  rawTable?: NonNullable<RawDeepDossier['quantitativeResults']>['table']
+): QuantitativeTable | null {
+  if (!rawTable) return null;
+  let headers = rawTable.headers ?? rawTable.columns ?? [];
+  const rawRows = rawTable.rows ?? [];
+  if (rawRows.length === 0) return null;
+
+  let rows: string[][];
+  if (Array.isArray(rawRows[0])) {
+    rows = (rawRows as Array<Array<string | number>>).map((r) =>
+      r.map((cell) => String(cell ?? ''))
+    );
+  } else {
+    const objRows = rawRows as Array<Record<string, string | number>>;
+    if (headers.length === 0) {
+      headers = Object.keys(objRows[0] ?? {});
+    }
+    rows = objRows.map((obj) => headers.map((h) => String(obj[h] ?? '')));
+  }
+
+  if (headers.length === 0) return null;
+
+  const highlightRows: number[] = [];
+  if (Array.isArray(rawTable.highlightRows)) {
+    highlightRows.push(...rawTable.highlightRows);
+  } else if (typeof rawTable.highlightRowIndex === 'number') {
+    highlightRows.push(rawTable.highlightRowIndex);
+  }
+
+  return {
+    caption: rawTable.caption ?? rawTable.title,
+    headers,
+    rows,
+    highlightRows,
+  };
+}
+
+function synthesizeDeepDossier(
+  item: ProjectItem,
+  status: ProjectStatus,
+  categoryName: string
+): NormalizedDeepDossier {
+  const milestones = item.milestones ?? [];
+  const doneCount = milestones.filter((m) => m.done).length;
+  const currentMs =
+    milestones.find((m) => m.current) ?? milestones.find((m) => !m.done);
+
+  const painPoints: PainPointItem[] = [
+    {
+      title: '核心场景挑战',
+      description: `在「${categoryName}」方向下，需要解决 ${item.subtitle} 相关的精度、可靠性与工程落地平衡问题。`,
+    },
+    ...(item.highlights.slice(0, 2).map((hl, idx) => ({
+      title: idx === 0 ? '关键技术攻关点' : '系统边界约束',
+      description: `针对「${hl}」所对应的底层瓶颈，传统基线方法在可复现性或扩展性上存在明显短板。`,
+    })) as PainPointItem[]),
+  ];
+
+  const pipelineSteps: ArchitecturePipelineStep[] =
+    milestones.length > 0
+      ? milestones.map((ms, idx) => ({
+          step: String(idx + 1).padStart(2, '0'),
+          title: ms.title,
+          subtitle: ms.done
+            ? '已完成阶段'
+            : ms.current
+              ? '当前焦点阶段'
+              : '规划中阶段',
+          description:
+            ms.description ??
+            (ms.done
+              ? `已完成该核心阶段的全部验证目标，并沉淀至 ${item.title} 主线成果。`
+              : item.nextStepOrBlocker || '按既定里程碑推进验证与收口。'),
+        }))
+      : [
+          {
+            step: '01',
+            title: '问题建模与数据构建',
+            description: item.summary,
+          },
+          {
+            step: '02',
+            title: '核心方法实现与实验验证',
+            description: item.highlights.join('；') || item.subtitle,
+          },
+        ];
+
+  const coreModules: ArchitectureCoreModule[] = (
+    item.techStack.length > 0 ? item.techStack : ['Core Pipeline']
+  )
+    .slice(0, 4)
+    .map((tech, idx) => ({
+      name: `${tech} 模块`,
+      role: idx === 0 ? '核心运行时 / 主框架' : '关键支撑组件',
+      details:
+        item.highlights[idx] ??
+        `承担 ${item.title} 中与 ${tech} 相关的底层计算、数据流调度或实验评测职责。`,
+    }));
+
+  const table: QuantitativeTable | null =
+    item.metrics.length > 0
+      ? {
+          caption: `${item.title} 核心指标与阶段状态快照`,
+          headers: ['指标维度', '当前实测 / 状态', '补充说明'],
+          rows: item.metrics.map((m) => [
+            m.label,
+            m.value,
+            m.detail ?? STATUS_META[status].label,
+          ]),
+          highlightRows: [0],
+        }
+      : null;
+
+  const keyFindings: KeyFindingItem[] = item.highlights
+    .slice(0, 3)
+    .map((hl, idx) => ({
+      title: `核心发现 #${idx + 1}`,
+      metric: item.metrics[idx]?.value,
+      description: hl,
+    }));
+
+  const repoSlug = extractRepoSlug(item.repoUrl ?? item.suggestedRepoUrl);
+
+  const codebaseMap: CodebaseNode[] = [
+    {
+      path: 'README.md',
+      type: 'file',
+      role: '项目说明入口',
+      description: `包含 ${item.title} 的背景说明、环境配置与复现步骤。`,
+    },
+    {
+      path: 'src/',
+      type: 'dir',
+      role: '核心源码目录',
+      description: `基于 ${item.techStack.slice(0, 3).join(' / ') || '主技术栈'} 构建的核心模块与实验脚本。`,
+    },
+    {
+      path: 'experiments/',
+      type: 'dir',
+      role: '实验记录与评测输出',
+      description: '存放关键消融日志、对比指标汇总与阶段报告。',
+    },
+  ];
+
+  const chronologicalLog: ChronologicalLogEntry[] = milestones.map(
+    (ms, idx) => ({
+      period: ms.date ?? (idx === milestones.length - 1 ? item.updatedAt : `Phase ${idx + 1}`),
+      title: ms.title,
+      status: ms.done ? 'done' : ms.current ? 'current' : 'todo',
+      summary:
+        ms.description ??
+        (ms.done
+          ? '已完成阶段目标并形成阶段性产出。'
+          : ms.current
+            ? item.nextStepOrBlocker || '当前推进中的核心里程碑节点。'
+            : '后续规划中的扩展与收口阶段。'),
+      deliverables:
+        ms.done && item.highlights[idx] ? [item.highlights[idx]] : [],
+    })
+  );
+
+  const nextChecklist: ActionChecklistItem[] = [];
+  if (item.nextStepOrBlocker) {
+    nextChecklist.push({
+      task: item.nextStepOrBlocker,
+      done: status === 'completed' || status === 'archived',
+      priority: 'P0',
+    });
+  }
+  for (const ms of milestones) {
+    if (!ms.done) {
+      nextChecklist.push({
+        task: `推进里程碑：${ms.title}`,
+        done: false,
+        priority: ms.current ? 'P0' : 'P1',
+      });
+    }
+  }
+
+  const quickRunCommands: QuickRunCommand[] = [
+    {
+      label: '克隆 / 定位代码仓库',
+      command: repoSlug
+        ? `git clone https://github.com/${repoSlug}.git`
+        : `git status && git log -n 5 --oneline`,
+      description: item.repoUrl
+        ? '拉取最新主分支并核对工作区状态'
+        : '确认本地仓库分支状态与最近提交记录',
+    },
+  ];
+
+  return {
+    executiveSummary: `${item.summary} 当前整体完成度 ${clampProgress(item.progress)}%（已完成 ${doneCount}/${milestones.length} 项里程碑），状态为「${STATUS_META[status].label}」。`,
+    problemBackground: `面向「${categoryName}」核心议题：${item.subtitle}。`,
+    corePainPoints: painPoints,
+    ourApproach: {
+      title: '核心工程与研究方法',
+      summary: item.summary,
+      pillars: item.highlights,
+    },
+    architecture: {
+      overview: `以 ${item.techStack.join(' · ') || '模块化工程'} 为技术底座，围绕「${item.subtitle}」构建端到端可验证流水线。`,
+      pipelineSteps,
+      coreModules,
+    },
+    quantitativeResults: {
+      summary:
+        item.metrics.length > 0
+          ? `目前已汇总 ${item.metrics.length} 项核心量化指标与 ${item.highlights.length} 条关键阶段成果。`
+          : '当前处于架构设计与阶段整理期，完整评测矩阵随实验推进持续补充。',
+      table,
+      keyFindings,
+    },
+    codebaseMap,
+    chronologicalLog,
+    actionPlaybook: {
+      currentStateDiagnosis: currentMs
+        ? `当前停驻于「${currentMs.title}」（已完成 ${doneCount}/${milestones.length} 项里程碑）。${item.nextStepOrBlocker}`
+        : item.nextStepOrBlocker ||
+          `项目已完成全部 ${milestones.length} 项预设里程碑，处于稳定维护/归档状态。`,
+      entryFilesToReadFirst: [
+        {
+          path: 'README.md',
+          reason: '快速回顾项目目标、运行依赖与最新阶段说明',
+        },
+        {
+          path: 'src/',
+          reason: `定位 ${item.techStack[0] ?? '核心'} 主逻辑与实验入口脚本`,
+        },
+      ],
+      quickRunCommands,
+      nextActionChecklist: nextChecklist,
+    },
+    isSynthesized: true,
+  };
+}
+
+function normalizeDeepDossier(
+  raw: RawDeepDossier | undefined,
+  item: ProjectItem,
+  status: ProjectStatus,
+  categoryName: string
+): NormalizedDeepDossier {
+  const fallback = synthesizeDeepDossier(item, status, categoryName);
+  if (!raw) return fallback;
+
+  const painPoints: PainPointItem[] = Array.isArray(raw.corePainPoints)
+    ? raw.corePainPoints.map((pt, idx) =>
+        typeof pt === 'string'
+          ? { title: `核心痛点 0${idx + 1}`, description: pt }
+          : {
+              title: pt.title ?? `核心痛点 0${idx + 1}`,
+              description: pt.description ?? pt.detail ?? '',
+            }
+      )
+    : fallback.corePainPoints;
+
+  let ourApproach = fallback.ourApproach;
+  if (typeof raw.ourApproach === 'string') {
+    ourApproach = {
+      title: '核心破局思路',
+      summary: raw.ourApproach,
+      pillars: item.highlights,
+    };
+  } else if (Array.isArray(raw.ourApproach)) {
+    ourApproach = {
+      title: '核心破局思路',
+      summary: item.summary,
+      pillars: raw.ourApproach,
+    };
+  } else if (raw.ourApproach && typeof raw.ourApproach === 'object') {
+    ourApproach = {
+      title: raw.ourApproach.title ?? '核心破局思路',
+      summary:
+        raw.ourApproach.summary ??
+        raw.ourApproach.description ??
+        item.summary,
+      pillars:
+        Array.isArray(raw.ourApproach.pillars) &&
+        raw.ourApproach.pillars.length > 0
+          ? raw.ourApproach.pillars
+          : item.highlights,
+    };
+  }
+
+  const pipelineSteps: ArchitecturePipelineStep[] = Array.isArray(
+    raw.architecture?.pipelineSteps
+  )
+    ? raw.architecture.pipelineSteps.map((st, idx) => {
+        if (typeof st === 'string') {
+          return {
+            step: String(idx + 1).padStart(2, '0'),
+            title: `阶段 ${idx + 1}`,
+            description: st,
+          };
+        }
+        const io =
+          st.io ??
+          (st.input || st.output
+            ? `${st.input ?? ''} → ${st.output ?? ''}`.trim()
+            : undefined);
+        return {
+          step: String(st.step ?? st.index ?? idx + 1).padStart(2, '0'),
+          title: st.title ?? st.name ?? `阶段 ${idx + 1}`,
+          subtitle: st.subtitle,
+          description: st.description ?? st.detail ?? '',
+          io,
+        };
+      })
+    : fallback.architecture.pipelineSteps;
+
+  const coreModules: ArchitectureCoreModule[] = Array.isArray(
+    raw.architecture?.coreModules
+  )
+    ? raw.architecture.coreModules.map((m) => ({
+        name: m.name ?? m.title ?? '核心模块',
+        role: m.role ?? m.responsibility ?? '核心组件',
+        details:
+          m.details ??
+          m.mathOrImpl ??
+          m.implementation ??
+          m.description ??
+          '',
+        path: m.path,
+      }))
+    : fallback.architecture.coreModules;
+
+  const normalizedTable =
+    normalizeTable(raw.quantitativeResults?.table) ??
+    fallback.quantitativeResults.table;
+
+  const keyFindings: KeyFindingItem[] = Array.isArray(
+    raw.quantitativeResults?.keyFindings
+  )
+    ? raw.quantitativeResults.keyFindings.map((kf, idx) =>
+        typeof kf === 'string'
+          ? { title: `关键发现 #${idx + 1}`, description: kf }
+          : {
+              title: kf.title ?? `关键发现 #${idx + 1}`,
+              metric: kf.metric ?? kf.value,
+              description: kf.description ?? kf.detail ?? '',
+            }
+      )
+    : fallback.quantitativeResults.keyFindings;
+
+  const codebaseMap: CodebaseNode[] = Array.isArray(raw.codebaseMap)
+    ? raw.codebaseMap.map((node) => {
+        const rawType = (node.type ?? node.kind ?? '').toLowerCase();
+        const isDir =
+          rawType === 'dir' ||
+          rawType === 'directory' ||
+          rawType === 'folder' ||
+          node.path.endsWith('/');
+        return {
+          path: node.path,
+          type: isDir ? 'dir' : 'file',
+          role: node.role,
+          description: node.description ?? node.summary ?? '',
+        };
+      })
+    : fallback.codebaseMap;
+
+  const chronologicalLog: ChronologicalLogEntry[] = Array.isArray(
+    raw.chronologicalLog
+  )
+    ? raw.chronologicalLog.map((entry) => ({
+        period: entry.period ?? entry.date ?? entry.phase ?? item.updatedAt,
+        title: entry.title,
+        status: normalizeLogStatus(entry.status),
+        summary: entry.summary ?? entry.description ?? '',
+        deliverables: Array.isArray(entry.deliverables)
+          ? entry.deliverables
+          : [],
+      }))
+    : fallback.chronologicalLog;
+
+  const pbSource =
+    raw.actionPlaybook ?? raw.restartPlaybook ?? raw.playbook ?? raw;
+
+  const entryFilesRaw =
+    pbSource.entryFilesToReadFirst ?? raw.entryFilesToReadFirst;
+  const entryFilesToReadFirst: EntryFileGuide[] = Array.isArray(entryFilesRaw)
+    ? entryFilesRaw.map((ef) =>
+        typeof ef === 'string'
+          ? { path: ef, reason: '重启时优先阅读的核心入口文件' }
+          : {
+              path: ef.path,
+              reason: ef.reason ?? ef.note ?? '核心入口文件',
+            }
+      )
+    : fallback.actionPlaybook.entryFilesToReadFirst;
+
+  const quickRunRaw = pbSource.quickRunCommands ?? raw.quickRunCommands;
+  const quickRunCommands: QuickRunCommand[] = Array.isArray(quickRunRaw)
+    ? quickRunRaw.map((cmd, idx) =>
+        typeof cmd === 'string'
+          ? { label: `快速命令 #${idx + 1}`, command: cmd }
+          : {
+              label: cmd.label ?? cmd.title ?? `快速命令 #${idx + 1}`,
+              command: cmd.command,
+              description: cmd.description,
+            }
+      )
+    : fallback.actionPlaybook.quickRunCommands;
+
+  const checklistRaw =
+    pbSource.nextActionChecklist ?? raw.nextActionChecklist;
+  const nextActionChecklist: ActionChecklistItem[] = Array.isArray(checklistRaw)
+    ? checklistRaw.map((chk) =>
+        typeof chk === 'string'
+          ? { task: chk, done: false }
+          : {
+              task: chk.task ?? chk.title ?? chk.text ?? '',
+              done: Boolean(chk.done),
+              priority: chk.priority,
+            }
+      )
+    : fallback.actionPlaybook.nextActionChecklist;
+
+  return {
+    executiveSummary: raw.executiveSummary ?? fallback.executiveSummary,
+    problemBackground:
+      raw.problemBackground ??
+      raw.background ??
+      raw.motivation ??
+      fallback.problemBackground,
+    corePainPoints: painPoints,
+    ourApproach,
+    architecture: {
+      overview:
+        raw.architecture?.overview ??
+        raw.architecture?.summary ??
+        fallback.architecture.overview,
+      pipelineSteps,
+      coreModules,
+    },
+    quantitativeResults: {
+      summary:
+        raw.quantitativeResults?.summary ??
+        fallback.quantitativeResults.summary,
+      table: normalizedTable,
+      keyFindings,
+    },
+    codebaseMap,
+    chronologicalLog,
+    actionPlaybook: {
+      currentStateDiagnosis:
+        pbSource.currentStateDiagnosis ??
+        raw.currentStateDiagnosis ??
+        fallback.actionPlaybook.currentStateDiagnosis,
+      entryFilesToReadFirst,
+      quickRunCommands,
+      nextActionChecklist,
+    },
+    isSynthesized: false,
+  };
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Main Loader                                                               */
+/* -------------------------------------------------------------------------- */
+
 export function loadSiteData(): NormalizedSiteData {
   const source = rawData as SiteData;
+  const dossierMap = parseDeepDossierMap();
+  const { patches: repoPatches, accountGithubUrl } = parseRepoManifest();
+
   const categoryMap = new Map<string, CategoryInfo>(
     (source.categories ?? []).map((cat) => [cat.id, cat])
   );
 
+  let dossierCoverageCount = 0;
+
   const projects: NormalizedProjectItem[] = (source.projects ?? []).map(
     (item) => {
       const cat = categoryMap.get(item.category);
+      const categoryName = cat?.name ?? item.category;
+      const categoryNameEn = cat?.nameEn ?? item.category;
+      const status = normalizeStatus(item.status);
       const milestones = item.milestones ?? [];
       const completedMilestones = milestones.filter((m) => m.done).length;
       const currentMilestone =
@@ -142,26 +871,61 @@ export function loadSiteData(): NormalizedSiteData {
         milestones.find((m) => !m.done) ??
         null;
 
+      const repoPatch = repoPatches.get(item.id);
+      const repoUrl =
+        repoPatch?.repoUrl !== undefined ? repoPatch.repoUrl : item.repoUrl;
+      const repoVisibility: RepoVisibility =
+        repoPatch?.repoVisibility ??
+        item.repoVisibility ??
+        (repoUrl ? 'public' : 'local-ready');
+      const secondaryRepoUrls = normalizeSecondaryRepos(
+        repoPatch?.secondaryRepoUrls ?? item.secondaryRepoUrls
+      );
+
+      const rawDossier = item.deepDossier ?? dossierMap.get(item.id);
+      const deepDossier = normalizeDeepDossier(
+        rawDossier,
+        { ...item, repoUrl, repoVisibility },
+        status,
+        categoryName
+      );
+      if (!deepDossier.isSynthesized) {
+        dossierCoverageCount += 1;
+      }
+
       return {
         ...item,
-        status: normalizeStatus(item.status),
+        status,
         progress: clampProgress(item.progress),
         highlights: item.highlights ?? [],
         metrics: item.metrics ?? [],
         techStack: item.techStack ?? [],
         milestones,
         nextStepOrBlocker: item.nextStepOrBlocker ?? '',
-        categoryName: cat?.name ?? item.category,
-        categoryNameEn: cat?.nameEn ?? item.category,
+        repoUrl,
+        repoVisibility,
+        secondaryRepoUrls,
+        categoryName,
+        categoryNameEn,
         completedMilestones,
         totalMilestones: milestones.length,
         currentMilestoneTitle: currentMilestone?.title ?? null,
+        deepDossier,
       };
     }
   );
 
+  const profile = {
+    ...source.profile,
+    githubUrl: accountGithubUrl ?? source.profile.githubUrl,
+    snapshotDate: source.profile.snapshotDate ?? source.generatedAt,
+  };
+
   return {
     ...source,
+    profile,
+    generatedAt: profile.snapshotDate ?? source.generatedAt,
     projects,
+    dossierCoverageCount,
   };
 }

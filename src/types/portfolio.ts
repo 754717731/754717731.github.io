@@ -1,7 +1,7 @@
 /**
- * Canonical portfolio & project progress data schema.
- * Drives the Apple Bento personal homepage & full project progress matrix
- * directly from `src/data/site_data.json`.
+ * Canonical portfolio, deep dossier & project progress data schema.
+ * Drives the Apple-inspired multi-view portfolio, full-screen project dossiers
+ * (`#/project/:id`), roadmap/restart workbench (`#/roadmap`), and GitHub repos hub (`#/repos`).
  */
 
 export type ProjectStatus =
@@ -40,6 +40,8 @@ export type AccentTone =
   | 'purple'
   | 'slate';
 
+export type RepoVisibility = 'public' | 'local-ready' | 'private';
+
 export interface CategoryInfo {
   id: string;
   name: string;
@@ -66,6 +68,238 @@ export interface HeroMetricBadge {
   label: string;
 }
 
+export interface SecondaryRepoLink {
+  label: string;
+  url: string;
+  visibility?: 'public' | 'private';
+}
+
+export type SecondaryRepoInput =
+  | string
+  | {
+      label?: string;
+      name?: string;
+      url: string;
+      visibility?: 'public' | 'private';
+    };
+
+/* -------------------------------------------------------------------------- */
+/*  Deep Project Dossier Schema (Raw & Normalized)                            */
+/* -------------------------------------------------------------------------- */
+
+export interface PainPointItem {
+  title: string;
+  description: string;
+}
+
+export interface ArchitecturePipelineStep {
+  step: string;
+  title: string;
+  subtitle?: string;
+  description: string;
+  io?: string;
+}
+
+export interface ArchitectureCoreModule {
+  name: string;
+  role: string;
+  details: string;
+  path?: string;
+}
+
+export interface QuantitativeTable {
+  caption?: string;
+  headers: string[];
+  rows: string[][];
+  highlightRows?: number[];
+}
+
+export interface KeyFindingItem {
+  title: string;
+  metric?: string;
+  description: string;
+}
+
+export interface CodebaseNode {
+  path: string;
+  type: 'dir' | 'file';
+  role?: string;
+  description: string;
+}
+
+export interface ChronologicalLogEntry {
+  period: string;
+  title: string;
+  status: 'done' | 'current' | 'todo';
+  summary: string;
+  deliverables: string[];
+}
+
+export interface EntryFileGuide {
+  path: string;
+  reason: string;
+}
+
+export interface QuickRunCommand {
+  label: string;
+  command: string;
+  description?: string;
+}
+
+export interface ActionChecklistItem {
+  task: string;
+  done?: boolean;
+  priority?: 'P0' | 'P1' | 'P2' | string;
+}
+
+export interface ActionPlaybook {
+  currentStateDiagnosis: string;
+  entryFilesToReadFirst: EntryFileGuide[];
+  quickRunCommands: QuickRunCommand[];
+  nextActionChecklist: ActionChecklistItem[];
+}
+
+/**
+ * Flexible raw input accepted from `src/data/deep_dossiers.json` or inline `project.deepDossier`.
+ * Normalized into `NormalizedDeepDossier` by `loadSiteData.ts`.
+ */
+export interface RawDeepDossier {
+  id?: string;
+  projectId?: string;
+  executiveSummary?: string;
+  problemBackground?: string;
+  background?: string;
+  motivation?: string;
+  corePainPoints?: Array<string | { title?: string; description?: string; detail?: string }>;
+  ourApproach?:
+    | string
+    | string[]
+    | {
+        title?: string;
+        summary?: string;
+        description?: string;
+        pillars?: string[];
+      };
+  architecture?: {
+    overview?: string;
+    summary?: string;
+    pipelineSteps?: Array<
+      | string
+      | {
+          step?: string | number;
+          index?: string | number;
+          title?: string;
+          name?: string;
+          subtitle?: string;
+          description?: string;
+          detail?: string;
+          io?: string;
+          input?: string;
+          output?: string;
+        }
+    >;
+    coreModules?: Array<{
+      name?: string;
+      title?: string;
+      role?: string;
+      responsibility?: string;
+      details?: string;
+      description?: string;
+      mathOrImpl?: string;
+      implementation?: string;
+      path?: string;
+    }>;
+  };
+  quantitativeResults?: {
+    summary?: string;
+    table?: {
+      caption?: string;
+      title?: string;
+      headers?: string[];
+      columns?: string[];
+      rows?: Array<Array<string | number> | Record<string, string | number>>;
+      highlightRowIndex?: number;
+      highlightRows?: number[];
+    };
+    keyFindings?: Array<
+      | string
+      | {
+          title?: string;
+          metric?: string;
+          value?: string;
+          description?: string;
+          detail?: string;
+        }
+    >;
+  };
+  codebaseMap?: Array<{
+    path: string;
+    type?: 'dir' | 'file' | 'directory' | 'folder';
+    kind?: 'dir' | 'file' | 'directory' | 'folder';
+    role?: string;
+    description?: string;
+    summary?: string;
+  }>;
+  chronologicalLog?: Array<{
+    date?: string;
+    period?: string;
+    phase?: string;
+    title: string;
+    status?: string;
+    summary?: string;
+    description?: string;
+    deliverables?: string[];
+  }>;
+  // Playbook can live either nested or at top-level of a dossier
+  actionPlaybook?: RawPlaybookInput;
+  restartPlaybook?: RawPlaybookInput;
+  playbook?: RawPlaybookInput;
+  currentStateDiagnosis?: string;
+  entryFilesToReadFirst?: Array<string | { path: string; reason?: string; note?: string }>;
+  quickRunCommands?: Array<
+    string | { label?: string; title?: string; command: string; description?: string }
+  >;
+  nextActionChecklist?: Array<
+    string | { task?: string; title?: string; text?: string; done?: boolean; priority?: string }
+  >;
+}
+
+export interface RawPlaybookInput {
+  currentStateDiagnosis?: string;
+  entryFilesToReadFirst?: Array<string | { path: string; reason?: string; note?: string }>;
+  quickRunCommands?: Array<
+    string | { label?: string; title?: string; command: string; description?: string }
+  >;
+  nextActionChecklist?: Array<
+    string | { task?: string; title?: string; text?: string; done?: boolean; priority?: string }
+  >;
+}
+
+export interface NormalizedDeepDossier {
+  executiveSummary: string;
+  problemBackground: string;
+  corePainPoints: PainPointItem[];
+  ourApproach: {
+    title?: string;
+    summary: string;
+    pillars: string[];
+  };
+  architecture: {
+    overview: string;
+    pipelineSteps: ArchitecturePipelineStep[];
+    coreModules: ArchitectureCoreModule[];
+  };
+  quantitativeResults: {
+    summary: string;
+    table: QuantitativeTable | null;
+    keyFindings: KeyFindingItem[];
+  };
+  codebaseMap: CodebaseNode[];
+  chronologicalLog: ChronologicalLogEntry[];
+  actionPlaybook: ActionPlaybook;
+  isSynthesized: boolean;
+}
+
 export interface ProjectItem {
   id: string;
   title: string;
@@ -87,10 +321,12 @@ export interface ProjectItem {
   milestones: ProjectMilestone[];
   nextStepOrBlocker: string;
   repoUrl: string | null;
-  repoVisibility: 'public' | 'local-ready' | 'private';
+  repoVisibility: RepoVisibility;
   suggestedRepoUrl: string | null;
+  secondaryRepoUrls?: SecondaryRepoInput[];
   demoUrl?: string | null;
   docsUrl?: string | null;
+  deepDossier?: RawDeepDossier;
 }
 
 export interface SocialLink {
@@ -110,6 +346,7 @@ export interface ProfileInfo {
   availability: string;
   currentFocus: string;
   githubUrl: string;
+  snapshotDate?: string;
   tags: string[];
   socials: SocialLink[];
 }
@@ -130,15 +367,19 @@ export interface SiteData {
   ossCredits?: OssCredit[];
 }
 
-export interface NormalizedProjectItem extends Omit<ProjectItem, 'status'> {
+export interface NormalizedProjectItem
+  extends Omit<ProjectItem, 'status' | 'secondaryRepoUrls' | 'deepDossier'> {
   status: ProjectStatus;
   categoryName: string;
   categoryNameEn: string;
   completedMilestones: number;
   totalMilestones: number;
   currentMilestoneTitle: string | null;
+  secondaryRepoUrls: SecondaryRepoLink[];
+  deepDossier: NormalizedDeepDossier;
 }
 
 export interface NormalizedSiteData extends Omit<SiteData, 'projects'> {
   projects: NormalizedProjectItem[];
+  dossierCoverageCount: number;
 }
