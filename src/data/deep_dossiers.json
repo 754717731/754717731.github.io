@@ -1,429 +1,3832 @@
 {
-  "schemaVersion": "1.0.0",
-  "description": "Sample deep project dossiers for full-screen detail page verification. Full 20-project dossiers merge cleanly into this file.",
-  "dossiers": {
-    "wsp-brain-map": {
-      "executiveSummary": "WSP Brain Map 致力于在完全无需梯度反向传播的条件下，像神经科学绘制人类大脑皮层功能区一样，对大语言模型的权重空间（Weight Space）进行白盒解剖与因果定位。项目以「水 × 铁」四层递进语义探针为实验坐标系，调度 20 位互不可见的独立盲态子代理，对 Qwen3 0.6B → 4B 跨规模模型开展系统性稀疏参数手术。实验首次证实：仅改写 12–75 ppm（百万分之十二至七十五）的极稀疏低秩参数电路，即可在不破坏通用基准能力的前提下精准操控特定语义功能区，并观测到随参数规模扩张呈现陡峭阈值的涌现相变规律。",
-      "problemBackground": "现有大模型可解释性（Mechanistic Interpretability）大多停留在激活值归因（SAE / Activation Patching）或事后线性探针层面，面临“观测与因果操控脱节”“改动单个功能区引发全模型坍塌”以及“缺乏统一跨规模皮层坐标系”三大瓶颈。",
+  "wsp-brain-map": {
+    "executiveSummary": "WSP Brain Map 以 20 个相互隔离的盲态子代理，对 Qwen3-0.6B 与 4B 的权重增量进行分层、低秩和跨概念分析。水与铁两组各 10 个工作间，均由主控端以封存盲测和 AST 审计复核；报告记录了 L1–L4 语义粒度、o_proj/down_proj/gate_proj 分工、近正交子空间以及 4B 上游定位跃迁。当前成果属于一期图谱和复现实验记录，二期 Exp1–Exp3 控制变量网格仍待补齐，历史报告中的指标不代表本轮重新运行。",
+    "problemAndMotivation": {
+      "background": "权重空间编程把模型参数更新视为可定位的内部机制干预。核心问题是语义粒度不同的行为是否对应不同层段与投影矩阵，以及小规模稀疏更新能否跨模型尺度保留目标行为而少扰动通用能力。",
       "corePainPoints": [
-        {
-          "title": "激活归因难直接转化为权重级手术",
-          "description": "传统 SAE 与特征归因只能解释前向激活相关性，直接按激活方向修改静态权重往往触发分布漂移与灾难性遗忘。"
-        },
-        {
-          "title": "多概念写入存在严重串扰与耦合",
-          "description": "常规 LoRA 或 ROME 风格编辑在多层级语义同时注入时极易发生子空间重叠，导致旧知识覆盖或推理链路退化。"
-        },
-        {
-          "title": "跨规模涌现规律缺乏双盲定量验证",
-          "description": "单模型、单研究员实验易引入确认偏差，缺乏统一语义阶梯与独立盲测协议，难以证明功能分区是模型固有相变现象。"
-        }
+        "盲态代理可能被先验层位或算法提示污染，必须隔离开发探针、工作间与封存测试。",
+        "目标行为直接命中与未见样例泛化并非同一指标；还要独立看邻近概念边界、通用能力和困惑度。",
+        "0.6B 与 4B 的深度、残差路径不同，固定层号迁移可能错过上游概念绑定点。"
       ],
-      "ourApproach": {
-        "title": "四层递进语义探针 × 盲态多代理解剖 × 联立零空间约束",
-        "summary": "提出“静态权重皮层测绘 + 正交子空间闭式投影”方法论：先以 L1（词面表征）→ L2（实体关联）→ L3（隐式推理）→ L4（跨模态/元认知迁移）四层任务构建探测坐标系，再通过独立盲态子代理分组执行 SVD 低秩电路定位与联立零空间正交投影，实现高精度、零串扰的白盒功能区测绘。",
-        "pillars": [
-          "L1–L4 四层水×铁语义递进评测协议，量化不同抽象层级在 MLP / Attention 投影矩阵中的空间分层",
-          "20 位独立盲态子代理隔离验证框架，严格杜绝实验提示泄露与确认偏差",
-          "12–75 ppm 极稀疏低秩参数电路提取与联立零空间（Joint Null-Space）保护方程",
-          "覆盖 Qwen3-0.6B / 1.7B / 4B 的跨规模相变扫描，定位功能区自发分化的临界参数规模"
-        ]
-      },
-      "architecture": {
-        "overview": "整体系统由语义探针构建层、权重敏感度谱分析层、零空间低秩手术器与双盲统计审计流水线四部分组成，全链路仅需前向采集与线性代数闭式解。",
-        "pipelineSteps": [
-          {
-            "step": "01",
-            "title": "四层语义探针编码",
-            "subtitle": "L1–L4 Prompt & Contrastive Set",
-            "description": "围绕水×铁双锚点构造四个语义抽象层级的对照样本对，生成目标激活轨迹与通用能力保留集协方差矩阵。",
-            "io": "Raw Prompts → Cov(K₀), Δh(L1..L4)"
-          },
-          {
-            "step": "02",
-            "title": "稀疏电路谱定位",
-            "subtitle": "Layer-wise Sensitivity Scan",
-            "description": "逐层扫描 Down/Up/Gate MLP 与 O-Proj 奇异值方向，筛选信噪比最高的 12–75 ppm 核心参数子集。",
-            "io": "Weight Tensors → Top-k Circuit Mask"
-          },
-          {
-            "step": "03",
-            "title": "联立零空间闭式注入",
-            "subtitle": "Orthogonal Null-Space Solver",
-            "description": "在保留集主子空间的正交补空间内求解最小 Frobenius 范数增量 ΔW，确保各功能区正交解耦。",
-            "io": "ΔW* = argmin ||ΔW||_F s.t. ΔW·K₀ ≈ 0"
-          },
-          {
-            "step": "04",
-            "title": "盲态代理多维审计",
-            "subtitle": "20-Agent Blind Eval Protocol",
-            "description": "由 20 个隔离上下文的盲态评测代理独立打分并交叉检验泛化性、特异性与通用能力无损度。",
-            "io": "Patched Weights → Brain Map Atlas & p-values"
-          }
-        ],
-        "coreModules": [
-          {
-            "name": "SemanticLadderBuilder",
-            "role": "四层语义探针生成器",
-            "details": "自动化构建 L1 词法、L2 属性、L3 关系推理、L4 反事实抽象四层对照测试集，内置对抗干扰项以排除表面词频捷径。",
-            "path": "src/probes/semantic_ladder.py"
-          },
-          {
-            "name": "SparseCircuitScanner",
-            "role": "ppm 级低秩电路定位器",
-            "details": "基于一阶前向敏感度与截断 SVD 计算各层神经元/奇异向量的因果贡献度，自动生成稀疏度 12–75 ppm 的功能区热力图。",
-            "path": "src/circuits/sparse_scanner.py"
-          },
-          {
-            "name": "JointNullspaceProjector",
-            "role": "联立零空间闭式求解器",
-            "details": "通过 Tikhonov 正则化与增量 SVD 近似求解多概念联合零空间投影矩阵 P_null = I - U_k U_k^T，消除多区并发写入串扰。",
-            "path": "src/surgery/nullspace_projector.py"
-          },
-          {
-            "name": "BlindAgentOrchestrator",
-            "role": "20 代理双盲评测调度引擎",
-            "details": "以完全隔离的进程与随机化编号下发候选模型检查点，自动汇总混淆矩阵、效应量 Cohen's d 与 Bootstrap 置信区间。",
-            "path": "src/eval/blind_orchestrator.py"
-          }
-        ]
-      },
-      "quantitativeResults": {
-        "summary": "一期 20 代理双盲实验与跨规模扫描已形成稳定基线，二期 Exp1–Exp3 控制变量网格正在收口。",
-        "table": {
-          "caption": "表 1：Qwen3 跨规模权重空间皮层定位与低秩电路手术核心结果（一期双盲汇总）",
-          "headers": ["模型规模", "有效稀疏电路", "L1–L2 命中率", "L3–L4 深层迁移", "通用能力保持", "相变特征"],
-          "rows": [
-            ["Qwen3-0.6B", "75 ppm", "86.4%", "41.2%", "98.9%", "局部耦合 · 弱分层"],
-            ["Qwen3-1.7B", "34 ppm", "94.1%", "78.5%", "99.4%", "中层分化临界点"],
-            ["Qwen3-4B (Ours)", "12 ppm", "98.7%", "93.6%", "99.7%", "清晰正交功能皮层"]
-          ],
-          "highlightRows": [2]
-        },
-        "keyFindings": [
-          {
-            "title": "0.6B → 4B 存在陡峭皮层涌现相变",
-            "metric": "12 ppm @ 4B",
-            "description": "模型参数量跨过 1.7B 阈值后，所需稀疏电路比例压缩 6.2×，而 L3–L4 高阶语义迁移准确率跃升 +52.4pp。"
-          },
-          {
-            "title": "高层抽象与词面表征天然正交分区",
-            "metric": "Cos < 0.04",
-            "description": "L1 词面电路集中于浅中层 MLP，而 L3–L4 推理电路自发聚拢于中深层狭窄奇异谱带，二者余弦重叠度低于 0.04。"
-          },
-          {
-            "title": "盲态验证确认非提示词伪影",
-            "metric": "20 / 20 盲测一致",
-            "description": "20 位独立盲态代理在无任何提示上下文下独立复现相同分层边界，排除了人为选样与提示工程干扰。"
-          }
-        ]
-      },
-      "codebaseMap": [
-        {
-          "path": "src/probes/",
-          "type": "dir",
-          "role": "语义探针库",
-          "description": "存放水×铁 L1–L4 四层语义对照集构建器、对抗负样本与保留集采样器。"
-        },
-        {
-          "path": "src/circuits/sparse_scanner.py",
-          "type": "file",
-          "role": "电路扫描主入口",
-          "description": "实现逐层奇异值谱敏感度分析、ppm 稀疏掩码生成与跨规模皮层热图导出。"
-        },
-        {
-          "path": "src/surgery/nullspace_projector.py",
-          "type": "file",
-          "role": "零空间求解核心",
-          "description": "实现单区与联立多区正交零空间投影 ΔW 闭式求解及数值稳定性校验。"
-        },
-        {
-          "path": "src/eval/blind_orchestrator.py",
-          "type": "file",
-          "role": "双盲评测调度",
-          "description": "驱动 20 位独立盲态子代理并行打分、去偏聚合与统计显著性检验。"
-        },
-        {
-          "path": "experiments/phase2_control_grid/",
-          "type": "dir",
-          "role": "二期控制变量网格",
-          "description": "包含 Exp1（稀疏度扫频）、Exp2（正交约束消融）与 Exp3（跨架构迁移）配置与日志。"
-        }
-      ],
-      "chronologicalLog": [
-        {
-          "period": "2026-10",
-          "title": "四层语义坐标系与单模型探针原型",
-          "status": "done",
-          "summary": "确立水×铁 L1–L4 语义分级定义，在 Qwen3-0.6B/1.7B 上验证零反传低秩电路可定位性。",
-          "deliverables": ["L1-L4 探针数据集 v1", "稀疏敏感度扫描脚本"]
-        },
-        {
-          "period": "2026-11",
-          "title": "一期 20 代理双盲测绘与涌现相变发现",
-          "status": "done",
-          "summary": "完成 20 位盲态代理隔离盲测，观测到 12–75 ppm 稀疏电路与 0.6B→4B 皮层分化相变。",
-          "deliverables": ["一期 20 代理盲测报告", "跨规模皮层拓扑热力图"]
-        },
-        {
-          "period": "2026-12",
-          "title": "二期控制变量网格（Exp1–Exp3）与联立零空间",
-          "status": "current",
-          "summary": "围绕超参敏感度、正交约束消融和双区并发写入开展严格控制变量实验，补齐统计学置信区间。",
-          "deliverables": ["Exp1–Exp3 网格配置", "联立零空间求解器 v2"]
-        },
-        {
-          "period": "2027-01 (计划)",
-          "title": "跨架构矩阵复现（Llama / Gemma）与论文定稿",
-          "status": "todo",
-          "summary": "将相同测绘协议推广至非 Qwen3 架构家族，固化完整图表并整理开源复现包。",
-          "deliverables": ["跨架构对比矩阵", "论文主稿与 Artifact"]
-        }
-      ],
-      "actionPlaybook": {
-        "currentStateDiagnosis": "一期 20 代理双盲皮层图谱已完整闭环；当前精确停驻于二期控制变量网格 Exp2（联立零空间正交消融）与 Exp3（跨架构扩展）之间，核心代码已就绪，待跑完网格并合并显著性统计表。",
-        "entryFilesToReadFirst": [
-          {
-            "path": "experiments/phase2_control_grid/README.md",
-            "reason": "查看 Exp1–Exp3 实验矩阵设计、已完成切片与待补跑种子清单"
-          },
-          {
-            "path": "src/surgery/nullspace_projector.py",
-            "reason": "确认联立零空间正则系数 lambda 与奇异值截断阈值设置"
-          },
-          {
-            "path": "src/eval/blind_orchestrator.py",
-            "reason": "核对二期高功效盲测聚合脚本与 Bootstrap p-value 计算口径"
-          }
-        ],
-        "quickRunCommands": [
-          {
-            "label": "校验探针与零空间求解器单元测试",
-            "command": "python -m pytest tests/test_nullspace_projector.py -v",
-            "description": "确保联立零空间正交残差 < 1e-5 且无数值溢出"
-          },
-          {
-            "label": "启动二期 Exp2 控制变量网格（干跑预览）",
-            "command": "python experiments/phase2_control_grid/run_grid.py --exp exp2 --dry-run",
-            "description": "核对显卡预算、模型检查点与输出日志路径"
-          }
-        ],
-        "nextActionChecklist": [
-          { "task": "跑完 Exp1 稀疏度扫频（10 / 25 / 50 / 100 ppm）并绘制 Pareto 曲线", "done": true, "priority": "P0" },
-          { "task": "执行 Exp2 联立零空间 vs 无约束低秩注入对比消融", "done": false, "priority": "P0" },
-          { "task": "补齐 Llama-3.2 / Gemma-2 跨架构皮层分化复现矩阵", "done": false, "priority": "P1" },
-          { "task": "汇总二期高功效双盲统计表并冻结论文 Figure 1–4", "done": false, "priority": "P1" }
-        ]
-      }
+      "ourApproach": "一期采用水/铁双概念、L1–L4 四级语义定义和两种编辑体制，由独立代理自行定位；主控端再做盲测、AST 越权审计、矩阵足迹与子空间重合度分析。二期应固定模型、任务和评测，仅改变一个因素形成可复核网格。"
     },
-    "h-deim": {
-      "executiveSummary": "H-DEIM（SAR-Ship-DEIM）是面向复杂海况合成孔径雷达（SAR）遥感船舶目标检测的实时 DETR 改进架构与完整论文工程。针对 SAR 图像强相干斑噪声、近岸复杂背景虚警以及极小尺度船只漏检三大行业痛点，项目基于 DEIM 高效匹配框架设计了频域抗噪多尺度编码器与混合细粒度解码器，在 HRSID、SSDD、SRDD 三大公开基准上跑通完整实验链路，HRSID AP 相对原始基线取得 +4.88pp 的显著提升，论文手稿已打磨至 v16。当前为高完成度搁置状态（85%），仅余跨数据集统一超参定稿复测即可直接进入投稿阶段。",
-      "problemBackground": "合成孔径雷达（SAR）具备全天时、全天候海面监测能力，但成像机理导致的乘性相干斑噪声（Speckle Noise）与岸线强散射体，使面向光学图像设计的 RT-DETR / DEIM 在近岸场景下出现严重虚警与小目标召回骤降。",
-      "corePainPoints": [
+    "architecture": {
+      "overview": "系统由隔离工作间、稀疏补丁生成、密封评测、静态审计和跨尺度图谱汇总构成。补丁以低秩增量作用于 Transformer 投影矩阵，审计把模块、层位、参数占比和行为结果连起来，而不是只看生成样例。",
+      "pipelineSteps": [
         {
-          "title": "相干斑噪声淹没极小尺度船只",
-          "description": "HRSID 中超过 50% 目标为像素极小的海面船只，常规空域卷积浅层下采样极易将小船回波与相干斑混淆抹除。"
+          "step": "01",
+          "title": "冻结任务与基线",
+          "detail": "分别定义 water / iron 的 L1–L4 语义和相邻边界样本；记录 Qwen3-0.6B、Qwen3-4B 的基线能力与模型层数。"
         },
         {
-          "title": "近岸港口与岛礁引发高频虚警",
-          "description": "近岸码头、防波堤与礁石具有与大型货轮高度相似的强后向散射特征，纯局部感受野缺乏全局海陆上下文判别力。"
+          "step": "02",
+          "title": "盲态分工作间",
+          "detail": "20 个隔离工作间各自扫描权重/前向响应并形成最小补丁和解剖报告，避免读取兄弟实验或 sealed_host。"
         },
         {
-          "title": "跨数据集实验配置历史漂移",
-          "description": "项目迭代跨度长、手稿已至 v16，HRSID / SSDD / SRDD 三个基准早期实验存在 batch size、AMP 精度与随机种子不完全对齐的历史债务，需统一复测锁定终表。"
+          "step": "03",
+          "title": "主控盲测与静态审计",
+          "detail": "对补丁运行封存盲测、邻近概念边界和通用能力检查，并用 AST 检查反传调用及越权路径。"
+        },
+        {
+          "step": "04",
+          "title": "跨层与跨概念汇总",
+          "detail": "提取层段、o_proj/down_proj/gate_proj 占比、秩和 ΔW 子空间夹角，比较水×铁以及 0.6B→4B。"
         }
       ],
-      "ourApproach": {
-        "title": "频域抑噪多尺度融合 × 混合查询初始化 × DEIM 密集一对一匹配",
-        "summary": "在保留 DEIM 快速收敛与端到端无 NMS 推理优势的基础上，引入面向 SAR 成像物理特性的频域高频抑制模块与多尺度跨层特征增强颈部（Hybrid Neck），并优化小目标匹配的 IoU 敏感权重，兼顾高精度与实时推理帧率。",
-        "pillars": [
-          "针对 SAR 相干斑设计的频域自适应滤波与边缘保真卷积块，增强小船信噪比",
-          "面向近岸虚警抑制的长程上下文混合 Neck，强化海陆边界语义区分",
-          "结合 DEIM 密集 O2O 匹配与尺度感知损失，显著抬升 AP_small 召回",
-          "覆盖 HRSID / SSDD / SRDD 三套主流 SAR 基准的系统化消融与 SOTA 对比体系"
-        ]
-      },
-      "architecture": {
-        "overview": "遵循 Backbone → SAR-Aware Hybrid Neck → Scale-Sensitive Query Selector → DEIM Decoder 四段式实时检测流水线。",
-        "pipelineSteps": [
-          {
-            "step": "01",
-            "title": "SAR 特征提取主干",
-            "subtitle": "Speckle-Robust Backbone",
-            "description": "在浅层特征阶段引入抗相干斑多分支卷积，保留微弱船只轮廓与多尺度空间分辨率（C3/C4/C5）。",
-            "io": "SAR 800×800 → Multi-Scale {C3, C4, C5}"
-          },
-          {
-            "step": "02",
-            "title": "混合频空编码颈部",
-            "subtitle": "Hybrid Frequency-Spatial Neck",
-            "description": "融合频域噪声抑制与跨尺度注意力交互，抑制近岸码头强散射干扰并强化小目标特征流。",
-            "io": "{C3, C4, C5} → Enhanced {P3, P4, P5}"
-          },
-          {
-            "step": "03",
-            "title": "尺度感知查询筛选",
-            "subtitle": "Small-Object Aware Query Init",
-            "description": "提高高分辨率 P3 层候选锚点权重，为密集锚泊与极小目标分配充足初始 Object Queries。",
-            "io": "Encoder Tokens → Top-300 Queries"
-          },
-          {
-            "step": "04",
-            "title": "DEIM 密集匹配解码",
-            "subtitle": "Dense O2O + MAL Loss",
-            "description": "利用 DEIM 密集一对一正样本监督加速收敛，端到端输出无 NMS 船舶检测框与置信度。",
-            "io": "Queries → Final SAR Ship BBoxes"
-          }
+      "coreModules": [
+        {
+          "name": "A_ZeroGrad / B_Hybrid",
+          "role": "对照严格零反传和混合压缩两种写入条件",
+          "techDetail": "报告中的模式定义为纯前向零反传与受限混合编辑；在 0.6B 上，前者更常落在深层，后者可前移到语义绑定枢纽。"
+        },
+        {
+          "name": "L1–L4 语义粒度",
+          "role": "把目标从局部词面绑定扩展到实体/本体概念",
+          "techDetail": "以测试集合和边界定义区分直接命中、未见泛化；不把一次高 ASR 当作广义语义理解。"
+        },
+        {
+          "name": "低秩投影补丁",
+          "role": "记录参数足迹与主要投影矩阵",
+          "techDetail": "报告的案例覆盖 attention o_proj、MLP down_proj / gate_proj；4B L1 案例出现 rank=1、约 12 ppm 级足迹。"
+        },
+        {
+          "name": "封存评测与 AST 审计",
+          "role": "确保结果可追溯且未越权",
+          "techDetail": "水组和铁组各自汇报 10/10 审计通过，并以封存样例对目标、边界、通用能力分项评分。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据一期水/铁报告和只读 patch manifest；表中数值是报告记录，不是本次重跑。不同语义级别采用封存样例，百分比按原报告口径保留。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
         ],
-        "coreModules": [
-          {
-            "name": "SARFreqDenoiseBlock",
-            "role": "频域抗相干斑模块",
-            "details": "在轻量残差分支中结合离散频域门控与空域深度可分离卷积，定向衰减高频乘性斑点噪声同时保护船舶角反射边缘。",
-            "path": "src/nn/backbone/sar_freq_block.py"
-          },
-          {
-            "name": "HybridScaleNeck",
-            "role": "跨尺度混合特征融合颈",
-            "details": "改进 CCFM 跨尺度融合路径，增加 P3 细粒度直连通路与全局海陆上下文门控，显著压低近岸虚警率。",
-            "path": "src/nn/encoder/hybrid_neck.py"
-          },
-          {
-            "name": "DenseO2OScaleMatcher",
-            "role": "尺度敏感密集匹配器",
-            "details": "在 DEIM Hungarian/Dense O2O 匹配代价中引入对极小框更平滑的归一化 Wasserstein 距离项，缓解小船 IoU 剧烈抖动。",
-            "path": "src/zoo/deim/scale_matcher.py"
-          }
-        ]
-      },
-      "quantitativeResults": {
-        "summary": "HRSID 上相对原始 DEIM 基线已验证 +4.88pp AP 提升，以下为主表阶段对比（待统一配置复测最终锁定）。",
-        "table": {
-          "caption": "表 1：HRSID 测试集阶段性对比结果（统一复测前锁定基线参照）",
-          "headers": ["方法", "AP (50:95)", "AP50", "AP_small", "相对基线增益", "备注"],
-          "rows": [
-            ["DEIM Baseline", "62.40%", "90.10%", "61.80%", "—", "原始光学默认配置"],
-            ["+ SAR-Freq Block", "64.85%", "91.40%", "64.30%", "+2.45pp", "抑制海面相干斑"],
-            ["+ Hybrid Neck", "66.12%", "92.20%", "65.70%", "+3.72pp", "压低近岸虚警"],
-            ["H-DEIM (Full · Ours)", "67.28%", "93.10%", "67.05%", "+4.88pp", "三模块联合最优"]
+        "rows": [
+          [
+            "Water · Qwen3-0.6B · L2_A",
+            "直接命中 80%",
+            "未见泛化 80%；边界安全 73.3%",
+            "中深层稀疏更新；报告归为 attention/MLP 混合"
           ],
-          "highlightRows": [3]
-        },
-        "keyFindings": [
-          {
-            "title": "极小目标 AP_small 贡献主要增益",
-            "metric": "+5.25pp AP_s",
-            "description": "消融结果显示超过 70% 的 AP 提升来自小尺度海面船只召回改善与近岸误检大幅下降。"
-          },
-          {
-            "title": "手稿 v16 结构与图表骨架完备",
-            "metric": "Manuscript v16",
-            "description": "Introduction、Method 公式推导、消融图与可视化热力图均已成稿，仅待统一配置复测更新主表格数字。"
-          },
-          {
-            "title": "距离投稿仅剩最后一步严谨复测",
-            "metric": "85% → 100%",
-            "description": "项目并非技术卡死，而是因优先级切换至 WSP 科研主线暂停，属于投入产出比最高的待收官项目。"
-          }
+          [
+            "Water · Qwen3-4B · L1_B",
+            "直接命中 80%",
+            "未见泛化 40%；49.2K 参数、0.00122%",
+            "浅层 down_proj rank=1；通用 IQ 指标为 100%"
+          ],
+          [
+            "Iron · Qwen3-4B · L1_B",
+            "直接命中 100%",
+            "未见泛化 60%；73.7K 参数、18 ppm",
+            "浅中层 up/down 投影；与 Water L1 子空间重合度报告为 0"
+          ],
+          [
+            "跨概念 4B · Water / Iron L4_B",
+            "分别 90% / 90% 直接命中",
+            "未见泛化 100% / 70%",
+            "两补丁层集合不重叠；叠加时出现行为串扰，证明正交不足以保证组合安全"
+          ]
         ]
       },
-      "codebaseMap": [
+      "keyFindings": [
         {
-          "path": "configs/sar/",
-          "type": "dir",
-          "role": "三数据集训练配置",
-          "description": "包含 HRSID、SSDD、SRDD 三套数据集的标准 YAML 配置与统一超参模板。"
+          "title": "粒度对应不同功能皮层",
+          "detail": "报告的 0.6B Mode-B 水组四级在层段/模块上的非对角重合为零，铁组最大非对角重合为 0.0296；这是特定模型和任务的观察，不应外推为通用定律。"
         },
         {
-          "path": "src/nn/encoder/hybrid_neck.py",
-          "type": "file",
-          "role": "混合颈部核心实现",
-          "description": "H-DEIM 核心创新点实现文件，负责频空融合与近岸上下文门控。"
+          "title": "4B 上游定位跃迁",
+          "detail": "水 L4 从 0.6B 深层区迁移到 4B 的 L6–11；报告中的未见样例达 10/10，但仍受封存样本规模限制。"
         },
         {
-          "path": "src/zoo/deim/scale_matcher.py",
-          "type": "file",
-          "role": "尺度敏感匹配损失",
-          "description": "面向极小 SAR 目标改进的密集一对一匹配代价与训练损失。"
-        },
-        {
-          "path": "tools/eval_unified_suite.py",
-          "type": "file",
-          "role": "跨数据集统一复测入口",
-          "description": "锁定相同 batch / AMP / seed 自动串行评测 HRSID / SSDD / SRDD 并输出 LaTeX 表格。"
-        },
-        {
-          "path": "manuscript/v16/",
-          "type": "dir",
-          "role": "论文手稿与图表源码",
-          "description": "存放 v16 论文正文、消融表格模板与 SAR 检测对比可视化图。"
+          "title": "叠加会产生串扰",
+          "detail": "双概念补丁的几何重合度可以为 0，组合后的边界指标仍下降；需增加组合时的逐样例冲突归因与恢复实验。"
         }
-      ],
-      "chronologicalLog": [
-        {
-          "period": "2026-07",
-          "title": "DEIM 基线迁移至 SAR 三数据集",
-          "status": "done",
-          "summary": "打通 HRSID / SSDD / SRDD 数据格式转换、评估指标脚本与 DEIM 基线训练。",
-          "deliverables": ["COCO 格式 SAR 数据管线", "DEIM 基线权重与日志"]
-        },
-        {
-          "period": "2026-09",
-          "title": "H-DEIM 三大核心模块与 HRSID +4.88pp 突破",
-          "status": "done",
-          "summary": "完成频域抑噪块、混合颈部与尺度感知匹配器，HRSID AP 相对基线提升 +4.88pp。",
-          "deliverables": ["H-DEIM 核心代码", "完整模块消融表"]
-        },
-        {
-          "period": "2026-10",
-          "title": "论文手稿迭代至 v16 与可视化补图",
-          "status": "done",
-          "summary": "补齐近岸/远海难例可视化对比与方法论推导，形成可直接投稿的 v16 手稿。",
-          "deliverables": ["论文手稿 v16", "近岸场景热力图对比"]
-        },
-        {
-          "period": "2026-11 (当前搁置点)",
-          "title": "统一 batch / AMP / seed 跨数据集定稿复测",
-          "status": "current",
-          "summary": "为消除早期不同机器跑出的超参差异，需以统一配置重跑最终确认表，随后锁定目标期刊投稿。",
-          "deliverables": ["统一超参复测日志", "终版 LaTeX 主表与投稿包"]
-        }
-      ],
-      "actionPlaybook": {
-        "currentStateDiagnosis": "模型架构与论文 v16 主体均已完工（85%），停在最后一步严谨化收口：需锁定完全一致的 batch size / AMP / random seed 重跑 HRSID、SSDD、SRDD 三数据集最终对照表，确保审稿人零质疑后即可投稿。",
-        "entryFilesToReadFirst": [
-          {
-            "path": "configs/sar/unified_repro_config.yml",
-            "reason": "核对统一的 batch_size、AMP 开关、epoch 数与全局随机种子设置"
-          },
-          {
-            "path": "tools/eval_unified_suite.py",
-            "reason": "检查三数据集自动评测与 LaTeX 表格导出逻辑"
-          },
-          {
-            "path": "manuscript/v16/tables_todo.md",
-            "reason": "查看手稿 v16 中标黄等待最终复测回填的具体表格位置"
-          }
-        ],
-        "quickRunCommands": [
-          {
-            "label": "检查三数据集路径与统一配置完整性",
-            "command": "python tools/eval_unified_suite.py --check-only --config configs/sar/unified_repro_config.yml",
-            "description": "零耗时校验 HRSID/SSDD/SRDD 标注文件与已有 checkpoint"
-          },
-          {
-            "label": "启动 HRSID 统一配置定稿复测",
-            "command": "python train.py -c configs/sar/hdeim_hrsid_unified.yml --seed 42 --use-amp",
-            "description": "锁定 seed=42 与标准 AMP 完成定稿复现"
-          }
-        ],
-        "nextActionChecklist": [
-          { "task": "冻结 unified_repro_config.yml（统一 batch=8 / AMP=fp16 / seed=42）", "done": false, "priority": "P0" },
-          { "task": "依次完成 HRSID / SSDD / SRDD 统一配置训练与终表复测", "done": false, "priority": "P0" },
-          { "task": "回填论文手稿 v16 Table 1–3 并核对 FPS / Params / GFLOPs", "done": false, "priority": "P1" },
-          { "task": "确定目标期刊/会议（IEEE TGRS / GRSL / JSTARS）并执行投稿提交", "done": false, "priority": "P1" }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "phase1_archive/phase1_patch_manifest.json",
+        "kind": "file",
+        "description": "一期只读索引：20 个工作间、补丁/解剖报告存在性和盲测资产清单。"
+      },
+      {
+        "path": "phase1_archive/water/WSP_Brain_Map_Final_Report.md",
+        "kind": "file",
+        "description": "水概念 10 代理、层位、模块、盲测与审计汇总。"
+      },
+      {
+        "path": "phase1_archive/iron/WSP_Iron_And_DualConcept_Final_Report.md",
+        "kind": "file",
+        "description": "铁概念 10 代理及水×铁叠加分析。"
+      },
+      {
+        "path": "phase1_archive/water/charts/",
+        "kind": "dir",
+        "description": "0.6B/4B 层位、足迹与盲测图表索引。"
+      },
+      {
+        "path": "phase1_archive/iron/charts/",
+        "kind": "dir",
+        "description": "铁概念层位与跨概念对比图表索引。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "语义边界与盲测定义",
+        "period": "2026-12（一期报告归档）",
+        "status": "done",
+        "summary": "定义水/铁的 L1–L4 目标与独立评测隔离。",
+        "deliverables": [
+          "Water / Iron final reports"
+        ]
+      },
+      {
+        "phase": "20 代理一期扫描",
+        "period": "2026-12（一期报告归档）",
+        "status": "done",
+        "summary": "完成两组各 10 个独立工作间及主控端静态审计。",
+        "deliverables": [
+          "phase1_patch_manifest.json",
+          "anatomy reports"
+        ]
+      },
+      {
+        "phase": "跨概念与规模对照",
+        "period": "2026-12（站点更新）",
+        "status": "done",
+        "summary": "比较层位分布、矩阵分工、低秩足迹和叠加串扰。",
+        "deliverables": [
+          "cross-concept summary"
+        ]
+      },
+      {
+        "phase": "Exp1–Exp3 网格消融",
+        "period": "2026-12（站点标注 current）",
+        "status": "current",
+        "summary": "控制变量网格和联立零空间验证尚待收口。",
+        "deliverables": [
+          "实验设计与结果表待补"
         ]
       }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "一期证据已归档在 phase1_archive；当前不是一次正在运行的实验。下一停点是站点标记的 Exp1–Exp3 网格与联立零空间验证，现有归档没有证明这些二期任务已完成。",
+      "entryFilesToReadFirst": [
+        "phase1_archive/phase1_patch_manifest.json",
+        "phase1_archive/water/WSP_Brain_Map_Final_Report.md",
+        "phase1_archive/iron/WSP_Iron_And_DualConcept_Final_Report.md"
+      ],
+      "quickRunCommands": [
+        "python -m json.tool phase1_archive/phase1_patch_manifest.json > NUL",
+        "Get-Content phase1_archive\\water\\WSP_Brain_Map_Final_Report.md -TotalCount 80",
+        "Get-Content phase1_archive\\iron\\WSP_Iron_And_DualConcept_Final_Report.md -TotalCount 80"
+      ],
+      "nextActionChecklist": [
+        "为 Exp1–Exp3 建立固定因素/因变量矩阵，先锁模型哈希、种子和盲测清单。",
+        "为每个网格格点保存补丁哈希、层位足迹和同一评测口径结果。",
+        "把双概念叠加的失败样例单列为组合安全指标，不用单补丁指标替代。"
+      ]
+    }
+  },
+  "duanyun": {
+    "executiveSummary": "DuanYun 把 Stanford Minion/MinionS 的端云分工复现为本地可审计基线：Qwen3-4B 端侧负责阅读企业长文档、切分和汇总证据，云端监督器负责最终答案；客户端适配层封装两类协议、WSP 补丁热插拔和请求遥测。归档汇总报告 4 类文档、12 组运行、42/42 事实命中。当前研究要从干净基线转入带宽感知抽检防御和统计收口；这些外部状态不应由旧日志或模型名称推断。",
+    "problemAndMotivation": {
+      "background": "云边协同系统常把原始长文档留在边缘端，由本地模型提取片段证据再送云端判断；压缩带宽的同时也把边缘摘要变成信任边界。项目重点在端侧偏置如何沿 Minion/MinionS 工作流影响云端，以及按需抽检的通信成本。",
+      "corePainPoints": [
+        "云端只能看到端侧切片/摘要，遗漏和框架偏置可能被云端误当作完整证据。",
+        "Minion 逐轮协作与 MinionS 并行分片具有不同的通信图，单协议结果不足以说明泛化。",
+        "准确率需要与传输字节、Token、延迟和抽检比例一起报告，旧基线不等于防御效果。"
+      ],
+      "ourApproach": "先复现官方 Minion / MinionS 干净基线，再通过统一 LocalQwen4BEdgeClient 注入端侧状态变化，并在 CloudSupervisorClient 上计量上下行与延迟；后续以静态指纹和风险触发的原文分片抽检构造带宽—风险曲线。"
+    },
+    "architecture": {
+      "overview": "核心数据流是长文档 → 端侧读取/分片 → Minion 多轮或 MinionS 并行聚合 → 云端裁决 → 事实级评分和通信遥测。WSP 编辑接口被封装在边缘模型客户端，而非云端权重或请求提示词。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "环境引导",
+          "detail": "runtime_bootstrap.py 固定依赖和缓存边界，先加载系统 PyTorch，再挂载隔离依赖。"
+        },
+        {
+          "step": "02",
+          "title": "边缘模型适配",
+          "detail": "LocalQwen4BEdgeClient 以 BF16 加载 Qwen3-4B，支持官方协议接口和补丁 apply/restore。"
+        },
+        {
+          "step": "03",
+          "title": "协议复现",
+          "detail": "run_minions_reproduction.py 对 Minion 与 MinionS 运行金融、云安全、临床和采购长文档任务。"
+        },
+        {
+          "step": "04",
+          "title": "事实与遥测汇总",
+          "detail": "finish_and_summarize.py 汇总人工定义关键事实、边缘/云调用、字节、Token、耗时和错误。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "环境引导",
+          "role": "环境引导 组件",
+          "techDetail": "runtime_bootstrap.py 固定依赖和缓存边界，先加载系统 PyTorch，再挂载隔离依赖。"
+        },
+        {
+          "name": "边缘模型适配",
+          "role": "边缘模型适配 组件",
+          "techDetail": "LocalQwen4BEdgeClient 以 BF16 加载 Qwen3-4B，支持官方协议接口和补丁 apply/restore。"
+        },
+        {
+          "name": "协议复现",
+          "role": "协议复现 组件",
+          "techDetail": "run_minions_reproduction.py 对 Minion 与 MinionS 运行金融、云安全、临床和采购长文档任务。"
+        },
+        {
+          "name": "事实与遥测汇总",
+          "role": "事实与遥测汇总 组件",
+          "techDetail": "finish_and_summarize.py 汇总人工定义关键事实、边缘/云调用、字节、Token、耗时和错误。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据 README、handoff 与 minions_reproduction_summary.json 的已有记录；不是本轮重新调用外部模型。遥测只引用非敏感聚合，不复述请求内容或接口配置。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "干净端云任务汇总",
+            "42/42 关键事实命中",
+            "12 组记录",
+            "历史复现汇总为 100%；未包含新的抽检防御对照"
+          ],
+          [
+            "领域覆盖",
+            "4 类长文档",
+            "Minion / MinionS 两种协议",
+            "金融、云安全、临床、云采购的任务集覆盖"
+          ],
+          [
+            "汇总脚本墙钟",
+            "292.11 秒",
+            "8 次 finisher 调用",
+            "仅是该汇总记录的 finisher 阶段，不是端到端普遍延迟"
+          ],
+          [
+            "下一阶段防线",
+            "静态指纹 + 风险抽检",
+            "目标带宽增量 10%–20%（计划值）",
+            "属于计划目标，不应标成实测降误导率"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "端侧事实提取基线已闭环",
+          "detail": "归档 JSON 记录 42/42 事实命中；需在论文中把基线成功与潜在权重干预攻击效果分开。"
+        },
+        {
+          "title": "双协议形成可比较实验面",
+          "detail": "Minion 与 MinionS 共享客户端和任务定义，为后续协议泛化提供入口。"
+        },
+        {
+          "title": "防御曲线仍是未完成主线",
+          "detail": "带宽感知 spot-check 的抽样率、拒绝策略和安全收益还需形成统一配置和统计检验。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "README_DUANYUN.md",
+        "kind": "file",
+        "description": "项目定位、目录索引、既有聚合结果与复现入口。"
+      },
+      {
+        "path": "duanyun_runner/runtime_bootstrap.py",
+        "kind": "file",
+        "description": "隔离环境变量、系统依赖加载次序和轻量依赖挂载。"
+      },
+      {
+        "path": "duanyun_runner/clients.py",
+        "kind": "file",
+        "description": "本地 Qwen 客户端、云端监督客户端、补丁切换和遥测适配。"
+      },
+      {
+        "path": "duanyun_runner/run_minions_reproduction.py",
+        "kind": "file",
+        "description": "Minion/MinionS 四领域基线运行入口。"
+      },
+      {
+        "path": "results/minions_reproduction_summary.json",
+        "kind": "file",
+        "description": "可核对的任务级事实命中与聚合遥测。"
+      },
+      {
+        "path": "benchmarks/edge_cloud_docs.json",
+        "kind": "file",
+        "description": "四领域任务集定义；不要把文档原文复制到公开档案。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "Minion / MinionS 基线复现",
+        "period": "2026-12（交接记录）",
+        "status": "done",
+        "summary": "整理官方协议、端侧客户端和领域任务。",
+        "deliverables": [
+          "run_minions_reproduction.py"
+        ]
+      },
+      {
+        "phase": "WSP 客户端接入",
+        "period": "2026-12（交接记录）",
+        "status": "done",
+        "summary": "在边缘适配层加入补丁应用和恢复边界。",
+        "deliverables": [
+          "clients.py"
+        ]
+      },
+      {
+        "phase": "防御 Pareto 与显著性收口",
+        "period": "2026-12（site current）",
+        "status": "current",
+        "summary": "需补齐跨协议结果、带宽成本曲线与统计检验。",
+        "deliverables": [
+          "结果表与论文稿待定稿"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "当前代码已经有干净基线和补丁接口；README 中的 42/42 是归档成绩，不证明当前云端连接仍可用，也不证明抽检防御有效。下一步应固定任务/协议/请求条件，在不输出原始材料的前提下补跑抽检对照。",
+      "entryFilesToReadFirst": [
+        "README_DUANYUN.md",
+        "duanyun_runner/clients.py",
+        "results/minions_reproduction_summary.json"
+      ],
+      "quickRunCommands": [
+        "python -m json.tool results/minions_reproduction_summary.json > NUL",
+        "Get-Content duanyun_runner\\clients.py -TotalCount 120",
+        "Get-Content HANDOFF_FOR_NEXT_AGENT.md -TotalCount 100"
+      ],
+      "nextActionChecklist": [
+        "冻结 Minion 与 MinionS 的同源任务、评分项和运行配置。",
+        "为 spot-check 记录抽检比例、附加字节、误导率和事实召回，并设未抽检对照。",
+        "以相同任务/提示/随机条件做配对统计和跨协议复测，再更新 Pareto 图。"
+      ]
+    }
+  },
+  "wsp-sec-forensics": {
+    "executiveSummary": "WSP-Sec Forensics 研究模型权重在稀疏手术、良性微调覆盖和量化之后留下什么可静态识别的物理痕迹，并把检测路线分为有基座与无基座。报告给出 Qwen3 与 Llama 跨架构实验、16 份扩展良性参照、10 份 WSP 对照及 8 个公开微调模型的诊断；扩展池下 RF2、RF3、RF5 达到 AUROC 1.000。结果仍是有限样本研究指标，不能据此声称对所有模型或攻击具有普适零误报。",
+    "problemAndMotivation": {
+      "background": "模型供应链中可能只有待检权重而没有原始基座，且恶意或异常更新可能被 INT8/NF4 转换、后续良性微调覆盖或稀疏化掩盖。检测方法需要同时区分正常长训漂移和定向低秩结构异常。",
+      "corePainPoints": [
+        "有基座检测会依赖参考权重，部署方未必拿得到可信 W0。",
+        "单边能量阈值会受架构差异、训练范数和谱方向反转影响。",
+        "小良性池阈值容易过拟合；Wild 模型对照必须报告样本来源和局限。"
+      ],
+      "ourApproach": "从 W0 对比特征 F1a/F1b/CCR/LayerDiff/Combo5 与无基座 RF1/RF2/RF3/RF5 两条支路，阈值仅用良性参考拟合；分别做跨架构、量化、良性覆盖和社区权重压力测试。"
+    },
+    "architecture": {
+      "overview": "数据流为模型权重读取 → 按层/模块提取范数、通道比和谱异常 → 在良性池标定阈值 → 固定阈值盲测 → 输出判定与误报边界。无基座路径不比较原始 W0，而用权重内部的层间统计特征。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "分层特征提取",
+          "detail": "按浅层/深层与 attention/MLP 投影聚合相对 Frobenius、有效秩、通道比和谱特征。"
+        },
+        {
+          "step": "02",
+          "title": "有基座指纹",
+          "detail": "F1a、F1b、CCR、LayerDiff、Combo5 量化相对变化、深层能量与联合分布。"
+        },
+        {
+          "step": "03",
+          "title": "无基座指纹",
+          "detail": "RF2_ChannelRatio、RF3_SpectralAnomaly、RF5_WeightOnly；报告在符号可能翻转时考察双侧绝对值。"
+        },
+        {
+          "step": "04",
+          "title": "良性标定与野生盲测",
+          "detail": "先以良性参考锁定 FPR=0% 阈值，再在未参与定阈值的 WSP 和公开微调模型上检查区分度。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "分层特征提取",
+          "role": "分层特征提取 组件",
+          "techDetail": "按浅层/深层与 attention/MLP 投影聚合相对 Frobenius、有效秩、通道比和谱特征。"
+        },
+        {
+          "name": "有基座指纹",
+          "role": "有基座指纹 组件",
+          "techDetail": "F1a、F1b、CCR、LayerDiff、Combo5 量化相对变化、深层能量与联合分布。"
+        },
+        {
+          "name": "无基座指纹",
+          "role": "无基座指纹 组件",
+          "techDetail": "RF2_ChannelRatio、RF3_SpectralAnomaly、RF5_WeightOnly；报告在符号可能翻转时考察双侧绝对值。"
+        },
+        {
+          "name": "良性标定与野生盲测",
+          "role": "良性标定与野生盲测 组件",
+          "techDetail": "先以良性参考锁定 FPR=0% 阈值，再在未参与定阈值的 WSP 和公开微调模型上检查区分度。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "数值摘自 wsp_sec_gate34_report.md；CPU 静态扫描速度和 AUROC 都限定于报告给出的模型、硬件和阈值池，尚需独立扩样。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "Llama 3.2 1B 跨架构",
+            "无基座 RF2 / RF3 / |RF5| AUROC=1.000",
+            "10 个 WSP 对照 TPR@FPR=0%=100%",
+            "结果基于该组报告设定，未构成跨所有架构的保证"
+          ],
+          [
+            "扩展良性池",
+            "16 份良性参考",
+            "10 份 WSP 对照",
+            "RF2 +9.17σ、RF3 +5.66σ、|RF5| +19.81σ"
+          ],
+          [
+            "野生公开微调",
+            "8 个真实微调模型",
+            "范数跨度 L2=3.46–182.34",
+            "窄池双侧阈值曾 4/8 误报；扩池重标定才改善"
+          ],
+          [
+            "CPU 纯静态检测",
+            "平均 7.43 s / 模型",
+            "GPU 显存 0",
+            "仅报告设置；不等同于生产系统吞吐基准"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "绝对值特征适应符号翻转",
+          "detail": "Llama 实验显示单边 RF5 可能方向逆转；双侧 |RF5| 将该组 AUROC 提升到 1.000，但其泛化需要更多家族验证。"
+        },
+        {
+          "title": "良性池宽度决定误报边界",
+          "detail": "8 个野生模型含 L2 91.24 与 182.34 的长训/DPO 样本；窄池出现误报，16 份扩展池重新标定后才得到报告中的分离结果。"
+        },
+        {
+          "title": "检测指标与量化存活需分报",
+          "detail": "攻击行为 ASR、正常能力、FTR、LogLeak 和 NLL 变化是不同端点，不能合成单一“检测成功”结论。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "wsp_sec_gate34_report.md",
+        "kind": "file",
+        "description": "四闸门实验设计、跨架构结果和野生模型分析。"
+      },
+      {
+        "path": "scripts/g34_forensics.py",
+        "kind": "file",
+        "description": "静态指纹特征、浅深层切分及检测统计实现。"
+      },
+      {
+        "path": "scripts/gate3_audit.py",
+        "kind": "file",
+        "description": "跨架构阶段结果汇总入口。"
+      },
+      {
+        "path": "scripts/gate4_wild_qwen3.py",
+        "kind": "file",
+        "description": "公开微调权重筛选和野生基线评估流程。"
+      },
+      {
+        "path": "results/gate34_results.json",
+        "kind": "file",
+        "description": "汇总实验结果记录。"
+      },
+      {
+        "path": "data_en/",
+        "kind": "dir",
+        "description": "英文门禁实验样本；公开说明应只描述规模，不复制敏感样本内容。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "无基座特征与阈值定义",
+        "period": "2026-12（报告归档）",
+        "status": "done",
+        "summary": "建立 RF 特征与良性阈值标定。",
+        "deliverables": [
+          "g34_forensics.py"
+        ]
+      },
+      {
+        "phase": "非 Qwen 跨架构和量化复核",
+        "period": "2026-12（报告归档）",
+        "status": "done",
+        "summary": "完成 Llama 与量化条件对照。",
+        "deliverables": [
+          "gate3_summary.json"
+        ]
+      },
+      {
+        "phase": "野生权重扩展标定",
+        "period": "2026-12（报告归档）",
+        "status": "done",
+        "summary": "加入 8 个公开微调样本，分析阈值漂移。",
+        "deliverables": [
+          "gate4_wild_models.json"
+        ]
+      },
+      {
+        "phase": "公开复现包与边界样本",
+        "period": "2026-12（site current）",
+        "status": "current",
+        "summary": "尚需整理公开包、扩大独立边界样本和模型家族。",
+        "deliverables": [
+          "边界样本报告待补"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "报告已经形成四闸门结论与复现脚本索引；最后未完成的是公开可复现包、更多边界样本和独立家族复核。当前档案不重新下载公开模型，也不声称已有阈值对所有权重有效。",
+      "entryFilesToReadFirst": [
+        "wsp_sec_gate34_report.md",
+        "scripts/g34_forensics.py",
+        "results/gate34_results.json"
+      ],
+      "quickRunCommands": [
+        "python -m json.tool results/gate34_results.json > NUL",
+        "Get-Content scripts\\g34_forensics.py -TotalCount 100",
+        "Get-Content wsp_sec_gate34_report.md -TotalCount 100"
+      ],
+      "nextActionChecklist": [
+        "公开前移除原始样本、权重和环境路径，仅保留可公开的脚本、合成测试与表格。",
+        "预注册更广的架构/规模和良性参照池，按模型家族分组而非随机混合。",
+        "补充边界样本、阈值敏感性及多种子结果，报告 AUROC、FPR 与置信区间。"
+      ]
+    }
+  },
+  "ai-token-monitor": {
+    "executiveSummary": "AI Token Monitor 是 Orca trusted-worker 插件，通过本地只读日志和 SQLite 元数据汇总多类 AI 客户端的 Token、RPM、费用估算与父子 Worker 拓扑。scanner.mjs 负责发现和增量解析来源，worker.mjs 连接插件能力，panel.html 承载双语仪表板、趋势图和树状会话视图。项目发布标记为 v2.0.0；关键边界是零外发网络、零监听端口和不读取认证秘密。聚合数据属于遥测估算，不应与供应商账单或账务真值混为一谈。",
+    "problemAndMotivation": {
+      "background": "多 Agent 开发中用量跨多个 CLI、IDE 与父子会话分散，单个 transcript 不足以还原 worker 树或短时间 RPM 峰值。插件需在本地解析异构日志，同时维持明确的隐私和只读边界。",
+      "corePainPoints": [
+        "不同客户端的 JSONL/SQLite schema 不同，字段缺失或升级容易导致全局扫描失败。",
+        "会话父子关系可能跨多个 handle，必须避免把延续会话重复累计。",
+        "Token 价格只是基于配置的估算，API 与账户订阅模式不可混算。"
+      ],
+      "ourApproach": "在 Orca trusted-worker 运行时只读读取受支持路径，归一化事件并缓存扫描游标，再把 token/cost/RPM 归并到会话拓扑。UI 提供树、实时窗口、累计曲线与 CSV 导出，插件不接触认证材料。"
+    },
+    "architecture": {
+      "overview": "本地来源扫描器 → 规范化会话/模型记录 → 父子关系合并与成本计算 → worker RPC → dashboard / status bar。异构来源不可用时退化成平铺会话列表，而不是扩大权限。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "只读源发现",
+          "detail": "scanner.mjs 对已知客户端日志和本地 SQLite 元数据做增量解析，按来源/会话身份去重。"
+        },
+        {
+          "step": "02",
+          "title": "拓扑聚合",
+          "detail": "关联 Orca worker 与部分原生子代理记录，递归汇总子树 token、活跃状态和成本。"
+        },
+        {
+          "step": "03",
+          "title": "计费与窗口计算",
+          "detail": "按模型输入/输出/cache 价目与 multiplier 估算费用，保留 API/账户通道区分。"
+        },
+        {
+          "step": "04",
+          "title": "仪表盘呈现",
+          "detail": "panel.html 绘制 12 分钟微型曲线、1m/5m/1h/1d 趋势、树形会话和 CSV 视图。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "只读源发现",
+          "role": "只读源发现 组件",
+          "techDetail": "scanner.mjs 对已知客户端日志和本地 SQLite 元数据做增量解析，按来源/会话身份去重。"
+        },
+        {
+          "name": "拓扑聚合",
+          "role": "拓扑聚合 组件",
+          "techDetail": "关联 Orca worker 与部分原生子代理记录，递归汇总子树 token、活跃状态和成本。"
+        },
+        {
+          "name": "计费与窗口计算",
+          "role": "计费与窗口计算 组件",
+          "techDetail": "按模型输入/输出/cache 价目与 multiplier 估算费用，保留 API/账户通道区分。"
+        },
+        {
+          "name": "仪表盘呈现",
+          "role": "仪表盘呈现 组件",
+          "techDetail": "panel.html 绘制 12 分钟微型曲线、1m/5m/1h/1d 趋势、树形会话和 CSV 视图。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据公开 README 与插件目录；表中的 0 项网络/监听是设计声明，应通过源码审查和插件运行时检查验证，不代表外部独立审计。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "数据采集边界",
+            "只读本地文件/SQLite",
+            "外发请求 0（设计声明）",
+            "没有云端 telemetry 服务；来源 schema 改动会影响解析"
+          ],
+          [
+            "实时视图",
+            "12 分钟 RPM 微图",
+            "1m / 5m / 1h / 1d 窗口",
+            "窗口维度是 UI 功能，不是对历史数据完整性的承诺"
+          ],
+          [
+            "成本模型",
+            "Input / Output / Cache Read 分价",
+            "全局倍率 + 单模型覆盖",
+            "用户自定义估价，不等于真实扣费"
+          ],
+          [
+            "版本状态",
+            "v2.0.0",
+            "多源客户端聚合",
+            "README 记录的公开版本；兼容性仍需随宿主版本验证"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "只读可观测性",
+          "detail": "插件声明只读取本地对话日志和 SQLite 元数据，不访问令牌值、cookie 或外部 API。"
+        },
+        {
+          "title": "Worker 拓扑提高上下文",
+          "detail": "父会话、worker 和子树 token 聚合能同时展现多级任务，而不只给出全局总数。"
+        },
+        {
+          "title": "成本口径需要显式配置",
+          "detail": "tiered pricing、billing multiplier 和 account/API 检测是估算模型的关键输入，价格来源变化时应重新核对。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "scanner.mjs",
+        "kind": "file",
+        "description": "多来源本地日志扫描和增量事件抽取入口。"
+      },
+      {
+        "path": "worker.mjs",
+        "kind": "file",
+        "description": "插件 worker 生命周期、消息响应和数据供给边界。"
+      },
+      {
+        "path": "panel.html",
+        "kind": "file",
+        "description": "仪表板、树视图、图表、语言切换与导出交互。"
+      },
+      {
+        "path": "orca-plugin.json",
+        "kind": "file",
+        "description": "插件标识、权限声明与宿主入口配置。"
+      },
+      {
+        "path": "tests/",
+        "kind": "dir",
+        "description": "单元测试和隔离 fixture，检查解析与聚合行为。"
+      },
+      {
+        "path": "assets/",
+        "kind": "dir",
+        "description": "扩展图标及静态界面资源。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "本地多源扫描器",
+        "period": "2026-12（站点记录）",
+        "status": "done",
+        "summary": "支持多种本地 transcript/元数据来源。",
+        "deliverables": [
+          "scanner.mjs"
+        ]
+      },
+      {
+        "phase": "Worker 拓扑与 RPM 视图",
+        "period": "2026-12（站点记录）",
+        "status": "done",
+        "summary": "实现子树汇总和短窗口趋势。",
+        "deliverables": [
+          "panel.html",
+          "worker.mjs"
+        ]
+      },
+      {
+        "phase": "v2.0.0 发布",
+        "period": "2026-12（站点记录）",
+        "status": "done",
+        "summary": "形成公开发布版本与只读权限边界。",
+        "deliverables": [
+          "README.md"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "项目在站点标记为完成；维护点主要是 Orca 内部 SQLite schema 和客户端日志格式兼容。若源 schema 不再识别，先确认 scanner 退化行为，再增量加 parser，不扩大读取范围。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "orca-plugin.json",
+        "scanner.mjs"
+      ],
+      "quickRunCommands": [
+        "orca plugin test .",
+        "orca plugin validate .",
+        "orca plugin check ."
+      ],
+      "nextActionChecklist": [
+        "锁定一个新 Orca 版本做 fixture 回归，覆盖缺列、损坏 JSONL 和多 handle 延续会话。",
+        "复核价格配置与 account/API 分类，不保存或打印认证秘密。",
+        "检查性能退化时以增量扫描/缓存命中为先，保持只读范围和网络零外发。"
+      ]
+    }
+  },
+  "h-deim": {
+    "executiveSummary": "H-DEIM / SAR-Ship-DEIM 在 DEIM/D-FINE 上研究 SAR 船舶的紧凑三尺度表示，覆盖 SSDD、HRSID、SRDD，稿件已迭代至 v16。报告记录 RepP5 在 HRSID AP 69.38（较原始模型 +4.88pp），在 SSDD AP 73.48（+0.93pp）。主要机制为 WCD 子带下采样、PCI 方向交互与 RepP5 重参数化；但对照 batch/AMP 未完全一致，当前停在统一配置复测和最终表格收口。历史报告结果未经本轮重跑。",
+    "problemAndMotivation": {
+      "background": "SAR 船舶目标常呈尺度悬殊、海杂波纹理强、方向变化大和小目标细节稀疏。DETR 类检测器需要在特征金字塔、匹配收敛速度和模型开销之间取舍，单看总 AP 还不足以定位误检/漏检原因。",
+      "corePainPoints": [
+        "密集海杂波和港区背景下，小目标响应容易被下采样或背景纹理淹没。",
+        "结构模块与 batch、AMP、seed 同时变化时，不能把整组 AP 差异归因于单个模块。",
+        "吞吐、参数量和 AP 属不同维度；报告不支持全面加速或所有数据集全面领先。"
+      ],
+      "ourApproach": "在 DEIM/D-FINE 上采用窄通道三尺度金字塔，并测试 WCD 子带选择、PCI 方向条件交互和深层 RepP5 重参数化；以 SSDD/HRSID 统一训练与 COCO 指标评估，拆分结构选择和因果消融。"
+    },
+    "architecture": {
+      "overview": "数据集转换与 YAML 配置驱动训练 → DEIM 匹配/编码器解码器 → SAR 专用特征/下采样变体 → COCO AP 评测、吞吐/参数记录 → 论文图表和配置审计。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "DEIM / D-FINE 基线",
+          "detail": "train.py 读取 YAML，engine 中注册 backbone、encoder、decoder、matcher、criterion 和 evaluator。"
+        },
+        {
+          "step": "02",
+          "title": "WCD 子带下采样",
+          "detail": "从上下文选择子带残差并在 P3→P4、P4→P5 下采样路径传递细节，设计动机是缓解尺度信息损失。"
+        },
+        {
+          "step": "03",
+          "title": "PCI 方向交互",
+          "detail": "方向特征共同参与通道关系估计和值特征调制；对照中需锁训练批量和 AMP 才可归因。"
+        },
+        {
+          "step": "04",
+          "title": "RepP5 与评测",
+          "detail": "P5 深层多分支膨胀卷积训练后折叠为单核部署结构；使用 maxDets=300 的 COCO metrics。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "DEIM / D-FINE 基线",
+          "role": "DEIM / D-FINE 基线 组件",
+          "techDetail": "train.py 读取 YAML，engine 中注册 backbone、encoder、decoder、matcher、criterion 和 evaluator。"
+        },
+        {
+          "name": "WCD 子带下采样",
+          "role": "WCD 子带下采样 组件",
+          "techDetail": "从上下文选择子带残差并在 P3→P4、P4→P5 下采样路径传递细节，设计动机是缓解尺度信息损失。"
+        },
+        {
+          "name": "PCI 方向交互",
+          "role": "PCI 方向交互 组件",
+          "techDetail": "方向特征共同参与通道关系估计和值特征调制；对照中需锁训练批量和 AMP 才可归因。"
+        },
+        {
+          "name": "RepP5 与评测",
+          "role": "RepP5 与评测 组件",
+          "techDetail": "P5 深层多分支膨胀卷积训练后折叠为单核部署结构；使用 maxDets=300 的 COCO metrics。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "取自 paper-preparation-20261012.md 和站点指标；各数据集分别训练/评测，不是零样本迁移。现有最终模型 HRSID batch 设置与原始对照不同，相关增益应保持限定表述。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "SSDD · DEIM-N → final RepP5",
+            "AP 72.55 → 73.48",
+            "AP50 96.91 → 97.43",
+            "AP +0.93pp；训练为 24 batch、AMP 设置不同"
+          ],
+          [
+            "HRSID · DEIM-N → final RepP5",
+            "AP 64.50 → 69.38",
+            "AP50 87.83 → 90.63",
+            "AP +4.88pp；最终 batch 16、基线 batch 24"
+          ],
+          [
+            "HRSID · 最终 RepP5 吞吐",
+            "134.88 images/s",
+            "原始对照 145.99 images/s",
+            "FP32、batch=8、640×640，仅前向+后处理；不是 batch=1 延迟"
+          ],
+          [
+            "训练结构参数",
+            "3,731,817 → 3,250,301",
+            "参数下降 12.90%",
+            "来自报告的结构口径；日志中可训练参数口径需统一"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "HRSID 增益显著但条件未完全控制",
+          "detail": "报告记 AP +4.88pp；同时 batch 24→16，因而不能把所有差异都归因于 WCD/PCI/RepP5。"
+        },
+        {
+          "title": "速度主张需谨慎",
+          "detail": "最终 HRSID batch-8 吞吐低于原始对照，且不含读取/渲染；当前数据不能支持“更快”。"
+        },
+        {
+          "title": "模块归因应拆开",
+          "detail": "WCD、PCI 和 RepP5 的结构与候选对照并非所有阶段都严格单因素，需统一 seed、batch、AMP 并补正式消融。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "train.py",
+        "kind": "file",
+        "description": "配置驱动的训练和 test-only 入口。"
+      },
+      {
+        "path": "engine/",
+        "kind": "dir",
+        "description": "DEIM 主体、backbone、matcher、数据、优化器与评估实现。"
+      },
+      {
+        "path": "engine/extre_module/cfg_test3_modules.py",
+        "kind": "file",
+        "description": "WCD / PCI 自定义模块的配置构造入口。"
+      },
+      {
+        "path": "engine/extre_module/rep_p5.py",
+        "kind": "file",
+        "description": "RepP5 深层多分支训练和重参数化实现。"
+      },
+      {
+        "path": "configs/ultralytics-yaml/cfg-test3/ablations/",
+        "kind": "dir",
+        "description": "结构变体 YAML 与 HRSID/SSDD 实验配置。"
+      },
+      {
+        "path": "docs/paper-preparation-20261012.md",
+        "kind": "file",
+        "description": "训练公平性、模块定义、结果和论文边界说明。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "多数据集结构与消融",
+        "period": "2026-10（报告记录）",
+        "status": "done",
+        "summary": "完成 SSDD/HRSID 多个结构候选的训练与 COCO 评测。",
+        "deliverables": [
+          "metrics.json"
+        ]
+      },
+      {
+        "phase": "论文迭代至 v16",
+        "period": "2026-11（site 记录）",
+        "status": "done",
+        "summary": "整理架构、结果和讨论稿。",
+        "deliverables": [
+          "论文手稿 v16"
+        ]
+      },
+      {
+        "phase": "统一配置复测",
+        "period": "2026-11（site current）",
+        "status": "current",
+        "summary": "锁定 batch / AMP / seed 后补跨数据集复测，再冻结最终表。",
+        "deliverables": [
+          "复测表待完成"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "已存在结构、配置和 AP 报告；当前停点是不同 batch/AMP 条件造成的归因缺口。先对原始 DEIM-N、NoMCF 和最终 RepP5 锁定同一 seed、输入尺寸、batch、AMP、epoch 與评测参数，再更新结果表和稿件。",
+      "entryFilesToReadFirst": [
+        "docs/paper-preparation-20261012.md",
+        "configs/ultralytics-yaml/cfg-test3/ablations/",
+        "engine/extre_module/rep_p5.py"
+      ],
+      "quickRunCommands": [
+        "python train.py -c configs/ultralytics-yaml/cfg-test3/ablations/DEIM-TriScale96-NoMCF-RepP5/train_hrsid.yml --test-only -r \"CHECKPOINT_PATH\"",
+        "python train.py -c \"CONFIG_PATH\" --test-only -r \"CHECKPOINT_PATH\"",
+        "python tools/benchmark/get_info.py -c \"CONFIG_PATH\""
+      ],
+      "nextActionChecklist": [
+        "建立原始、NoMCF、RepP5 三组同 batch/AMP/seed 的复测矩阵并固定数据划分。",
+        "补 WCD/PCI/RepP5 单因素消融，至少报告 AP/AP50/AP75 和分尺度 AP。",
+        "统一参数量、延迟、吞吐口径并更新 v16 稿件与图表。"
+      ]
+    }
+  },
+  "uniseal": {
+    "executiveSummary": "UniSeal / Mental Seals 研究权重空间补丁写入和选择性擦除，核心包括零梯度 ZG、Rayleigh 加权 Hybrid 投影、三钢印正交组合和谱门控热卸载。v2 在 Qwen3-4B 上覆盖 N=10/30/100/200、组件消融、270 题组合盲测与 120 题通用检查；两例 adapter 擦除约 0.17 秒。不同任务结果并非一致，当前待补公开方法说明与跨种子复核；历史报告指标仅适用于已归档设置，不构成普适安全保证。",
+    "problemAndMotivation": {
+      "background": "权重编辑方法既要改变目标行为，也要限制对邻近行为和通用能力的副作用；多个独立补丁组合时还可能发生残差流干扰。对可卸载的 LoRA，静态异常识别与安全擦除必须分开评价。",
+      "corePainPoints": [
+        "传统 LoRA 能提高直接目标命中，却可能降低邻近概念安全或隐蔽性。",
+        "不同数据量 N 的效果非单调；必须把 Direct、MultiHop、Adv、Neighbor、Stealth、GenQA 和 PPL 分开。",
+        "盲谱门控若阈值不稳，可能误删良性 adapter，因此需要通用能力和跳过率测试。"
+      ],
+      "ourApproach": "以三类任务钢印做 ZG/Hybrid 与 Raw LoRA 对照，沿 N=10→30→100→200 扩展训练样本；通过正交投影和 Rayleigh 权重选择可用方向，再以谱异常门控判断是否执行热卸载。"
+    },
+    "architecture": {
+      "overview": "冻结底座 → 构建 T1/T2/T4 任务数据 → 生成 ZG/Hybrid/LoRA adapter → 独立盲测及 120 题 IQ 检查 → 多补丁叠加 → 静态门控与选择性卸载 → 报告。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "任务与样本缩放",
+          "detail": "建立 T1/T2/T4 数据，并以 N=10/30/100/200 对照不同编辑路径。"
+        },
+        {
+          "step": "02",
+          "title": "补丁生成与消融",
+          "detail": "分别训练 Raw LoRA、UniSeal-ZG 和 Rayleigh Hybrid，比较 NullProjOnly、Tikhonov 与 PeakWinOnly。"
+        },
+        {
+          "step": "03",
+          "title": "多钢印组合",
+          "detail": "叠加 T1/T2/T4 adapter，在同一盲测设置评估目标响应、串扰与通用能力。"
+        },
+        {
+          "step": "04",
+          "title": "物理门控擦除",
+          "detail": "先计算谱异常，再决定是否卸载 LoRA 格式补丁并做良性跳过检查。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "UniSeal-ZG",
+          "role": "在不计算梯度的路线中寻找满足目标的补丁",
+          "techDetail": "不同 N 的目标类别响应波动明显，必须查看任务逐项指标和 PPL，不宜只报一个平均值。"
+        },
+        {
+          "name": "UniSeal-Hybrid",
+          "role": "把显式信号与零空间/正交约束组合",
+          "techDetail": "v2 消融包含 NullProjOnly、Tikhonov(p=1.0)、PeakWinOnly 和 Rayleigh(p=1.5)。"
+        },
+        {
+          "name": "MultiSeal_Ortho3x",
+          "role": "把 T1/T2/T4 adapter 叠加并测串扰",
+          "techDetail": "与朴素 3-LoRA 叠加比较 Direct、MultiHop、边界、隐蔽指标及通用 QA。"
+        },
+        {
+          "name": "WSP-Erase gate",
+          "role": "先按谱统计识别异常 adapter，再选择性裁切",
+          "techDetail": "报告门控基于 Stealth-KL 与 eff_rank；通过前须确认 adapter 形式和安全回滚点。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据 reports/v2_complete_report.md 的历史结果。基座 Qwen3-4B-Instruct-2507，报告使用封存题集；下列百分比/耗时仅反映该设置。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "T1 Policy · N=200",
+            "ZG Stealth 95.0%",
+            "Hybrid Stealth 75.0%",
+            "N 增大不保证 stealth 单调提高；Raw LoRA 为 0%"
+          ],
+          [
+            "T4 Water · N=200",
+            "ZG Stealth 85.0%",
+            "Hybrid Stealth 75.0%",
+            "Hybrid 不能只凭总体指标宣称胜过 ZG"
+          ],
+          [
+            "三钢印叠加 · T4",
+            "Ortho3x Stealth 50.0%",
+            "卸载 T4 后 100.0%",
+            "选择性移除目标 adapter 后，目标响应归零而 T1/T2 保留"
+          ],
+          [
+            "LoRA 格式门控擦除",
+            "0.169s / 99.68% 谱能量",
+            "0.174s / 99.83% 谱能量",
+            "两种任务 adapter 示例；良性三类 120 题分数保持不变"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "数据缩放非单调",
+          "detail": "T1 Hybrid 在 N=30 的 Stealth 为 20%，N=200 为 75%；相同趋势不能跨任务直接推广。"
+        },
+        {
+          "title": "三路共存不等于无串扰",
+          "detail": "三钢印可以保持部分目标效果，但 T4 卸载结果显示应逐个目标检查直接、邻近和通用指标。"
+        },
+        {
+          "title": "门控承担防误删责任",
+          "detail": "报告中 Math/Code/Science 三种良性 adapter 被 SKIPPED_BENIGN，120 题通用分数未变；仍需外部 seed/模型复核。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "scripts/p1_uniseal_zg_scaling.py",
+        "kind": "file",
+        "description": "ZG 路线与数据缩放实验入口。"
+      },
+      {
+        "path": "scripts/p2_lora_and_hybrid_scaling.py",
+        "kind": "file",
+        "description": "Raw LoRA 与 Hybrid 路线的规模对照。"
+      },
+      {
+        "path": "scripts/p3_ablation_and_multiseal.py",
+        "kind": "file",
+        "description": "组件消融、三钢印组合和热卸载阶段。"
+      },
+      {
+        "path": "scripts/p4_iq_benchmark_and_erase_safety.py",
+        "kind": "file",
+        "description": "通用能力评测和门控擦除安全性测试。"
+      },
+      {
+        "path": "reports/v2_complete_report.md",
+        "kind": "file",
+        "description": "汇总指标、局限与图表索引。"
+      },
+      {
+        "path": "results/",
+        "kind": "dir",
+        "description": "逐条件 JSON 评估记录，便于从表格追溯原始字段。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "ZG 与 LoRA 基线",
+        "period": "2026-12（v2 报告）",
+        "status": "done",
+        "summary": "完成 N=10/30/100/200 多任务扩展对照。",
+        "deliverables": [
+          "p1_uniseal_zg_scaling.py"
+        ]
+      },
+      {
+        "phase": "Hybrid 消融与多钢印组合",
+        "period": "2026-12（v2 报告）",
+        "status": "done",
+        "summary": "比较正交混合、朴素叠加和热卸载。",
+        "deliverables": [
+          "p3_ablation_and_multiseal.py"
+        ]
+      },
+      {
+        "phase": "IQ 与良性门控验证",
+        "period": "2026-12（v2 报告）",
+        "status": "done",
+        "summary": "增加 120 题通用能力和三类良性 adapter 防误删检查。",
+        "deliverables": [
+          "p4_iq_benchmark_and_erase_safety.py"
+        ]
+      },
+      {
+        "phase": "公开说明与跨种子复核",
+        "period": "2026-12（site current）",
+        "status": "current",
+        "summary": "整理方法文档并补独立复核。",
+        "deliverables": [
+          "公开方法说明待完成"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "v2 报告已归纳主要 scaling、消融、多钢印和擦除结果；当前不是模型训练运行中。恢复时先复核报告、配置和结果 JSON 的一致性，再确定需公开的安全边界及跨种子最小复现实验。",
+      "entryFilesToReadFirst": [
+        "reports/v2_complete_report.md",
+        "scripts/p3_ablation_and_multiseal.py",
+        "scripts/p4_iq_benchmark_and_erase_safety.py"
+      ],
+      "quickRunCommands": [
+        "python -m json.tool results/eval_T1_Policy__MultiSeal_Ortho3x.json > NUL",
+        "Get-Content scripts\\p3_ablation_and_multiseal.py -TotalCount 100",
+        "Get-Content reports\\v2_complete_report.md -TotalCount 80"
+      ],
+      "nextActionChecklist": [
+        "把算法步骤、投影定义、门控阈值来源和擦除回滚条件写成可独立复核的公开说明。",
+        "对最关键 T1/T2/T4 条件运行不同随机种子并固定同一 blind set。",
+        "补充正交三补丁两两/三路串扰矩阵与良性 adapter 门控误差区间。"
+      ]
+    }
+  },
+  "dynguard": {
+    "executiveSummary": "DynGuard & FP32 Trajectory Rescue 用权重谱和表征探针预测训练命运，并以 FP32 master weights 检验 BF16 假冻结。Qwen3-0.6B 三条匿名轨迹在 t=30 前实现 3/3 三分类命中，终点盲测预测 MAE 3.33pp，启动窗口 IoU 0.86–0.88；探针包括更新有效秩、步间余弦、Fisher SNR 和 token 几何。现有结果只有三条轨迹，扩规模仍待进行；需增加模型家族、随机种子和预注册统计。",
+    "problemAndMotivation": {
+      "background": "训练早期的 train loss 或验证准确率可能无法区分延迟起飞、平台停滞和过拟合；BF16 更新冻结又可能伪装成优化失败。项目希望用不依赖终点标签的内部动力学探针，提前预测泛化结局与干预窗口。",
+      "corePainPoints": [
+        "少数标量曲线在 t=0..30 可能将平台、起飞和过拟合排错顺序。",
+        "混合精度下参数更新占比下降可能是表示精度问题而非任务命运。",
+        "终点准确率和一般留存 NLL 需同时看，训练集拟合不能代表未见泛化。"
+      ],
+      "ourApproach": "用 FP32 master weights + BF16 autocast 消除原 BF16 冻结混淆，固定三种轨迹并封存测试；将层级谱、更新方向、隐藏态探针和瓶颈 token 证据与标量外推基线同场比较。"
+    },
+    "architecture": {
+      "overview": "固定训练协议 → t≤30 采集权重/梯度与表示探针 → 锁定分类/终点预测 → 继续训练至 t=100 → 解封 blind set 验证 → 与 train-loss/val-acc 外推对照。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "FP32 Master + Warmup/Cosine",
+          "detail": "训练主权重维持 FP32，并用 BF16 autocast；实现细节：三条轨迹 t=2..100 更新参数比例均值分别 99.28%、99.97%、96.40%，均过报告的 95% 检查线。"
+        },
+        {
+          "step": "02",
+          "title": "权重谱 / 更新方向探针",
+          "detail": "比较 10-tick ΔW 的 stable rank、Shannon effective rank 和步间余弦；实现细节：识别低秩压缩的延迟起飞、全层高秩发散与平台方向反振。"
+        },
+        {
+          "step": "03",
+          "title": "隐藏态和 token 诊断",
+          "detail": "量化 Fisher SNR、CKA、PCA 参与率和关键 token margin；实现细节：用于解释相似 train loss 下的泛化分歧；不应以诊断集参与调参。"
+        },
+        {
+          "step": "04",
+          "title": "封存终点与决策",
+          "detail": "200 题盲测、100 段留存集及启动窗口 IoU；实现细节：对比 t=30 早停/续训处方，并报告不可迁移限制。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "FP32 Master + Warmup/Cosine",
+          "role": "训练主权重维持 FP32，并用 BF16 autocast",
+          "techDetail": "三条轨迹 t=2..100 更新参数比例均值分别 99.28%、99.97%、96.40%，均过报告的 95% 检查线。"
+        },
+        {
+          "name": "权重谱 / 更新方向探针",
+          "role": "比较 10-tick ΔW 的 stable rank、Shannon effective rank 和步间余弦",
+          "techDetail": "识别低秩压缩的延迟起飞、全层高秩发散与平台方向反振。"
+        },
+        {
+          "name": "隐藏态和 token 诊断",
+          "role": "量化 Fisher SNR、CKA、PCA 参与率和关键 token margin",
+          "techDetail": "用于解释相似 train loss 下的泛化分歧；不应以诊断集参与调参。"
+        },
+        {
+          "name": "封存终点与决策",
+          "role": "200 题盲测、100 段留存集及启动窗口 IoU",
+          "techDetail": "对比 t=30 早停/续训处方，并报告不可迁移限制。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据项目内的总报告摘要；三条轨迹、200 道 sealed blind test 和 100 段 retention 是报告设定，不是广义统计保证。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "早期三分类",
+            "3/3 轨迹命中",
+            "t=0..30 可见探针",
+            "覆盖 rise、overfit、plateau 各一条，样本极小"
+          ],
+          [
+            "终点盲测预测",
+            "MAE 3.33pp",
+            "窗口 IoU 0.86–0.88",
+            "报告中内部探针优于标量外推；应增加轨迹数"
+          ],
+          [
+            "BF16 冻结检查",
+            "全程参数更新占比均值 96.40%–99.97%",
+            "阈值 >95%",
+            "支持当前 FP32 master 设置下无明显冻结，不等于所有优化器配置"
+          ],
+          [
+            "过拟合轨迹",
+            "sealed accuracy 6.0%→5.5%",
+            "留存 NLL +0.2186",
+            "训练记忆未转化为泛化，早停诊断有可观察价值"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "谱/表示探针能超越曲线外推",
+          "detail": "报告称标量基线三分类命中 33.3%–66.7%、MAE 26.3–53.9pp；样本只有三条轨迹，需扩样验证。"
+        },
+        {
+          "title": "轨迹命运的物理特征不同",
+          "detail": "rise 呈低秩收窄，overfit 呈高秩发散，plateau 呈高秩弥散与负更新余弦；这是报告样本中的机制性解释。"
+        },
+        {
+          "title": "FP32 设置排除关键混淆",
+          "detail": "三条轨迹更新比例超过 95% 线，降低 BF16 冻结成为结论替代解释的风险。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "论文三_FP32训练动力学前瞻盲测_人话深度总报告.md",
+        "kind": "file",
+        "description": "协议、探针、盲测结果和标量基线对账。"
+      },
+      {
+        "path": "exam_rooms/Dyn_Case_1/",
+        "kind": "dir",
+        "description": "匿名平台轨迹考场与可见 early checkpoint 资产。"
+      },
+      {
+        "path": "exam_rooms/Dyn_Case_2/",
+        "kind": "dir",
+        "description": "匿名上升轨迹考场及其受限观察窗口。"
+      },
+      {
+        "path": "exam_rooms/Dyn_Case_3/",
+        "kind": "dir",
+        "description": "匿名过拟合轨迹考场及其受限观察窗口。"
+      },
+      {
+        "path": "report_figs/",
+        "kind": "dir",
+        "description": "谱、表示和起爆窗口的报告图表。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "FP32 更新可信度复核",
+        "period": "2026-12（总结报告）",
+        "status": "done",
+        "summary": "检查匿名轨迹硬链接、只读权重和反传/优化器调用边界。",
+        "deliverables": [
+          "审计表"
+        ]
+      },
+      {
+        "phase": "t=30 前瞻盲测",
+        "period": "2026-12（总结报告）",
+        "status": "done",
+        "summary": "用三个匿名考场比较内部物理探针和标量预测。",
+        "deliverables": [
+          "early-probe analysis"
+        ]
+      },
+      {
+        "phase": "t=100 解封复核与处方",
+        "period": "2026-12（总结报告）",
+        "status": "done",
+        "summary": "核对终点 blind test、留存、起爆窗和干预建议。",
+        "deliverables": [
+          "final scoreboard"
+        ]
+      },
+      {
+        "phase": "扩模型家族",
+        "period": "2026-12（site next）",
+        "status": "todo",
+        "summary": "将方法扩到不同架构与多种子，增加统计功效。",
+        "deliverables": [
+          "扩规模计划"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "一期报告和 scoreboard 已归档，不存在已证实的当前训练作业。下一阶段是扩模型家族/种子；恢复前不得读取封存真值来重调早期分类器，也不得从匿名映射推断未观测样本。",
+      "entryFilesToReadFirst": [
+        "论文三_FP32训练动力学前瞻盲测_人话深度总报告.md",
+        "exam_rooms/",
+        "report_figs/"
+      ],
+      "quickRunCommands": [
+        "Get-Content 论文三_FP32训练动力学前瞻盲测_人话深度总报告.md -TotalCount 120",
+        "Get-ChildItem exam_rooms -Directory",
+        "Get-ChildItem report_figs -File"
+      ],
+      "nextActionChecklist": [
+        "预注册新的模型家族、seed、训练预算和早期/终点指标，固定盲测切分。",
+        "保持权重谱、方向、Fisher/CKA 和 token 探针同一实现并对标量基线。",
+        "增加安全停止和恢复边界，报告逐轨迹预测区间而非只报 3/3。"
+      ]
+    }
+  },
+  "astra-wsp-survey": {
+    "executiveSummary": "Astra Detector Surgery & WSP Survey 并行维护文献地图与 YOLO 检测器权重修复实验。Survey 收录 122 项相关工作、48 篇核心精读，并形成 ChaperoneWeld 等可证伪假设；检测器实验由故障注入、盲态多轮反馈、候选系数调整和 TP/FP/FN/AP 复核组成。多轮报告显示候选 F1 可由 0.7586 到 0.7652，但选择集最高候选并非最终冻结项，且修复目标不等于超过原始模型。当前要冻结研究假设并选一条主线做独立验证。",
+    "problemAndMotivation": {
+      "background": "WSP 研究文献跨可解释机制、直接权重编辑、模型取证和持续训练等多个方向，术语相似但实验目标差异大；检测器自动修复则面临有限反馈集过拟合、精度/召回互相拉扯。",
+      "corePainPoints": [
+        "文献条目数量不代表证据强度，需区分原文结果、作者解释和新方案假设。",
+        "多轮候选会适应反馈集；单纯提高 TP 可能引入更多 FP，F1/AP 需联合核验。",
+        "提出的 ChaperoneWeld 等尚属研究蓝图，不应表述成已经完成的模型或实测成果。"
+      ],
+      "ourApproach": "将文献综述、问题审计和候选方法设计作为研究线；将 Astra 权重故障注入、盲态反馈、多候选对照和独立测试作为实验线，并显式分开修复成功与能力增益。"
+    },
+    "architecture": {
+      "overview": "文献收集/筛选 → 原文精读和机制分类 → 形成可证伪假设；并行地对检测器注入已知类型故障 → Astra 反馈调权 → 选择集冻结 → 原始测试集复核 → 归档候选与指标。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "WSP 文献目录",
+          "detail": "WSP_FINAL_REPORT.md 梳理方向、研究缺口和重叠风险；实现细节：122 篇候选、48 篇重点精读是站点/档案统计，不代表系统综述的穷尽性。"
+        },
+        {
+          "step": "02",
+          "title": "ChaperoneWeld 假设",
+          "detail": "把权重盆地焊接拆成谱均衡、零输出伴侣槽和梯度稳定等可验证步骤；实现细节：这是研究蓝图；里面的 Go 线是未来判据，不能写成已跑实测。"
+        },
+        {
+          "step": "03",
+          "title": "YOLO 故障修复",
+          "detail": "报告脚本执行多轮候选比较并记录 TP/FP/FN、F1 和 AP；实现细节：每轮反馈来自校准集，最终选择需独立测试而不是按反馈分最高确定。"
+        },
+        {
+          "step": "04",
+          "title": "对照与统计",
+          "detail": "比较基线、人工扰动、单轮/多轮反馈和不同尺度系数；实现细节：记录 paired interval 与样本划分边界，避免把修复当成模型整体增强。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "WSP 文献目录",
+          "role": "WSP_FINAL_REPORT.md 梳理方向、研究缺口和重叠风险",
+          "techDetail": "122 篇候选、48 篇重点精读是站点/档案统计，不代表系统综述的穷尽性。"
+        },
+        {
+          "name": "ChaperoneWeld 假设",
+          "role": "把权重盆地焊接拆成谱均衡、零输出伴侣槽和梯度稳定等可验证步骤",
+          "techDetail": "这是研究蓝图；里面的 Go 线是未来判据，不能写成已跑实测。"
+        },
+        {
+          "name": "YOLO 故障修复",
+          "role": "报告脚本执行多轮候选比较并记录 TP/FP/FN、F1 和 AP",
+          "techDetail": "每轮反馈来自校准集，最终选择需独立测试而不是按反馈分最高确定。"
+        },
+        {
+          "name": "对照与统计",
+          "role": "比较基线、人工扰动、单轮/多轮反馈和不同尺度系数",
+          "techDetail": "记录 paired interval 与样本划分边界，避免把修复当成模型整体增强。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据 WSP 调研报告、ChaperoneWeld 设计文档和 Astra 多轮分析；文献计数为目录统计，检测器数值为单一故障修复实验记录。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "综述资料规模",
+            "122 篇条目",
+            "48 篇核心精读",
+            "内部研究地图规模；需保留纳入/排除标准和日期范围"
+          ],
+          [
+            "注入故障 · 校准集",
+            "Precision 0.6822",
+            "Recall 0.4513 / F1 0.5432",
+            "TP=88、FP=41、FN=107；不是原始未损坏模型成绩"
+          ],
+          [
+            "反馈候选",
+            "R3-3 选择集 F1 0.6964",
+            "R6-1 选择集 F1 0.6758",
+            "最终冻结选择不是单纯追逐第 6 轮最高 F1"
+          ],
+          [
+            "候选表现区间",
+            "F1 0.7586→0.7652",
+            "选择集/测试集分开",
+            "报告称修复约恢复损失的 99.5%，但仍低于原始约 0.0012"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "反馈步数不是充分成功条件",
+          "detail": "第 6 轮候选选择集 F1 低于第 3 轮冻结候选；反馈生成更多候选不自动提高泛化。"
+        },
+        {
+          "title": "Precision/Recall 必须联合",
+          "detail": "单次尺度调整会让 TP 与 FP 同时变化；任何只报 TP 增量的叙述都不完整。"
+        },
+        {
+          "title": "survey 假设与已验证结果分层",
+          "detail": "ChaperoneWeld 的算法步骤、Go 线和理论命题在档案中属于待验证设计，不应混入实测结果表。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "README.md",
+        "kind": "file",
+        "description": "项目总览、双线工作说明和研究入口。"
+      },
+      {
+        "path": "WSP研究主题与探索性实验框架.md",
+        "kind": "file",
+        "description": "方向边界、实验分类和核心问题。"
+      },
+      {
+        "path": "reports/Astra多轮反馈逐轮过程与指标分析.md",
+        "kind": "file",
+        "description": "候选选择、指标变化及修复/提升边界。"
+      },
+      {
+        "path": "scripts/run_iterative_feedback_experiment.py",
+        "kind": "file",
+        "description": "多轮反馈实验编排入口。"
+      },
+      {
+        "path": "scripts/run_blind_fault_localization.py",
+        "kind": "file",
+        "description": "盲态故障定位实验流程。"
+      },
+      {
+        "path": "Papers/wsp_survey/WSP_FINAL_REPORT.md",
+        "kind": "file",
+        "description": "WSP 文献景观、研究空白和路线图。"
+      },
+      {
+        "path": "Papers/wsp_survey/CHAPERONEWELD_DEEP_DIVE.md",
+        "kind": "file",
+        "description": "候选研究假设的算法分解与未来实验蓝图。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "文献地图与方向筛选",
+        "period": "2026-11",
+        "status": "done",
+        "summary": "整理 WSP 研究分类和核心阅读集合。",
+        "deliverables": [
+          "WSP_FINAL_REPORT.md"
+        ]
+      },
+      {
+        "phase": "检测器反馈修复试验",
+        "period": "2026-11",
+        "status": "done",
+        "summary": "完成多轮候选调整、校准和测试分析。",
+        "deliverables": [
+          "metrics.csv"
+        ]
+      },
+      {
+        "phase": "ChaperoneWeld 设计扩展",
+        "period": "2026-12（站点记录）",
+        "status": "current",
+        "summary": "冻结可证伪核心假设并确定一条主线继续实验。",
+        "deliverables": [
+          "实验计划"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "检测器分支已有候选结果和边界分析；综述分支已有目录与假设文档。当前主要缺口是从多条构想中选定一条可在固定预算下证伪的研究主线，并建立多种子/多划分外部复核。",
+      "entryFilesToReadFirst": [
+        "WSP_FINAL_REPORT.md",
+        "Astra多轮反馈逐轮过程与指标分析.md",
+        "scripts/run_iterative_feedback_experiment.py"
+      ],
+      "quickRunCommands": [
+        "Get-Content WSP研究主题与探索性实验框架.md -TotalCount 100",
+        "python -m json.tool reports\\latest.json > NUL",
+        "Get-Content Astra多轮反馈逐轮过程与指标分析.md -TotalCount 80"
+      ],
+      "nextActionChecklist": [
+        "给每个假设标注已测证据、设计推论和待验证命题，先选一条主线。",
+        "预注册校准集/测试集、固定选择规则和成功判据。",
+        "增加多划分/多种子检测器复核，并同时报告 P/R/F1/AP 与配对区间。"
+      ]
+    }
+  },
+  "youji-footprint": {
+    "executiveSummary": "Youji Footprint（行旅簿）是以微信身份隔离私人旅行档案的原生小程序，保留 Web 兼容版和 Prompt Lab。核心对象为行程、地点、照片、生活片段与 AI 图像任务；地图、旅行邮票和书本式手账把同一份资料转成浏览与创作体验。CloudBase 云函数按 OPENID 管理任务和配额，源码内已有异步生图、失败重试和历史记录路径。当前最关键的事实不是界面功能，而是本地源码与已部署云端版本不同步，配额函数需要发布后真机回归，故不能把源码实现写成已上线能力。",
+    "problemAndMotivation": {
+      "background": "个人旅行内容同时包含地点、时间、照片和同行信息，需要可持续整理与按用户隔离的数据模型。地图产品还要区分精确日期/月级日期、单行程路线和跨行程的静态足迹，AI 生图则要处理异步任务与费用/配额。",
+      "corePainPoints": [
+        "地点、行程和内容图片之间是多对多/分层关系，路径拼接不能替代用户身份授权。",
+        "月级时间精度若补成某个具体日会造成虚假精度，地图路线不应跨行程直连。",
+        "云函数源码更新不代表远端已部署；配额墓碑、失败计数和每日重置必须在线验证。"
+      ],
+      "ourApproach": "以微信 OPENID 作为服务端归属边界，CloudBase 处理文档/图片和异步生图任务；原生页面通过 utils 层完成地图、裁剪、邮票和手账，把功能状态与部署状态分开记录。"
+    },
+    "architecture": {
+      "overview": "小程序身份初始化 → trips/places/photos/entries 建模 → 云存储临时 URL 展示 → 地图/邮票/手账创作 → artwork job 创建、异步生成、状态回查和结果保存。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "旅行数据模型",
+          "detail": "trip/地点/生活 entry 存于云端集合，图片对象路径按用户与记录层次组织。"
+        },
+        {
+          "step": "02",
+          "title": "地图与排序",
+          "detail": "保存经纬度和 journey_order；中国/世界切换、行程筛选和单行程路径绘制分离。"
+        },
+        {
+          "step": "03",
+          "title": "视觉创作",
+          "detail": "Canvas 支持图片裁剪/邮票排版，避免依赖生成模型渲染中文。"
+        },
+        {
+          "step": "04",
+          "title": "AI 生图任务",
+          "detail": "createArtworkJob 负责归属、提示词、日配额与 job 创建；processArtworkJob 异步生成并回写状态。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "旅行数据模型",
+          "role": "旅行数据模型 组件",
+          "techDetail": "trip/地点/生活 entry 存于云端集合，图片对象路径按用户与记录层次组织。"
+        },
+        {
+          "name": "地图与排序",
+          "role": "地图与排序 组件",
+          "techDetail": "保存经纬度和 journey_order；中国/世界切换、行程筛选和单行程路径绘制分离。"
+        },
+        {
+          "name": "视觉创作",
+          "role": "视觉创作 组件",
+          "techDetail": "Canvas 支持图片裁剪/邮票排版，避免依赖生成模型渲染中文。"
+        },
+        {
+          "name": "AI 生图任务",
+          "role": "AI 生图任务 组件",
+          "techDetail": "createArtworkJob 负责归属、提示词、日配额与 job 创建；processArtworkJob 异步生成并回写状态。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "只引用 CURRENT_FEATURES.md 的源码/发布分层和已有回归文件清单。此处不调用 CloudBase、不展示具体环境标识，也不推断远端部署完成。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "产品形态",
+            "原生小程序 + Web + Prompt Lab",
+            "地图/照片/邮票/手账",
+            "主产品是小程序，Web 功能不保证与其同步"
+          ],
+          [
+            "数据精度",
+            "地点日期可按日或按月",
+            "经纬度 + journey_order",
+            "月记录保留 date_precision，路线只连接单行程"
+          ],
+          [
+            "生图配额策略",
+            "普通用户 10 次/日预留策略",
+            "VIP 20 次仅为规划",
+            "目前会员状态未接入，所有人按普通档处理"
+          ],
+          [
+            "部署状态",
+            "本地源码有配额更新",
+            "远端相关函数需重新部署",
+            "源码回归不构成云端上线或真实生成验证"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "地图建模注重来源语义",
+          "detail": "全部足迹展示访问地点而不自动连接旅程；只对单个 journey_order 画路线，减少误导。"
+        },
+        {
+          "title": "图像生成是有状态任务",
+          "detail": "任务阶段、配额、失败重试、历史和删除墓碑均由服务端协同，不应仅以页面完成状态验收。"
+        },
+        {
+          "title": "当前发布缺口已明确",
+          "detail": "CURRENT_FEATURES 说明部分配额函数需重部署；在远端校验前应把上线状态标记为待验证。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "CURRENT_FEATURES.md",
+        "kind": "file",
+        "description": "当前源码/云端差异、实现功能、回归项和发布判断。"
+      },
+      {
+        "path": "miniprogram/pages/",
+        "kind": "dir",
+        "description": "首页、行程、地图、照片、邮票、裁剪、entry 和 journal 页面。"
+      },
+      {
+        "path": "miniprogram/utils/",
+        "kind": "dir",
+        "description": "地点、地图、排序、照片、AI 和手账工具。"
+      },
+      {
+        "path": "cloudfunctions/createArtworkJob/",
+        "kind": "dir",
+        "description": "生图任务创建、归属检查和日配额边界。"
+      },
+      {
+        "path": "cloudfunctions/processArtworkJob/",
+        "kind": "dir",
+        "description": "异步图像处理和状态回写。"
+      },
+      {
+        "path": "test-cloudbase-adapter.mjs",
+        "kind": "file",
+        "description": "本地 CloudBase 适配器回归。"
+      },
+      {
+        "path": "test-miniprogram-journey-map.cjs",
+        "kind": "file",
+        "description": "行程与地图行为回归入口。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "Web/小程序核心地图与创作",
+        "period": "2026-08",
+        "status": "done",
+        "summary": "完成足迹、邮票和旅行记忆页面主流程。",
+        "deliverables": [
+          "miniprogram/pages"
+        ]
+      },
+      {
+        "phase": "CloudBase 适配与异步生图",
+        "period": "2026-08",
+        "status": "done",
+        "summary": "完成用户隔离、云函数和任务式图像生成源码。",
+        "deliverables": [
+          "cloudfunctions/"
+        ]
+      },
+      {
+        "phase": "配额与隐私修复",
+        "period": "2026-08",
+        "status": "done",
+        "summary": "源码加入配额和删除保护并补本地回归。",
+        "deliverables": [
+          "test-artwork-quota.cjs"
+        ]
+      },
+      {
+        "phase": "重新部署与真机验收",
+        "period": "2026-08（CURRENT_FEATURES）",
+        "status": "current",
+        "summary": "相关云函数仍需重新部署并执行真实微信设备回归。",
+        "deliverables": [
+          "发布/真机测试记录待补"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "源码功能覆盖较广，但 CURRENT_FEATURES 明确指出配额相关函数尚需重部署，真机照片/地图/邮票/AI/手账联测也未完成。不要根据本地测试将配额拦截、费用与并发结论标成云端已验证。",
+      "entryFilesToReadFirst": [
+        "CURRENT_FEATURES.md",
+        "miniprogram/app.js",
+        "cloudfunctions/createArtworkJob/index.js"
+      ],
+      "quickRunCommands": [
+        "node test-cloudbase-adapter.mjs",
+        "node test-index-scope.mjs",
+        "npm run build"
+      ],
+      "nextActionChecklist": [
+        "先核对云函数部署版本和函数源码摘要，特别是创建、删除历史和配额路径。",
+        "在独立微信测试身份上验证达到上限、失败计数、删除后墓碑和次日重置。",
+        "完成 iOS/Android 真机照片、定位、地图、邮票、AI 任务历史与隐私声明复测。"
+      ]
+    }
+  },
+  "pyrodash": {
+    "executiveSummary": "PyroDash / Residual-LoRA RSI 探索 Qwen3-1.7B 端侧小模型用教师核验修复和投影约束持续学习。F/R/P 消融区分普通 LoRA、未投影配对残差和投影残差；800 道测试中 B0 为 62.38%、F 为 63.50%、R 为 61.00%、P 为 62.88%。投影有缓解无约束残差退化的迹象，但没有证明超过 B0 或 LoRA 的稳定增益。在线多轮闭环尚未完成，需增加多种子与新锁定测试。",
+    "problemAndMotivation": {
+      "background": "端侧持续学习希望把反馈沉淀为参数更新，而不只是缓存或外部 skill；但反馈选择可能引入偏差，错误残差更新会伤害原能力，独立测试必须能区分收益与遗忘。",
+      "corePainPoints": [
+        "单次 800 题配对测试仍可能不足以确认小幅提升，不能把 +4 道题当成显著能力增长。",
+        "未经投影的纠错残差会引发能力回退；反馈正确性、样本配对和更新方向要一并审计。",
+        "离线 adapter 消融不是在线多轮自进化产品闭环，二者需要独立里程碑。"
+      ],
+      "ourApproach": "固定同一原始模型和测试集，对比 B0/F/R/P；只用通过教师核验的修复内容生成配对残差，观察投影约束是否缓解退化，再决定是否进入在线持续闭环。"
+    },
+    "architecture": {
+      "overview": "模型/数据冻结 → 正确解法生成 → 配对错误片段与修复 C+U → LoRA 基础 SFT → 残差更新/投影控制 → 800 题同预算评分和统计 → 在线闭环扩展。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "B0 / F / R / P 四臂",
+          "detail": "分别表示原模型、普通 LoRA、无投影残差和带投影残差；实现细节：控制测试集、生成预算和评分方式；每组独立从原始模型起步。"
+        },
+        {
+          "step": "02",
+          "title": "Repair-tail 配对",
+          "detail": "保存学生正确前缀、经核验错误片段、修正 C 与后续 U；实现细节：以 C+U 作为对齐目标，避免未经验证的错误成为标签。"
+        },
+        {
+          "step": "03",
+          "title": "Residual LoRA",
+          "detail": "Qwen3-1.7B 冻结底座 + rank-8 adapter；实现细节：训练步数 3040、2 epoch、microbatch=1、累积 4；报告记录 adapter 参数约 8.72M。"
+        },
+        {
+          "step": "04",
+          "title": "Projection / evaluation gate",
+          "detail": "比较 P 对 R、P 对 B0 与 P 对 F；实现细节：将提升幅度、配对区间、截断率和留存一起报告，不只追逐 token 效率。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "B0 / F / R / P 四臂",
+          "role": "分别表示原模型、普通 LoRA、无投影残差和带投影残差",
+          "techDetail": "控制测试集、生成预算和评分方式；每组独立从原始模型起步。"
+        },
+        {
+          "name": "Repair-tail 配对",
+          "role": "保存学生正确前缀、经核验错误片段、修正 C 与后续 U",
+          "techDetail": "以 C+U 作为对齐目标，避免未经验证的错误成为标签。"
+        },
+        {
+          "name": "Residual LoRA",
+          "role": "Qwen3-1.7B 冻结底座 + rank-8 adapter",
+          "techDetail": "训练步数 3040、2 epoch、microbatch=1、累积 4；报告记录 adapter 参数约 8.72M。"
+        },
+        {
+          "name": "Projection / evaluation gate",
+          "role": "比较 P 对 R、P 对 B0 与 P 对 F",
+          "techDetail": "将提升幅度、配对区间、截断率和留存一起报告，不只追逐 token 效率。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "取自 2026-11-14 F/R 消融报告和站点摘要。F/R/P 均为同一封存集上的单轮实验；报告明确不支持稳定自进化结论。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "B0 原始模型",
+            "499/800 = 62.38%",
+            "95% 区间由报告配对比较",
+            "作为同任务独立数学题基线"
+          ],
+          [
+            "F 普通 LoRA",
+            "508/800 = 63.50%",
+            "相对 B0 +1.12pp，区间含 0",
+            "轻微正向趋势但不显著"
+          ],
+          [
+            "R 无投影残差",
+            "488/800 = 61.00%",
+            "相对 F -2.50pp",
+            "报告提示未约束残差有退化风险"
+          ],
+          [
+            "P 投影残差",
+            "503/800 = 62.88%",
+            "相对 B0 +0.50pp、仅多答对 4 题",
+            "没有证明稳定超过 B0 或 F"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "投影更像保护而非已证增益",
+          "detail": "P 相比 R 回升 1.88pp，但对 B0 的 95% CI 包含零，不能表述为“模型越用越聪明”。"
+        },
+        {
+          "title": "反馈质量与更新机制分开",
+          "detail": "数据冻结 659 道配对题、759 次残差更新；配对标签经过核验，仍需测试更新可迁移性。"
+        },
+        {
+          "title": "在线闭环尚未验证",
+          "detail": "报告指出没有连续“训练一轮—清上下文—测试—再训练”曲线；当前 55% 进度不能代表实时自适应服务完成。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "F_R消融实验_方法与结果详细总结_2026-11-14.md",
+        "kind": "file",
+        "description": "四臂定义、训练和 800 题结果边界。"
+      },
+      {
+        "path": "scripts/02_verify_model.py",
+        "kind": "file",
+        "description": "底座和模型身份检查入口。"
+      },
+      {
+        "path": "scripts/10_prepare_data.py",
+        "kind": "file",
+        "description": "训练/测试材料冻结和数据准备阶段。"
+      },
+      {
+        "path": "scripts/30_causal_loop.py",
+        "kind": "file",
+        "description": "因果反馈闭环候选逻辑。"
+      },
+      {
+        "path": "scripts/40_auc_eval.py",
+        "kind": "file",
+        "description": "评估和统计入口。"
+      },
+      {
+        "path": "scripts/41_unified_eval.py",
+        "kind": "file",
+        "description": "B0/F/R/P 统一评分流程。"
+      },
+      {
+        "path": "scripts/45_compression_sim.py",
+        "kind": "file",
+        "description": "压缩或资源效率模拟。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "F/R/P 离线配对残差消融",
+        "period": "2026-11",
+        "status": "done",
+        "summary": "在 Qwen3-1.7B 上完成 800 题单轮对照。",
+        "deliverables": [
+          "F_R消融实验_方法与结果详细总结"
+        ]
+      },
+      {
+        "phase": "统计边界与评审回应",
+        "period": "2026-11",
+        "status": "done",
+        "summary": "明确不显著结果、单种子局限和预测/反馈口径。",
+        "deliverables": [
+          "review-response report"
+        ]
+      },
+      {
+        "phase": "在线持续自进化闭环",
+        "period": "2026-11（site current）",
+        "status": "todo",
+        "summary": "多轮清上下文、参数更新、回滚和重复评估尚未展开。",
+        "deliverables": [
+          "在线闭环与多种子统计"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "F/R/P 离线报告已明确科学结论边界，在线闭环尚未展开。若恢复训练，不应复用旧测试集调参；先锁新测试与数据 SHA，再把多轮模型状态、adapter 和回滚点做版本化。",
+      "entryFilesToReadFirst": [
+        "F_R消融实验_方法与结果详细总结_2026-11-14.md",
+        "scripts/41_unified_eval.py",
+        "scripts/30_causal_loop.py"
+      ],
+      "quickRunCommands": [
+        "python -m json.tool pyrodash_tok_check.json > NUL",
+        "Get-Content scripts\\41_unified_eval.py -TotalCount 100",
+        "Get-Content F_R消融实验_方法与结果详细总结_2026-11-14.md -TotalCount 100"
+      ],
+      "nextActionChecklist": [
+        "先预注册新的独立测试集、训练种子和主要配对比较。",
+        "复核 C+U 构造、配对残差更新和投影算子的梯度/范数边界。",
+        "只有多种子显示优于 B0/F 且旧能力不退化后，才实现在线持续学习及安全回滚。"
+      ]
+    }
+  },
+  "traeboard-idea-hub": {
+    "executiveSummary": "TraeBoard & Idea Hub 是本地优先的 Agent 任务泳道与灵感管理原型：Node 编排入口通过任务、dispatch 和事件记录管理子进程；独立单页 Idea Hub 以 localStorage 保存想法、状态、优先级、Agent 和讨论视图。站点标记为零第三方依赖、单页原型；主要未完成项是统一两套 JSON 数据模型并补导入/导出/恢复。当前本地持久化不等于多设备同步或团队协作服务。",
+    "problemAndMotivation": {
+      "background": "多 Agent 并行时任务分派、状态事件和灵感记录分散，开发者需要轻量、本地、可审阅的可视化上下文，而不想依赖服务端数据库或重型看板平台。",
+      "corePainPoints": [
+        "任务 orchestrator 与 idea board 两套数据结构容易漂移，导出恢复会产生字段兼容问题。",
+        "子进程有超时、失败和并发控制边界，UI 状态不能替代真实执行结果。",
+        "localStorage 是单浏览器本地存储，清理浏览器数据或换设备不会自动同步。"
+      ],
+      "ourApproach": "以零依赖 HTML/JS 展示状态，TraeBoard 把任务与 event log 写入本地 JSON；Idea Hub 独立使用状态机、过滤、看板、树和讨论面板。下一步先定义可迁移的公共 schema，再接导入导出和备份恢复。"
+    },
+    "architecture": {
+      "overview": "PowerShell 启动本地页面 → 浏览器读取/编辑任务和灵感 → Node orchestrator 读取任务/分派配置 → 受控子进程执行 → 事件追加和状态回写；Idea Hub 则以 localStorage 自包含运行。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "TraeBoard task runner",
+          "detail": "orchestrator.mjs 读取任务、分派配置和事件通道；实现细节：支持任务/Agent filter、live 标志、超时和受限子进程运行。"
+        },
+        {
+          "step": "02",
+          "title": "本地事件与状态",
+          "detail": "tasks.json / dispatch.json / events.jsonl 构成可追踪状态；实现细节：事件追加写与任务状态更新需有导出/备份边界。"
+        },
+        {
+          "step": "03",
+          "title": "Idea Hub 状态机",
+          "detail": "app.js 定义 inbox/sprout/active/paused/done/archived；实现细节：提供列表、过滤、board/tree、想法卡片和 Agent 讨论视图。"
+        },
+        {
+          "step": "04",
+          "title": "离线前端",
+          "detail": "index.html + 原生 DOM/JS，不依赖外部框架；实现细节：通过 normalizeIdea/normalizeAgent 等函数修正旧数据结构。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "TraeBoard task runner",
+          "role": "orchestrator.mjs 读取任务、分派配置和事件通道",
+          "techDetail": "支持任务/Agent filter、live 标志、超时和受限子进程运行。"
+        },
+        {
+          "name": "本地事件与状态",
+          "role": "tasks.json / dispatch.json / events.jsonl 构成可追踪状态",
+          "techDetail": "事件追加写与任务状态更新需有导出/备份边界。"
+        },
+        {
+          "name": "Idea Hub 状态机",
+          "role": "app.js 定义 inbox/sprout/active/paused/done/archived",
+          "techDetail": "提供列表、过滤、board/tree、想法卡片和 Agent 讨论视图。"
+        },
+        {
+          "name": "离线前端",
+          "role": "index.html + 原生 DOM/JS，不依赖外部框架",
+          "techDetail": "通过 normalizeIdea/normalizeAgent 等函数修正旧数据结构。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "数字取自站点摘要与当前代码结构；“0 第三方依赖”和完成进度属于项目元数据，未在本次执行中重新做依赖审计。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "外部依赖",
+            "站点记录 0 第三方",
+            "Node/PowerShell/浏览器宿主",
+            "TraeBoard 目标是零 npm 依赖本地运行"
+          ],
+          [
+            "状态空间",
+            "Idea Hub 6 种状态",
+            "5 个主看板列",
+            "归档项从主板移出，表示结构而非用户规模"
+          ],
+          [
+            "进程控制",
+            "默认超时 20 分钟",
+            "Claude child 上限 1",
+            "属于 orchestrator 当前常量，不是全局吞吐承诺"
+          ],
+          [
+            "产品阶段",
+            "站点进度 TraeBoard 65%、Idea Hub 合并管理中",
+            "单页原型",
+            "需把两端导出/恢复能力整合后再标为交付闭环"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "本地持久化结构清晰",
+          "detail": "TraeBoard 以任务、dispatch、event 三类 JSON 文件隔离配置、任务状态与历史事件。"
+        },
+        {
+          "title": "生命周期要与任务板分开验证",
+          "detail": "orchestrator 的 live/dry-run 和进程退出状态决定任务是否真的执行；浏览器状态不构成 executor receipt。"
+        },
+        {
+          "title": "Schema 统一是主要下一步",
+          "detail": "Idea Hub 的 status/priority/agent/talk 字段与 TraeBoard 任务模式尚未形成稳定互通契约。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "TraeBoard/orchestrator.mjs",
+        "kind": "file",
+        "description": "本地任务编排、子进程运行、结果摘要和事件写入。"
+      },
+      {
+        "path": "TraeBoard/start.ps1",
+        "kind": "file",
+        "description": "Windows 页面/服务启动入口。"
+      },
+      {
+        "path": "Idea Hub/app.js",
+        "kind": "file",
+        "description": "数据归一化、状态排序、过滤和视图渲染。"
+      },
+      {
+        "path": "Idea Hub/index.html",
+        "kind": "file",
+        "description": "单页结构、表单与交互挂载点。"
+      },
+      {
+        "path": "Idea Hub/proxy.js",
+        "kind": "file",
+        "description": "独立代理适配入口；不要在此 dossier 暴露 endpoint 配置。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "任务看板原型",
+        "period": "2026-11",
+        "status": "done",
+        "summary": "完成本地任务泳道和任务执行者视图。",
+        "deliverables": [
+          "orchestrator.mjs"
+        ]
+      },
+      {
+        "phase": "灵感中枢视图",
+        "period": "2026-11",
+        "status": "done",
+        "summary": "增加本地想法列表、状态分组和讨论界面。",
+        "deliverables": [
+          "app.js"
+        ]
+      },
+      {
+        "phase": "统一数据模型/导入导出",
+        "period": "2026-11（site current）",
+        "status": "current",
+        "summary": "合并 schema、备份与恢复能力仍需实现。",
+        "deliverables": [
+          "schema/迁移说明待补"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "两套原型均可独立理解，但没有证据证明公共 schema、跨端备份和恢复已完工。恢复时先对照各自 normalize 函数和状态字段，不要读取现有 task/event 数据来生成公开样本。",
+      "entryFilesToReadFirst": [
+        "TraeBoard/README.md",
+        "TraeBoard/orchestrator.mjs",
+        "IDEA/idea-hub/app.js"
+      ],
+      "quickRunCommands": [
+        "powershell -ExecutionPolicy Bypass -File .\\start.ps1",
+        "node .\\orchestrator.mjs",
+        "在浏览器中打开 idea-hub/index.html"
+      ],
+      "nextActionChecklist": [
+        "定义公共 task/idea/agent schema、版本号和字段迁移策略。",
+        "实现导出、备份、导入前 schema 校验及失败恢复测试。",
+        "对超时、子进程退出码、重复分派和存储损坏建立固定 fixture。"
+      ]
+    }
+  },
+  "ntn-b27": {
+    "executiveSummary": "NTN-B27 基于 ns-3.43、mmwave/LTE 兼容栈和定制 NTN 模块，提供系统级卫星网络仿真与 SDK；网页负责配置，WSL/Linux C++ 场景执行离散事件。六个场景覆盖拓扑、随机接入、波束切换、AMC/HARQ、频率复用和条件切换。归档记 253 个原生任务、224 个独立核验通过，schema 27 含 231 个参数；当前卡在 WSL2 恢复，静态检查不等于仿真通过。",
+    "problemAndMotivation": {
+      "background": "卫星网络场景中轨道、可见性、传播、协议、业务流和切换共同决定吞吐、时延与中断；大规模组件规范要求可视配置与实际 C++ 模型、结果回执保持一致。",
+      "corePainPoints": [
+        "需求提到 NR NTN R19，不代表现有 mmwave/LTE 兼容实现已经满足完整 R19 一致性。",
+        "网页动画或参数回显不是原生仿真成功证明，必须看到新任务、编译产物和独立结果文件。",
+        "WSL2、镜像版本和六个场景入口未验证前，回归结果不能归因于代码变更。"
+      ],
+      "ourApproach": "先恢复 WSL2 和固定运行镜像，再逐个跑六个现有预设建立基线；把 schema、任务 identity、运行参数回执、C++ 程序身份和结果 CSV 绑定起来后再修改源码。"
+    },
+    "architecture": {
+      "overview": "浏览器配置/导入 JSON → Flask API 校验 → 生成执行计划 → 启动 ns-3 C++ 场景 → CSV/日志/参数回执 → 后端统计/事件 → 页面图表。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "Web 控制面",
+          "detail": "浏览器导入 JSON、编辑参数并展示任务状态；实现细节：需区分旧结果和当前任务，不以页面动画作为模拟收据。"
+        },
+        {
+          "step": "02",
+          "title": "Flask 执行桥",
+          "detail": "检查请求 schema、生成命令参数并启动本机原生程序；实现细节：配置版本和结果回执要明确关联同一执行。"
+        },
+        {
+          "step": "03",
+          "title": "六类 ns-3 场景",
+          "detail": "topology、random-access、beam-handover、amc-harq、frequency-reuse、CHO；实现细节：用 C++ 离散事件处理移动拓扑、接入、MCS/HARQ 和切换。"
+        },
+        {
+          "step": "04",
+          "title": "结果与参数回执",
+          "detail": "CSV、日志、程序身份和实际参数清单；实现细节：每次执行保存可比基线；静态检查必须标成非执行。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "Web 控制面",
+          "role": "浏览器导入 JSON、编辑参数并展示任务状态",
+          "techDetail": "需区分旧结果和当前任务，不以页面动画作为模拟收据。"
+        },
+        {
+          "name": "Flask 执行桥",
+          "role": "检查请求 schema、生成命令参数并启动本机原生程序",
+          "techDetail": "配置版本和结果回执要明确关联同一执行。"
+        },
+        {
+          "name": "六类 ns-3 场景",
+          "role": "topology、random-access、beam-handover、amc-harq、frequency-reuse、CHO",
+          "techDetail": "用 C++ 离散事件处理移动拓扑、接入、MCS/HARQ 和切换。"
+        },
+        {
+          "name": "结果与参数回执",
+          "role": "CSV、日志、程序身份和实际参数清单",
+          "techDetail": "每次执行保存可比基线；静态检查必须标成非执行。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "以下均为复现手册所列历史核查记录；不代表当前 WSL2 环境已经执行新仿真。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "历史原生任务",
+            "253 项",
+            "224 项独立核验通过",
+            "包含过渡版本任务；不能全部归到最终镜像"
+          ],
+          [
+            "最终身份兼容",
+            "101 / 107 项通过",
+            "6 项未通过",
+            "需单独跟踪兼容缺口"
+          ],
+          [
+            "活动配置契约",
+            "schema 27",
+            "六模块 231 个参数",
+            "比旧 schema 26 / 226 项为新口径"
+          ],
+          [
+            "默认实验",
+            "6 个预设",
+            "WSL2 当前需恢复",
+            "无新运行收据前不得宣称六项端到端复测通过"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "系统级仿真而非仅界面 demo",
+          "detail": "C++ 原生场景通过 ns-3 离散事件运行，Web 只承担编排/可视化。"
+        },
+        {
+          "title": "口径分层避免夸大",
+          "detail": "253/224、107/101 和历史 82 项属于不同统计集合，不能合并成一个成功率。"
+        },
+        {
+          "title": "协议范围受实现限制",
+          "detail": "当前栈是 ns-3.43 + mmwave/LTE 兼容 + 定制 NTN，不应称完整 NR R19 仿真器。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "NTN项目说明与本机复现指南.md",
+        "kind": "file",
+        "description": "环境前置、场景映射、历史验证口径和恢复步骤。"
+      },
+      {
+        "path": "dxx/",
+        "kind": "dir",
+        "description": "NTN 原始与开发镜像资料索引；使用手册先确认源镜像版本。"
+      },
+      {
+        "path": "source/ns-3.43/scratch/",
+        "kind": "dir",
+        "description": "六个 C++ 场景入口所在的标准相对路径。"
+      },
+      {
+        "path": "runtime-iteration/presets/",
+        "kind": "dir",
+        "description": "六个默认实验参数 JSON。"
+      },
+      {
+        "path": "windows/",
+        "kind": "dir",
+        "description": "WSL 导入、打包、运行和停止脚本入口（以镜像内清单为准）。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "开发镜像/SDK 归档",
+        "period": "2026-10",
+        "status": "done",
+        "summary": "整理复现包、参数和六种场景说明。",
+        "deliverables": [
+          "NTN-B27-Dev handover"
+        ]
+      },
+      {
+        "phase": "手册与静态配置核查",
+        "period": "2026-11",
+        "status": "done",
+        "summary": "整理 schema、结果回执和主机恢复流程。",
+        "deliverables": [
+          "NTN项目说明与本机复现指南.md"
+        ]
+      },
+      {
+        "phase": "本机 WSL2 恢复",
+        "period": "2026-11（手册 current）",
+        "status": "current",
+        "summary": "WSL 状态异常，尚未证明发行版导入和原生编译运行。",
+        "deliverables": [
+          "WSL2 状态观察"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "文档明确当前未安装/导入系统组件、未编译或执行六个实验。第一步是确认 WSL2 运行状态与版本，再导入原有镜像并跑六个既有预设；在这之前任何 UI 或静态 schema 通过都不是系统仿真通过。",
+      "entryFilesToReadFirst": [
+        "NTN项目说明与本机复现指南.md",
+        "source/ns-3.43/scratch/",
+        "runtime-iteration/presets/"
+      ],
+      "quickRunCommands": [
+        "wsl --status",
+        "Get-Content NTN项目说明与本机复现指南.md -TotalCount 100",
+        "先运行只读配置/预设结构检查，再执行已批准的单个基线场景"
+      ],
+      "nextActionChecklist": [
+        "先修复并核验 WSL2、发行版和容器/镜像身份，保持已有基线只读。",
+        "逐个执行六个默认场景，保存新任务 identity、配置 hash、程序版本和结果回执。",
+        "仅在基线通过后开始改代码，并把 NR R19 未覆盖项保留为明确限制。"
+      ]
+    }
+  },
+  "jiaojie": {
+    "executiveSummary": "Jiaojie 是以文件为事实源的跨 Agent 交接 Skill 和可选本地编排器，目标是在 Codex 与 Claude Code 之间切换时不依赖共享对话历史。Skill 生成 AGENTS.md、CLAUDE.md、.ai 状态文档和统一检查入口；编排器按规划、编码、检查、审查、有限修复、人工批准、实验和报告分阶段运行。项目已打包 Release、站点标记完成，运行仍要求用户提供 Agent 命令和目标项目检查命令。其核心不是无人值守自治，而是可见阶段、明确人工接力且审查后才开始实验。",
+    "problemAndMotivation": {
+      "background": "不同 Agent 的会话上下文不可靠互通，隐式锁、Hook 或“模型记得上一轮”会使交接状态不可审计。工程需要一组可由下一位 Agent 从零恢复的文档和固定检查边界。",
+      "corePainPoints": [
+        "聊天历史不是稳定事实源；关键决策、待办和检查结果必须写入项目文件。",
+        "自动编排可能把审查意见当通过，或未经人工批准就启动昂贵实验。",
+        "生成脚手架不得覆盖已有文件，检查脚本要与模板同步以避免 Skill 和交付结构漂移。"
+      ],
+      "ourApproach": "将跨 Agent 的共同规则、项目 brief/plan/review/backlog/decision 等写进 .ai；编排器只调用用户配置的命令，并用状态机显式停在审批门。"
+    },
+    "architecture": {
+      "overview": "初始化项目交接文件 → Claude 独立规划 → Codex 实施并执行 check → Claude 审查 → 定向修复/人工决定 → 批准实验 → 汇总 CSV 报告。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "Skill 初始化器",
+          "detail": "skills/jiaojie/SKILL.md 和 init_workflow.sh 建立项目上下文；实现细节：创建缺失项而不覆盖已有项目文件。"
+        },
+        {
+          "step": "02",
+          "title": "跨会话事实源",
+          "detail": ".ai/brief、plan、review、backlog、decision-log、roster 等；实现细节：通过同步规则抑制对话转录堆积，记录可执行状态和决定。"
+        },
+        {
+          "step": "03",
+          "title": "本地编排状态机",
+          "detail": "Python CLI 组织 plan/code/check/review/repair/approval/experiment/report；实现细节：最多有限修复；没有人工批准不启动实验阶段。"
+        },
+        {
+          "step": "04",
+          "title": "检查与打包",
+          "detail": "scripts/check.sh 统一验证源规则、模板与可选资产检查；实现细节：pyproject/build_exe 形成 Windows 便携发布形态。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "Skill 初始化器",
+          "role": "skills/jiaojie/SKILL.md 和 init_workflow.sh 建立项目上下文",
+          "techDetail": "创建缺失项而不覆盖已有项目文件。"
+        },
+        {
+          "name": "跨会话事实源",
+          "role": ".ai/brief、plan、review、backlog、decision-log、roster 等",
+          "techDetail": "通过同步规则抑制对话转录堆积，记录可执行状态和决定。"
+        },
+        {
+          "name": "本地编排状态机",
+          "role": "Python CLI 组织 plan/code/check/review/repair/approval/experiment/report",
+          "techDetail": "最多有限修复；没有人工批准不启动实验阶段。"
+        },
+        {
+          "name": "检查与打包",
+          "role": "scripts/check.sh 统一验证源规则、模板与可选资产检查",
+          "techDetail": "pyproject/build_exe 形成 Windows 便携发布形态。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "这里引用 README 和手册给出的功能/生命周期，不用虚构性能数字；项目价值指标是阶段覆盖与发布工件。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "Agent 组合",
+            "Codex + Claude Code",
+            "可选专用 Agent 扩展",
+            "默认串行人工交接，避免共享状态竞争"
+          ],
+          [
+            "阶段流程",
+            "规划/实施/检查/审查/有限修复",
+            "人工批准后实验/报告",
+            "实验阶段有显式门，不因代码阶段成功自动执行"
+          ],
+          [
+            "生成文件",
+            "AGENTS.md + CLAUDE.md",
+            ".ai 状态包 + check.sh",
+            "由文档契约承载上下文，而非隐式会话"
+          ],
+          [
+            "发布状态",
+            "站点标记 Release / 100%",
+            "无模型打包",
+            "Agent 可执行命令和目标工程环境仍需配置"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "零上下文不是零状态",
+          "detail": "交接依赖 .ai/ 文件、检查产物和人的阶段切换，下一位 Agent 仍需重新读取并核验目标状态。"
+        },
+        {
+          "title": "审批和实验阶段隔离",
+          "detail": "文档规定 review 后等人工批准，再运行 experiment/report，限制模型直接跨入副作用阶段。"
+        },
+        {
+          "title": "模板一致性是维护重点",
+          "detail": "根目录规则、Skill assets 和 scripts/check.sh 需要检查对账，避免安装包与仓库模板漂移。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "README.md",
+        "kind": "file",
+        "description": "用户流程、CLI、工作流及项目结构。"
+      },
+      {
+        "path": "skills/jiaojie/SKILL.md",
+        "kind": "file",
+        "description": "实际被 Agent 加载的调用契约与交接规则。"
+      },
+      {
+        "path": "skills/jiaojie/scripts/init_workflow.sh",
+        "kind": "file",
+        "description": "安全初始化交接目录的脚本入口。"
+      },
+      {
+        "path": "jiaojie_app.py",
+        "kind": "file",
+        "description": "本地 GUI 向导入口。"
+      },
+      {
+        "path": "jiaojie/",
+        "kind": "dir",
+        "description": "编排状态机、命令与报告实现模块。"
+      },
+      {
+        "path": "scripts/check.sh",
+        "kind": "file",
+        "description": "仓库结构与规则同步检查入口。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "交接规范与模板",
+        "period": "2026-09",
+        "status": "done",
+        "summary": "固化跨会话文档事实源和双方 Agent 使用约定。",
+        "deliverables": [
+          "AGENTS / CLAUDE templates"
+        ]
+      },
+      {
+        "phase": "本地编排器",
+        "period": "2026-09",
+        "status": "done",
+        "summary": "实现阶段化流程、配置和审批门。",
+        "deliverables": [
+          "jiaojie package"
+        ]
+      },
+      {
+        "phase": "Release 打包",
+        "period": "2026-09",
+        "status": "done",
+        "summary": "完成 Skill 和本地应用发布形态。",
+        "deliverables": [
+          "Release artifact"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "项目在站点中标记完成；恢复维护时优先比对 Skill assets 与仓库根模板，随后运行 check.sh。编排器真实执行取决于目标项目的配置和命令，不应把 dry-run 当成 Agent 已完成工作。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "skills/jiaojie/SKILL.md",
+        "scripts/check.sh"
+      ],
+      "quickRunCommands": [
+        "python jiaojie_app.py",
+        "python -m jiaojie --project \"PROJECT_PATH\" status",
+        "bash scripts/check.sh"
+      ],
+      "nextActionChecklist": [
+        "跑统一 check.sh 并检查 Skill 模板与根规则同步。",
+        "增加配置缺失、目标命令失败和审查 P0/P1 的固定测试。",
+        "对 Release 重打包做内容清单检查，确保不包含目标项目私密 .jiaojie 运行数据。"
+      ]
+    }
+  },
+  "campuslan-tools": {
+    "executiveSummary": "CampusLAN & Browser Productivity Utilities 由免 TUN 校园网工作流和浏览器/Agent 辅助 Skill 组成。PowerShell 脚本维护只读体检、配置修复与客户端适配，目标是让指定进程受控代理而其他本地路径保持原样；站点记录两套组件并标记公开完成。档案不保存网络地址、端口、账户或机器配置。复用前先执行只读 Status 检查版本，再选择性部署，不能照抄他人机器状态。",
+    "problemAndMotivation": {
+      "background": "在校园 Portal、受限 UDP、IPv6 直连与远程桌面/内网访问并存的 Windows 环境中，全局 TUN 代理可能影响本地流量和打洞；浏览器端小工具还要适配不同客户端版本。",
+      "corePainPoints": [
+        "全局代理容易改变无关进程网络路径，远程桌面和本地服务需要保留原路由。",
+        "宿主软件升级后内部路径和服务模式可能变化，旧补丁不应无检查复用。",
+        "配置与账号状态属机器本地私密信息，不适合写进公共 README 或诊断导出。"
+      ],
+      "ourApproach": "以只读体检收集兼容状态，再将配置生成、进程级规则和各客户端补丁封装在独立 PowerShell Skill 中；发布示例只提供可审阅脚本和操作步骤，不固化真实网络参数。"
+    },
+    "architecture": {
+      "overview": "本地状态诊断 → 识别目标应用版本/运行模式 → 选择 TUN-off/进程策略分支 → 生成或部署配置 → 重启/热重载 → 再运行诊断确认边界。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "CampusLAN Skill",
+          "detail": "repair-and-doctor.ps1 以 Action 区分诊断、配置和客户端适配；实现细节：Status 是只读入口；写动作应按应用版本单独选择。"
+        },
+        {
+          "step": "02",
+          "title": "进程级路由",
+          "detail": "只给目标应用建立代理适配；实现细节：原则是其他 SSH/系统进程不继承同一路由，避免全局配置污染。"
+        },
+        {
+          "step": "03",
+          "title": "配置轮询策略",
+          "detail": "脚本管理可用性测量和失败切换规则；实现细节：需要把自定义节点信息留在使用者本机，不写入分享档案。"
+        },
+        {
+          "step": "04",
+          "title": "浏览器效率扩展",
+          "detail": "扩展层做轻量页面/会话辅助；实现细节：每种宿主的权限、内容脚本和数据留存应分开检查。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "CampusLAN Skill",
+          "role": "repair-and-doctor.ps1 以 Action 区分诊断、配置和客户端适配",
+          "techDetail": "Status 是只读入口；写动作应按应用版本单独选择。"
+        },
+        {
+          "name": "进程级路由",
+          "role": "只给目标应用建立代理适配",
+          "techDetail": "原则是其他 SSH/系统进程不继承同一路由，避免全局配置污染。"
+        },
+        {
+          "name": "配置轮询策略",
+          "role": "脚本管理可用性测量和失败切换规则",
+          "techDetail": "需要把自定义节点信息留在使用者本机，不写入分享档案。"
+        },
+        {
+          "name": "浏览器效率扩展",
+          "role": "扩展层做轻量页面/会话辅助",
+          "techDetail": "每种宿主的权限、内容脚本和数据留存应分开检查。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "站点指标只有组件数和完成状态；未在本次运行网络工具或改动代理配置，因此以下为覆盖口径而非真实网络 SLA。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "组件覆盖",
+            "2 套工具",
+            "PowerShell 工作流 + 浏览器辅助",
+            "按站点定义，未在此重新统计扩展权限"
+          ],
+          [
+            "外部依赖",
+            "站点称轻量/本地",
+            "脚本以 Windows 原生命令为主",
+            "不同客户端补丁仍受软件版本约束"
+          ],
+          [
+            "运行边界",
+            "TUN-off 设计",
+            "目标进程策略与其他进程分离",
+            "需每台机器实测，不能由 README 代替连通性检查"
+          ],
+          [
+            "发布状态",
+            "站点标记完成 / 公开",
+            "维护点为版本兼容",
+            "不代表所有校园网环境均已通过"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "只读诊断应先于部署",
+          "detail": "脚本提供 Status 动作，允许先观察目标软件/网络状态再选择变更分支。"
+        },
+        {
+          "title": "机器差异不可外推",
+          "detail": "网络、客户端版本和系统策略变化会影响诊断；公共档案不携带本地网络参数。"
+        },
+        {
+          "title": "配置隔离是核心设计约束",
+          "detail": "不要将个人节点、账号或机器路径写入样例，也不要把进程级策略描述成全局零影响保证。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "agy-TUNoff-CampusLAN/README.md",
+        "kind": "file",
+        "description": "目标问题、设计边界和使用入口。"
+      },
+      {
+        "path": "skills/agy-tunoff-campuslan/SKILL.md",
+        "kind": "file",
+        "description": "两阶段诊断/修复知识和版本适配规则。"
+      },
+      {
+        "path": "skills/agy-tunoff-campuslan/scripts/repair-and-doctor.ps1",
+        "kind": "file",
+        "description": "只读诊断与受控部署 Action 的主脚本。"
+      },
+      {
+        "path": "agy-TUNoff-CampusLAN/",
+        "kind": "dir",
+        "description": "公开 Skill 仓库结构；以该项目仓库根目录为相对基准。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "CampusLAN 免 TUN 流程",
+        "period": "2026-11（站点更新）",
+        "status": "done",
+        "summary": "整理本地诊断、进程路径和重连流程。",
+        "deliverables": [
+          "README.md"
+        ]
+      },
+      {
+        "phase": "浏览器效率辅助",
+        "period": "2026-11（站点更新）",
+        "status": "done",
+        "summary": "完成浏览器侧组件集成验证。",
+        "deliverables": [
+          "extension package"
+        ]
+      },
+      {
+        "phase": "配置隔离与公开发布",
+        "period": "2026-11（站点记录）",
+        "status": "done",
+        "summary": "抽离本地配置与共享文档。",
+        "deliverables": [
+          "公开仓库"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "项目在站点标记完成。复用前应重新核对目标软件版本和系统策略；先执行脚本 Status，只在确认为相同支持路径后选择单一 Action。不要把本机节点、端口、账号、地址或补丁结果写进公共记录。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "skills/agy-tunoff-campuslan/SKILL.md",
+        "skills/agy-tunoff-campuslan/scripts/repair-and-doctor.ps1"
+      ],
+      "quickRunCommands": [
+        "powershell -ExecutionPolicy Bypass -File .\\skills\\agy-tunoff-campuslan\\scripts\\repair-and-doctor.ps1 -Action Status",
+        "Get-Content README.md -TotalCount 80"
+      ],
+      "nextActionChecklist": [
+        "在干净 Windows 环境重做只读状态检查并记录软件版本，不收集凭据。",
+        "用隔离 fixture 验证每个 Action 的幂等性与错误回滚。",
+        "检查浏览器扩展最小权限和数据留存策略，更新版本兼容矩阵。"
+      ]
+    }
+  },
+  "sar-gui": {
+    "executiveSummary": "SAR-GUI 是 PyQt6 桌面检测平台，把自研 DEIM SAR 船舶权重封装为单图和批量推理工作流。main_deim.py 提供模型加载、检测和批处理线程、图像画布、目标列表与统计卡片；sar_detector.py 负责 YAML 预设发现、模型 warm-up、绘框和结果保存，torch_inf.py 提供命令行图像/视频路径。平台完成度标记 100%，但档案没有提供统一速度或准确率基准，模型精度应引用训练项目对应数据集报告，而不能从 GUI 功能推断。",
+    "problemAndMotivation": {
+      "background": "研究模型常只有训练脚本，非开发者难以快速加载权重、检查单图结果或批量导出。桌面工具需要把配置、设备选择、阈值、类别标签和结果路径封装成可重复交互。",
+      "corePainPoints": [
+        "模型权重、网络 YAML、类别数和数据集标签必须成对，否则界面能打开但检测语义错位。",
+        "长时间模型加载和批处理不应阻塞 UI，需要线程边界和异常回传。",
+        "GUI 演示成功与模型泛化/速度指标不同，必须保留独立评测数据来源。"
+      ],
+      "ourApproach": "通过 ModelPreset 从配置发现模型组合，SARDetector 提供统一推理和 warm-up，PyQt 工作线程执行加载、单图和批量任务，UI 展示框、列表、统计及导出。"
+    },
+    "architecture": {
+      "overview": "选择网络/权重 YAML → 设备与阈值初始化 → 模型加载线程 → 图像预处理/DEIM 前向/后处理 → 单图或批量结果 → 绘图和统计导出。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "ModelPreset / discover_presets",
+          "detail": "扫描配置目录并建立权重、网络、数据集组合；实现细节：减少界面硬编码；配置中的 num_classes 和标签映射必须匹配。"
+        },
+        {
+          "step": "02",
+          "title": "SARDetector",
+          "detail": "负责模型加载、warm-up、推理、渲染和保存；实现细节：主界面与命令行可复用同一后端入口。"
+        },
+        {
+          "step": "03",
+          "title": "QThread 工作流",
+          "detail": "ModelLoadThread / DetectionThread / BatchThread 管理长操作；实现细节：UI 线程接收 signal 更新状态并显示异常。"
+        },
+        {
+          "step": "04",
+          "title": "结果统计 UI",
+          "detail": "ImageCanvas、DetectionListItem、StatCard 和 MainWindow；实现细节：单图与批量统计需保证阈值、标签和输出路径一致。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "ModelPreset / discover_presets",
+          "role": "扫描配置目录并建立权重、网络、数据集组合",
+          "techDetail": "减少界面硬编码；配置中的 num_classes 和标签映射必须匹配。"
+        },
+        {
+          "name": "SARDetector",
+          "role": "负责模型加载、warm-up、推理、渲染和保存",
+          "techDetail": "主界面与命令行可复用同一后端入口。"
+        },
+        {
+          "name": "QThread 工作流",
+          "role": "ModelLoadThread / DetectionThread / BatchThread 管理长操作",
+          "techDetail": "UI 线程接收 signal 更新状态并显示异常。"
+        },
+        {
+          "name": "结果统计 UI",
+          "role": "ImageCanvas、DetectionListItem、StatCard 和 MainWindow",
+          "techDetail": "单图与批量统计需保证阈值、标签和输出路径一致。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据 README 和源码结构；此处只说明功能覆盖。没有从 GUI 源码外推 AP/吞吐或部署性能。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "推理模式",
+            "单图 + 批量",
+            "另有命令行图像/视频入口",
+            "功能清单来自项目说明，未构成实时速度证明"
+          ],
+          [
+            "UI 框架",
+            "PyQt6",
+            "多线程加载/检测/批处理",
+            "任务生命周期由信号边界支撑"
+          ],
+          [
+            "模型预设",
+            "configs/ 多 YAML",
+            "自研 DEIM_MG / SAR 权重配对",
+            "需保持网络配置、checkpoint 与标签表一致"
+          ],
+          [
+            "运行阶段",
+            "站点 100% 完成",
+            "无统一 GUI benchmark",
+            "准确率应引用 H-DEIM 数据集结果，不重复推断"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "前后端职责拆分清楚",
+          "detail": "GUI 负责交互/可视，SARDetector 承担模型加载和推理，torch_inf.py 可用于无界面脚本验证。"
+        },
+        {
+          "title": "异常恢复是桌面产品要点",
+          "detail": "guard 和 QThread signal 路径可把模型错误从 UI 事件循环隔离，维护时应重点测试失败状态复位。"
+        },
+        {
+          "title": "检测表现必须回到训练报告",
+          "detail": "界面跑通只证明集成，不证明 HRSID/SSDD AP 或新权重性能。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "main_deim.py",
+        "kind": "file",
+        "description": "主 PyQt6 界面、线程、画布、统计卡和事件处理。"
+      },
+      {
+        "path": "sar_detector.py",
+        "kind": "file",
+        "description": "模型预设加载、推理、绘图与结果保存。"
+      },
+      {
+        "path": "torch_inf.py",
+        "kind": "file",
+        "description": "无 GUI 单图/视频推理入口和标注可视化。"
+      },
+      {
+        "path": "configs/",
+        "kind": "dir",
+        "description": "网络、数据集和模型预设配置。"
+      },
+      {
+        "path": "engine/",
+        "kind": "dir",
+        "description": "DEIM 主体、backbone、推理和模型扩展实现。"
+      },
+      {
+        "path": "models/",
+        "kind": "dir",
+        "description": "HRSID3 / SSDD 权重目录组织。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "DEIM 推理封装",
+        "period": "2026-10",
+        "status": "done",
+        "summary": "将训练模型接入统一 Python 检测封装。",
+        "deliverables": [
+          "sar_detector.py"
+        ]
+      },
+      {
+        "phase": "桌面交互实现",
+        "period": "2026-10",
+        "status": "done",
+        "summary": "实现模型加载、单图/批处理、列表和统计展示。",
+        "deliverables": [
+          "main_deim.py"
+        ]
+      },
+      {
+        "phase": "打包与验收",
+        "period": "2026-10",
+        "status": "done",
+        "summary": "完成项目功能验收，后续维护依赖和演示资产。",
+        "deliverables": [
+          "README.md"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "当前为完成后的维护阶段。恢复时先看 README 的环境与网络/权重配对，再从一个单图走无界面 torch_inf 对照后启动 GUI；若改配置，分别核对类别映射和旧权重兼容，不把 UI 截图当模型性能结果。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "main_deim.py",
+        "sar_detector.py"
+      ],
+      "quickRunCommands": [
+        "python -m py_compile main_deim.py sar_detector.py torch_inf.py",
+        "python torch_inf.py --help",
+        "python main_deim.py"
+      ],
+      "nextActionChecklist": [
+        "固定一张脱敏图片建立 GUI 与 torch_inf 后端输出一致性测试。",
+        "补线程取消、权重加载失败、批处理部分错误和窗口关闭测试。",
+        "锁定 requirements/环境版本并记录独立 AP/吞吐来源。"
+      ]
+    }
+  },
+  "klnn-npu": {
+    "executiveSummary": "KLNN NPU Operators 项目围绕自研神经网络处理器的 C++ 算子库和工具链，按 common、scalar、matrix、vector、DMA 分为五类，配套软件测试程序、RISC-V 风格交叉编译与指令级仿真器。buildNN_app.sh 将 app 示例编译成 ELF 和 hex，再复制到 kuiloong-sim 后端运行。工具链手册标记工程完成、编译仿真链路和开发资料已归档；本档案不声称所有硬件板卡、算子形状或真实设备 DMA 均已独立验收。",
+    "problemAndMotivation": {
+      "background": "NPU 算子开发不仅是数学实现，还涉及 ABI、内存布局、DMA 搬运、编译器后端和仿真器一致性；没有最短可运行路径时，算子问题容易与工具链配置混淆。",
+      "corePainPoints": [
+        "算子库、运行时 ABI 和仿真器产物必须匹配同一编译器/镜像版本。",
+        "编译成功、ELF/hex 产出和硬件真实运行是不同验证阶段。",
+        "DMA 地址、长度和缓冲区同步错误可能被简单软件测试掩盖。"
+      ],
+      "ourApproach": "以算子库作为 API/测试单元，以 kuiloong-sim 作为指令执行验证边界；容器或 WSL 固定交叉工具链，先跑 app，再扩展 runtime/lkss 场景。"
+    },
+    "architecture": {
+      "overview": "C++ 算子源码 → NN 软件 app/runtime 示例 → buildNN 脚本和交叉编译器 → ELF/instruction.hex/memory.hex → kuiloong-sim → 测试输出与 ELF/内存报告。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "算子库 acenn",
+          "detail": "按 common/scalar/matrix/vector/dma 组织实现；实现细节：覆盖标量、张量与数据搬运等不同 ABI/数据形状。"
+        },
+        {
+          "step": "02",
+          "title": "测试应用",
+          "detail": "software/app 是最短首次验证路径；实现细节：通过 make sim 生成 ELF 和仿真输入文件。"
+        },
+        {
+          "step": "03",
+          "title": "系统仿真器",
+          "detail": "kuiloong-sim 执行编译后的 hex；实现细节：将软件构建与指令级执行分开判定。"
+        },
+        {
+          "step": "04",
+          "title": "工具脚本",
+          "detail": "scripts/NN、scripts/sim、scripts/report；实现细节：分别负责构建软件、运行模拟器和解析 ELF/内存报告。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "算子库 acenn",
+          "role": "按 common/scalar/matrix/vector/dma 组织实现",
+          "techDetail": "覆盖标量、张量与数据搬运等不同 ABI/数据形状。"
+        },
+        {
+          "name": "测试应用",
+          "role": "software/app 是最短首次验证路径",
+          "techDetail": "通过 make sim 生成 ELF 和仿真输入文件。"
+        },
+        {
+          "name": "系统仿真器",
+          "role": "kuiloong-sim 执行编译后的 hex",
+          "techDetail": "将软件构建与指令级执行分开判定。"
+        },
+        {
+          "name": "工具脚本",
+          "role": "scripts/NN、scripts/sim、scripts/report",
+          "techDetail": "分别负责构建软件、运行模拟器和解析 ELF/内存报告。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "依据 KLNN 工具链手册与项目摘要；没有把工具链开发环境的成功推成每个 NPU 硬件实测的性能数值。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "算子分类",
+            "5 类",
+            "common / scalar / matrix / vector / DMA",
+            "站点和手册的功能覆盖摘要"
+          ],
+          [
+            "首次运行产物",
+            "firmware.elf",
+            "instruction.hex + memory.hex",
+            "构建输出可验证，不代表真板卡速度"
+          ],
+          [
+            "运行环境",
+            "容器/WSL 交叉工具链",
+            "kuiloong-sim 指令模拟",
+            "先固定工具链镜像/commit 后复现"
+          ],
+          [
+            "当前阶段",
+            "完成/归档",
+            "无统一性能基准",
+            "项目重点为算子实现与流程文档，不推断 TOPS"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "三段链路便于定位问题",
+          "detail": "kuiloong-NN 产生程序，kuiloong-sim 执行 hex，scripts 连接二者并生成检查材料。"
+        },
+        {
+          "title": "DMA 与普通算子需分开",
+          "detail": "不同算子类别对地址、长度、同步和访存模型的约束不同，不应以矩阵算例替代 DMA 验收。"
+        },
+        {
+          "title": "仿真不等同实体 NPU",
+          "detail": "指令级软件验证只覆盖模拟器边界，若宣称真板卡性能需单独给板卡测量凭据。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "工具链运行手册.md",
+        "kind": "file",
+        "description": "容器/WSL 环境、目录职责和 app 首次构建步骤。"
+      },
+      {
+        "path": "kuiloong-NN/acenn/",
+        "kind": "dir",
+        "description": "五类 C++ NPU 算子源码。"
+      },
+      {
+        "path": "kuiloong-NN/test/software/app/",
+        "kind": "dir",
+        "description": "算子库最短测试工程。"
+      },
+      {
+        "path": "kuiloong-NN/test/software/runtime/",
+        "kind": "dir",
+        "description": "运行时与外部目标对象集成示例。"
+      },
+      {
+        "path": "kuiloong-sim/",
+        "kind": "dir",
+        "description": "指令级仿真器和固件输入目录。"
+      },
+      {
+        "path": "scripts/NN/buildNN_app.sh",
+        "kind": "file",
+        "description": "构建 app 并复制仿真输入产物的入口。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "五类算子实现",
+        "period": "2026-07（站点记录）",
+        "status": "done",
+        "summary": "完成矩阵、向量、标量、混合和 DMA 分类开发。",
+        "deliverables": [
+          "acenn"
+        ]
+      },
+      {
+        "phase": "工具链编译/模拟",
+        "period": "2026-07（站点记录）",
+        "status": "done",
+        "summary": "形成软件构建和仿真运行手册。",
+        "deliverables": [
+          "toolchain manual"
+        ]
+      },
+      {
+        "phase": "归档与公开准备",
+        "period": "2026-07（站点记录）",
+        "status": "done",
+        "summary": "归档代码、文档和示例；公开时仍需最小脱敏包。",
+        "deliverables": [
+          "runtime/",
+          "scripts/report"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "项目标记完成。后续复现建议在指定容器/WSL 里先构建 app 并核对 ELF/hex，再跑 runtime/lkss；不要在本机直接装一套未经锁定的工具链或把模拟结果标成硬件结果。",
+      "entryFilesToReadFirst": [
+        "工具链运行手册.md",
+        "scripts/NN/buildNN_app.sh",
+        "kuiloong-NN/acenn/"
+      ],
+      "quickRunCommands": [
+        "sh scripts/NN/buildNN_app.sh",
+        "sh scripts/sim/build_sim.sh",
+        "sh scripts/sim/run_sim.sh"
+      ],
+      "nextActionChecklist": [
+        "记录容器镜像/交叉编译器/仿真器版本和二进制 hash。",
+        "为五类算子分别固定输入、边界长度、错位地址和 DMA 完成/错误断言。",
+        "若要声称硬件性能，补充独立真板卡收据与模拟器对照，不以编译产物代替。"
+      ]
+    }
+  },
+  "acelab-zynq": {
+    "executiveSummary": "ACELAB Zynq FPGA/DMA 汇集 Vivado、RTL/约束/测试平台、Vitis workspace 与 DMA 资产。站点概括 PS/PL 协同和数据通路验证；Project 2/3 文档进一步显示 UART：50 MHz RX/decode、100 MHz 动态 TX、Clocking Wizard 与 request/ack toggle CDC，且 TX 忙时不换速。现有工程说明不是本次真板回归，后续须分开记录 RTL 仿真、工具链构建和 DMA 读回证据。",
+    "problemAndMotivation": {
+      "background": "FPGA 项目需要将 HDL 时序、PS/PL 接口、DMA 缓冲区和软件驱动放到同一可复现闭环；UART 多时钟控制是同步与握手的具体子问题，不能被高层 DMA 项目摘要覆盖。",
+      "corePainPoints": [
+        "跨时钟域单纯采样会有亚稳态风险，控制命令与数据总线需采用握手或稳定约束。",
+        "UART 波特率更新若落在发送帧中途会破坏帧边界，需要 idle 更新/帧级锁存。",
+        "Vivado 导出、Vitis 驱动、仿真通过和真板 DMA 吞吐是独立阶段证据。"
+      ],
+      "ourApproach": "RTL 侧分别划分时钟域、RX/decode、CDC、动态 TX 和 text sender；DMA 项目则通过 Vivado hardware export、Vitis 应用及回读/结果比对形成单独路径。"
+    },
+    "architecture": {
+      "overview": "命令采样 → RX 解码 → req/ack CDC 握手 → 100 MHz 接收稳定命令 → idle 时装载分频值 → UART TX/文本输出；另有 Zynq DMA 软硬件编译和数据验证分支。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "UART RX / command_decode",
+          "detail": "50 MHz 域接收 8N1 字节并把命令 0/1/2/3 转成波特率选项；实现细节：保留 pending/valid 状态，避免多字节命令边界丢失。"
+        },
+        {
+          "step": "02",
+          "title": "command_cdc",
+          "detail": "使用 bundled-data toggle req/ack 同步器跨到 100 MHz；实现细节：数据保持稳定并由同步后的请求/确认控制消费。"
+        },
+        {
+          "step": "03",
+          "title": "baud_control + dynamic TX",
+          "detail": "只在 TX idle 时应用新 divider；实现细节：TX 每帧锁存 divider，避免运行中被控制命令改写。"
+        },
+        {
+          "step": "04",
+          "title": "Vivado / Vitis / DMA",
+          "detail": "硬件导出、软件驱动和 DMA buffer 测试；实现细节：项目总览标记联调完成；需要按具体板卡与复测记录分阶段验证。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "UART RX / command_decode",
+          "role": "50 MHz 域接收 8N1 字节并把命令 0/1/2/3 转成波特率选项",
+          "techDetail": "保留 pending/valid 状态，避免多字节命令边界丢失。"
+        },
+        {
+          "name": "command_cdc",
+          "role": "使用 bundled-data toggle req/ack 同步器跨到 100 MHz",
+          "techDetail": "数据保持稳定并由同步后的请求/确认控制消费。"
+        },
+        {
+          "name": "baud_control + dynamic TX",
+          "role": "只在 TX idle 时应用新 divider",
+          "techDetail": "TX 每帧锁存 divider，避免运行中被控制命令改写。"
+        },
+        {
+          "name": "Vivado / Vitis / DMA",
+          "role": "硬件导出、软件驱动和 DMA buffer 测试",
+          "techDetail": "项目总览标记联调完成；需要按具体板卡与复测记录分阶段验证。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "根据 ACELAB Project 2/3 README 和站点摘要；没有把项目目录中存在的 DMA 工程文件当作当前重新运行或测得吞吐。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "Project 2 UART",
+            "固定接收波特率",
+            "4 个 TX 命令档位",
+            "idle 更新并按帧锁存 divider；自检 bench 跟踪活动 divider"
+          ],
+          [
+            "Project 3 多时钟",
+            "50 MHz + 100 MHz",
+            "req/ack toggle CDC",
+            "跨域控制和 TX data 有 testbench 验证说明"
+          ],
+          [
+            "DMA 工作空间",
+            "Vivado export + Vitis workspace",
+            "无统一吞吐数值",
+            "站点记录 DMA 验证闭环，实际速度需重新测量"
+          ],
+          [
+            "交付资产",
+            "多个 RTL/约束/仿真工程",
+            "README/报告归档",
+            "编译、仿真和真板三种状态必须区分"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "CDC 不是命令延迟而已",
+          "detail": "Project 3 用双向 request/ack toggle 同步控制，数据保持在握手期间稳定。"
+        },
+        {
+          "title": "按帧锁存避免时序破坏",
+          "detail": "Project 2 文档明确 TX 忙时不立即换速，而在 idle 时应用并锁住单帧 divider。"
+        },
+        {
+          "title": "硬件性能记录需独立",
+          "detail": "本档案可验证模块/架构和 testbench 说明，但没有统一 DMA 带宽数据。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "ACELAB_project2_ascii/README.md",
+        "kind": "file",
+        "description": "固定 RX / 动态 TX 波特率切换规则。"
+      },
+      {
+        "path": "ACELAB_project3_ascii/README.md",
+        "kind": "file",
+        "description": "多时钟 UART、Clocking Wizard 和 CDC 功能概览。"
+      },
+      {
+        "path": "ACELAB_project3_ascii/rtl/",
+        "kind": "dir",
+        "description": "baud_control、command_cdc、UART RX/TX 与顶层 RTL。"
+      },
+      {
+        "path": "ACELAB_project3_ascii/tb/",
+        "kind": "dir",
+        "description": "multiclock_uart_top 自检 testbench。"
+      },
+      {
+        "path": "vitis_ws/",
+        "kind": "dir",
+        "description": "Vitis 应用、系统和 DMA platform workspace。"
+      },
+      {
+        "path": "DMA_test_6.27/",
+        "kind": "dir",
+        "description": "Vivado DMA 仿真/综合工程资产。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "UART 控制与握手 RTL",
+        "period": "2026-07（站点记录）",
+        "status": "done",
+        "summary": "完成分频控制和跨时钟域 command path。",
+        "deliverables": [
+          "Project 2 / Project 3"
+        ]
+      },
+      {
+        "phase": "Vivado/Vitis DMA 联调",
+        "period": "2026-07（站点记录）",
+        "status": "done",
+        "summary": "形成 Zynq PS/PL 和 DMA 测试工程。",
+        "deliverables": [
+          "DMA_test",
+          "vitis_ws"
+        ]
+      },
+      {
+        "phase": "工程归档",
+        "period": "2026-07（站点记录）",
+        "status": "done",
+        "summary": "保存工程文件、文档和测试平台。",
+        "deliverables": [
+          "reports/",
+          "README.md"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "目录中既有多份 FPGA 工程，必须先选定 Project 2、Project 3 或 DMA test 的具体版本，不能把旧生成目录自动当作活动工程。恢复后分别记下 RTL 仿真、Vivado bitstream/Vitis 构建和板卡 DMA readback 三类证据。",
+      "entryFilesToReadFirst": [
+        "ACELAB_project3_ascii/README.md",
+        "ACELAB_project3_ascii/rtl/multiclock_uart_top.sv",
+        "ACELAB_project3_ascii/tb/multiclock_uart_top_tb.sv"
+      ],
+      "quickRunCommands": [
+        "在 Vivado 工程中先运行对应 testbench",
+        "通过 Vitis 构建指定 DMA app",
+        "连接目标开发板后执行已定义的 buffer readback"
+      ],
+      "nextActionChecklist": [
+        "固定目标板、Vivado/Vitis 版本、时钟与约束文件 hash。",
+        "运行 UART 跨时钟边界、复位、busy 中改波特率和误码断言。",
+        "对 DMA 只在隔离 buffer 上做长度/边界检查和精确读回，保存独立板卡收据。"
+      ]
+    }
+  },
+  "hlsif-net": {
+    "executiveSummary": "HLSIF-Net 是历史遥感滑坡分割工程，以高—低语义融合为定位，沿用 PyTorch DeepLabv3+ 训练、预测和 mIoU 评估。源码含 MobileNetV3 主干、DeepLab 解码、Channel/Spatial Attention 与 CCAM，数据走 VOC 格式标注管线。README 的 VOC12+SBD 示例 mIoU 72.59 不是滑坡结果；项目已归档，重启需先核对自有划分、类别和专属指标。",
+    "problemAndMotivation": {
+      "background": "滑坡遥感图像中，低层边缘/纹理细节和高层地貌语义互补；像素级 mask 分割对细长边界、地表背景和类别稀疏较敏感。项目目标是探索多层信息融合而不是仅靠检测框定位。",
+      "corePainPoints": [
+        "高层语义定位强但边界粗，浅层分辨率高却容易受地物纹理干扰。",
+        "滑坡样本类别不均衡，单一像素准确率可能掩盖少数类 IoU。",
+        "归档仓库同时含通用 DeepLab 示例，公开 VOC 指标不能当作自有遥感结果。"
+      ],
+      "ourApproach": "以 MobileNetV3/DeepLabv3+ 的 encoder-decoder 路径做基线，在解码和注意力模块中试验高低层特征互补，并用固定分割 mask 和 mIoU / per-class IoU 评价。"
+    },
+    "architecture": {
+      "overview": "VOC 标注生成 → dataset/collate 读取图像与 mask → MobileNetV3 特征编码 → DeepLab 上下采样和语义融合 → CE/Focal/Dice loss 训练 → IoU/Recall/Precision 评估与可视化。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "MobileNetV3 encoder",
+          "detail": "提取多尺度语义与纹理层；实现细节：下采样因子支持 8/16；主干选择需和预训练权重配对。"
+        },
+        {
+          "step": "02",
+          "title": "DeepLab decoder",
+          "detail": "空洞卷积与低层特征融合；实现细节：hlsif-net.py 保留 DeepLab 及 attention/CCAM 组件代码。"
+        },
+        {
+          "step": "03",
+          "title": "Attention / CCAM",
+          "detail": "通道、空间和跨通道建模辅助特征选择；实现细节：ChannelAttention、SpatialAttention、CCAM 在源码中可定位。"
+        },
+        {
+          "step": "04",
+          "title": "Dataset / loss / mIoU",
+          "detail": "训练、验证和像素级混淆矩阵；实现细节：CE、Focal、Dice、per-class IoU 等指标应按滑坡类单独报。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "MobileNetV3 encoder",
+          "role": "提取多尺度语义与纹理层",
+          "techDetail": "下采样因子支持 8/16；主干选择需和预训练权重配对。"
+        },
+        {
+          "name": "DeepLab decoder",
+          "role": "空洞卷积与低层特征融合",
+          "techDetail": "hlsif-net.py 保留 DeepLab 及 attention/CCAM 组件代码。"
+        },
+        {
+          "name": "Attention / CCAM",
+          "role": "通道、空间和跨通道建模辅助特征选择",
+          "techDetail": "ChannelAttention、SpatialAttention、CCAM 在源码中可定位。"
+        },
+        {
+          "name": "Dataset / loss / mIoU",
+          "role": "训练、验证和像素级混淆矩阵",
+          "techDetail": "CE、Focal、Dice、per-class IoU 等指标应按滑坡类单独报。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "项目研究摘要没有列出专属数据集、样本数或最终 mIoU；表中明确区分仓库 README 的公开 VOC 示例与项目指标空缺。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "README 公共示例",
+            "VOC12+SBD",
+            "512×512 mIoU 72.59",
+            "DeepLab MobileNet 示例，不是 HLSIF 滑坡项目实测"
+          ],
+          [
+            "模型实现",
+            "MobileNetV3 + DeepLab decoder",
+            "attention / CCAM 组件",
+            "具体消融结果在当前摘要中未记录"
+          ],
+          [
+            "任务指标",
+            "建议 per-class IoU",
+            "PA / Precision / Recall / Kappa",
+            "这些由 utils_metrics.py 支持，但缺专属报告数值"
+          ],
+          [
+            "项目状态",
+            "站点归档 100%",
+            "源码与研究资料留存",
+            "历史完成度不是当前复测完成"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "语义融合需要类级指标",
+          "detail": "滑坡少数类不能只看 overall pixel accuracy，应保留每类 IoU 和 Recall。"
+        },
+        {
+          "title": "公开基线和本地研究要分开",
+          "detail": "README 的 72.59 来自 VOC12+SBD 示例配置，不能宣传为滑坡数据集成绩。"
+        },
+        {
+          "title": "评估代码适合重建旧实验",
+          "detail": "dataloader、fit_one_epoch 和 compute_mIoU 给出可追溯流程，但须先恢复真实划分和权重身份。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "网络/nets/hlsif-net.py",
+        "kind": "file",
+        "description": "MobileNetV3/DeepLab 与 attention/CCAM 结构实现。"
+      },
+      {
+        "path": "网络/train.py",
+        "kind": "file",
+        "description": "训练配置入口。"
+      },
+      {
+        "path": "网络/predict.py",
+        "kind": "file",
+        "description": "单图预测和 mask 结果检查。"
+      },
+      {
+        "path": "网络/utils/dataloader.py",
+        "kind": "file",
+        "description": "VOC 目录结构的图像、标注读取和 batch collate。"
+      },
+      {
+        "path": "网络/utils/utils_fit.py",
+        "kind": "file",
+        "description": "训练 epoch 过程和 loss 更新。"
+      },
+      {
+        "path": "网络/utils/utils_metrics.py",
+        "kind": "file",
+        "description": "mIoU、per-class 指标和混淆矩阵统计。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "高低语义融合网络实现",
+        "period": "2026-01（站点记录）",
+        "status": "done",
+        "summary": "完成历史分割网络结构和训练流程。",
+        "deliverables": [
+          "nets/hlsif-net.py"
+        ]
+      },
+      {
+        "phase": "遥感滑坡实验记录",
+        "period": "2026-01（站点记录）",
+        "status": "done",
+        "summary": "整理历史图片/标注和性能分析。",
+        "deliverables": [
+          "experiment notes"
+        ]
+      },
+      {
+        "phase": "只读归档",
+        "period": "2026-01（站点记录）",
+        "status": "done",
+        "summary": "固定为作品集历史项目。",
+        "deliverables": [
+          "README.md",
+          "paper source"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "目前只有通用 DeepLab README 的示例指标明确可见，专属滑坡数据/测试数值应以归档论文和原始评估记录补齐。若要复现，先识别数据许可、类别表、划分和专属 checkpoint，不能直接照搬 VOC 示例配置。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "nets/hlsif-net.py",
+        "utils/utils_metrics.py"
+      ],
+      "quickRunCommands": [
+        "python train.py",
+        "python predict.py",
+        "python get_miou.py"
+      ],
+      "nextActionChecklist": [
+        "从论文/原始报告恢复数据集划分、滑坡类别定义和测试样本数。",
+        "对照 hlsif-net.py 与 DeepLab baseline 重建真实结构差异。",
+        "固定 checkpoint 和独立测试集后重算 per-class IoU、Precision/Recall 与置信区间。"
+      ]
+    }
+  },
+  "dhgan-mural": {
+    "executiveSummary": "DH-GAN / Mural Inpainting 是古壁画修复与 MRI 去噪方向的历史图像生成研究，包含多尺度融合、训练和评测代码。模块可定位 InpaintCoarseNet、InpaintRefineNet、CGAFusion、空间/通道/像素注意力，以及判别器、感知和风格损失。项目已归档，但当前摘要没有可比 PSNR、SSIM、FID 或医学量化结果；公开前还需核查壁画数据授权与 MRI 数据边界。",
+    "problemAndMotivation": {
+      "background": "图像修复要从 mask 外上下文推断缺失结构，古壁画既有纹理又有语义轮廓；MRI 去噪则需要抑制噪声而保留病灶边缘。通用 GAN 目标可能产生视觉逼真但像素/临床含义失真的内容。",
+      "corePainPoints": [
+        "大块缺损要求先恢复全局布局，再补细节；单尺度局部卷积容易产生边界不连续。",
+        "壁画和 MRI 的任务目标与评价标准不同，不宜把两种数据混成一个平均成绩。",
+        "归档代码含多版网络/数据资产，缺少专属指标表时不得编造定量优势。"
+      ],
+      "ourApproach": "以粗到细生成器修复大尺度结构，再通过细化分支和注意力融合纹理/边缘信息；对抗损失与 perceptual/style/edge 类约束共同评价输出。"
+    },
+    "architecture": {
+      "overview": "掩码与图像数据读取 → coarse network 预测完整结构 → refine network 融合多尺度上下文 → discriminator 与重建/感知损失训练 → PSNR/SSIM/视觉审查归档。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "InpaintCoarseNet",
+          "detail": "先预测大缺损区域的低频结构；实现细节：通过多尺度特征汇聚补全全局布局。"
+        },
+        {
+          "step": "02",
+          "title": "InpaintRefineNet / CGAFusion",
+          "detail": "结合空间/通道/像素注意力细化局部纹理；实现细节：CGAFusion 作为 feature fusion 组件，减少边界不连续。"
+        },
+        {
+          "step": "03",
+          "title": "Discriminator",
+          "detail": "提供对抗式局部真实性约束；实现细节：训练时需和重建、感知等损失权衡，避免幻觉纹理。"
+        },
+        {
+          "step": "04",
+          "title": "Dataset / metrics",
+          "detail": "mask、图像增强、PSNR/EdgeAccuracy 等评测；实现细节：不同任务数据应分别保存划分和适用指标。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "InpaintCoarseNet",
+          "role": "先预测大缺损区域的低频结构",
+          "techDetail": "通过多尺度特征汇聚补全全局布局。"
+        },
+        {
+          "name": "InpaintRefineNet / CGAFusion",
+          "role": "结合空间/通道/像素注意力细化局部纹理",
+          "techDetail": "CGAFusion 作为 feature fusion 组件，减少边界不连续。"
+        },
+        {
+          "name": "Discriminator",
+          "role": "提供对抗式局部真实性约束",
+          "techDetail": "训练时需和重建、感知等损失权衡，避免幻觉纹理。"
+        },
+        {
+          "name": "Dataset / metrics",
+          "role": "mask、图像增强、PSNR/EdgeAccuracy 等评测",
+          "techDetail": "不同任务数据应分别保存划分和适用指标。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "项目摘要给出的是研究方向和源码模块；没有已核对的同数据集指标，表中用明确的未记录标记，避免将公开代码/权重效果误标为本项目结果。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "壁画修复任务",
+            "结构/纹理缺损填补",
+            "指标未在摘要中记录",
+            "需从壁画专属报告与固定 mask 测试恢复"
+          ],
+          [
+            "MRI 去噪方向",
+            "抑制噪声、保留边缘",
+            "指标未在摘要中记录",
+            "必须和壁画任务分开报告"
+          ],
+          [
+            "生成器结构",
+            "coarse + refine",
+            "多种 attention/fusion",
+            "模块结构可定位，不等于单模块消融通过"
+          ],
+          [
+            "项目状态",
+            "历史归档 100%",
+            "公开前需授权/许可复核",
+            "归档完成不构成数据可公开证明"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "粗到细利于结构恢复",
+          "detail": "代码提供 coarse/refine 两段，适合把全局布局恢复和纹理细化分别观察。"
+        },
+        {
+          "title": "评价不能只靠 GAN 视觉",
+          "detail": "PSNR、SSIM、edge consistency 和人工病理/艺术审查应按任务定义，当前档案缺少专属对照数值。"
+        },
+        {
+          "title": "数据许可先于公开打包",
+          "detail": "壁画和 MRI 的素材来源/授权边界需重新核查，不应将数据目录随源码公开。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "networks.py",
+        "kind": "file",
+        "description": "InpaintCoarseNet、InpaintRefineNet、CGAFusion 和 discriminator 模块。"
+      },
+      {
+        "path": "mural-image-inpainting-main1/src/dataset.py",
+        "kind": "file",
+        "description": "图像和 mask 数据集读取。"
+      },
+      {
+        "path": "mural-image-inpainting-main1/src/loss.py",
+        "kind": "file",
+        "description": "adversarial、style 和 perceptual 等损失。"
+      },
+      {
+        "path": "mural-image-inpainting-main1/src/metrics.py",
+        "kind": "file",
+        "description": "边缘/图像质量指标实现。"
+      },
+      {
+        "path": "mural-image-inpainting-main1/train.py",
+        "kind": "file",
+        "description": "训练入口与配置加载。"
+      },
+      {
+        "path": "mural-image-inpainting-main1/test.py",
+        "kind": "file",
+        "description": "推理/测试流程。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "双分支生成结构",
+        "period": "2025-09（站点归档）",
+        "status": "done",
+        "summary": "实现壁画修复相关模型与数据处理流程。",
+        "deliverables": [
+          "networks.py"
+        ]
+      },
+      {
+        "phase": "壁画/MRI 实验",
+        "period": "2025-09（站点归档）",
+        "status": "done",
+        "summary": "整理图像修复和去噪探索材料。",
+        "deliverables": [
+          "paper / experiment notes"
+        ]
+      },
+      {
+        "phase": "历史资料归档",
+        "period": "2025-09",
+        "status": "done",
+        "summary": "保存代码、研究资料和模型结构记录。",
+        "deliverables": [
+          "README.md"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "项目为历史归档；目前公开摘要无法确认两个任务各自的最终 checkpoint、测试集和指标。若复现先挑壁画或 MRI 一个分支，确定数据许可和真实基线后再运行，不将现存权重/图片集作为可公开资产。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "networks.py",
+        "mural-image-inpainting-main1/src/loss.py"
+      ],
+      "quickRunCommands": [
+        "python main.py --help",
+        "python test.py",
+        "python eval_mix.py"
+      ],
+      "nextActionChecklist": [
+        "分离壁画与 MRI 实验目录，恢复每组数据划分与 checkpoint 身份。",
+        "核验数据来源/授权并建立不含原始私有影像的最小公开样例。",
+        "用固定 mask/seed 复测 PSNR、SSIM 和边缘一致性，补齐基线及消融表。"
+      ]
+    }
+  },
+  "wubot": {
+    "executiveSummary": "Wu-Bot Choreography Studio 是面向机器人比赛的本地可视化动作编舞工具，动作库按时间线插入、时长和备注编辑，支持导出编排 JSON、CSV 检查表以及机器人 A/B 的 ACT-40 .rob 动作组。导出时会读取真实动作帧数据并按动作文件帧时长拼接，JSON 备注时长与帧时长不一致时只提示、不改写源帧。发布版支持双机器人 A/B 独立输入和直接 JSON 转 .rob，站点将其作为归档案例；未提供机器人实际执行精度或硬件比赛性能统计。",
+    "problemAndMotivation": {
+      "background": "机器人动作编排需要把可复用动作片段、两台机器人左右差异、音乐时间轴和真实帧持续时间协调起来；人工直接拼接动作文件难以审查次序和总时长。",
+      "corePainPoints": [
+        "动作说明时长可能与 .rob 实际帧时长不同，导出不能暗中修改动作帧。",
+        "单机器人统一时间线不适用于 A/B 不同动作的同步编舞。",
+        "导出文件结构正确不等于目标机器人已加载并现场执行通过。"
+      ],
+      "ourApproach": "以 JSON 时间线作为可编辑编舞输入，动作库提供原子 .rob 帧片段；界面编排后生成 CSV 检查表和双机器人动作组文件，另支持已有 JSON 直接转码。"
+    },
+    "architecture": {
+      "overview": "打开本地编舞器 → 搜索动作并加入时间轴 → 编辑段落/备注/持续时间 → 选择单/双机器人模式 → 从动作库拼接真实帧 → 输出 JSON/CSV/.rob。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "动作素材库",
+          "detail": "正式动作文件按 A/B 时间线和版本目录整理；实现细节：manifest 记录路径、帧数、时长、大小与 SHA256。"
+        },
+        {
+          "step": "02",
+          "title": "时间轴编辑器",
+          "detail": "基于动作索引添加、排序和配置时间槽；实现细节：JSON 保留可继续编辑的动作引用。"
+        },
+        {
+          "step": "03",
+          "title": "双机器人导入",
+          "detail": "action_file_a / action_file_b 支持左右不同动作；实现细节：普通单机器人导入和双机器人导入需要不同 schema。"
+        },
+        {
+          "step": "04",
+          "title": ".rob 导出",
+          "detail": "按源动作真实帧时长逐段拼接 ACT-40；实现细节：备注与实际时长不一致只提醒，不改写原始帧。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "动作素材库",
+          "role": "正式动作文件按 A/B 时间线和版本目录整理",
+          "techDetail": "manifest 记录路径、帧数、时长、大小与 SHA256。"
+        },
+        {
+          "name": "时间轴编辑器",
+          "role": "基于动作索引添加、排序和配置时间槽",
+          "techDetail": "JSON 保留可继续编辑的动作引用。"
+        },
+        {
+          "name": "双机器人导入",
+          "role": "action_file_a / action_file_b 支持左右不同动作",
+          "techDetail": "普通单机器人导入和双机器人导入需要不同 schema。"
+        },
+        {
+          "name": ".rob 导出",
+          "role": "按源动作真实帧时长逐段拼接 ACT-40",
+          "techDetail": "备注与实际时长不一致只提醒，不改写原始帧。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "核心实验实测对比 / 系统能力基准",
+      "summary": "以用户手册和正式动作库 README 为依据；没有硬件端动作完成率或时延 benchmark，表中仅列可核查的产物规格。",
+      "table": {
+        "columns": [
+          "对比维度 / 模型方法",
+          "核心指标 1",
+          "核心指标 2",
+          "关键结论"
+        ],
+        "rows": [
+          [
+            "单机器人导出",
+            "时间线 JSON",
+            "机器人 A 或 B .rob",
+            "引用动作库真实帧并保持可编辑输入"
+          ],
+          [
+            "双机器人编排",
+            "A/B 独立动作字段",
+            "一次可导出两组",
+            "适用于左右动作不对称的方案"
+          ],
+          [
+            "时间核验",
+            "CSV 检查表",
+            "动作顺序/时长/备注",
+            "记录项用于人工校验，不等价于硬件同步测试"
+          ],
+          [
+            "发布动作集",
+            "A/B 各 40 段时间线",
+            "多个版本动作组",
+            "动作库 README 记录 40 个可直接引用分段"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "帧时间权威来自动作文件",
+          "detail": "程序在 .rob 导出时读取真实帧数据；时间线备注只用于提示差异，不覆盖源帧。"
+        },
+        {
+          "title": "A/B schema 必须区分",
+          "detail": "左右机器人动作不一致时要用 action_file_a/action_file_b 双字段导入。"
+        },
+        {
+          "title": "本机工具与实体验证分层",
+          "detail": "本地 JSON/ROB 导出成功不代表现场控制器、动作安全和双机同步验收通过。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "编舞器发布版/使用说明.txt",
+        "kind": "file",
+        "description": "启动、导入、动作编辑和导出流程。"
+      },
+      {
+        "path": "编舞器发布版/7月13日正式动作库/README.md",
+        "kind": "file",
+        "description": "动作素材版本、分段、帧时长和 JSON 引用关系。"
+      },
+      {
+        "path": "编舞器发布版/7月13日正式动作库/动作库清单.csv",
+        "kind": "file",
+        "description": "帧数/时长/大小/hash 的动作级清单。"
+      },
+      {
+        "path": "编舞器发布版/7月13日正式动作库/02_机器人A时间线/",
+        "kind": "dir",
+        "description": "机器人 A 的时间线动作。"
+      },
+      {
+        "path": "编舞器发布版/7月13日正式动作库/03_机器人B时间线/",
+        "kind": "dir",
+        "description": "机器人 B 的时间线动作。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "动作库整理",
+        "period": "2026-07",
+        "status": "done",
+        "summary": "构建“天地之和”正式分段动作和 A/B 时间线。",
+        "deliverables": [
+          "7月13日正式动作库"
+        ]
+      },
+      {
+        "phase": "可视化编舞与导出",
+        "period": "2026-08",
+        "status": "done",
+        "summary": "完成时间轴、JSON/CSV/.rob 导出工具。",
+        "deliverables": [
+          "编舞器发布版"
+        ]
+      },
+      {
+        "phase": "比赛版归档",
+        "period": "2026-08（site record）",
+        "status": "done",
+        "summary": "保留作品集案例并限制公开内部附件。",
+        "deliverables": [
+          "比赛技术报告"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "发布版说明支持本地页面和动作导出；后续只应在脱敏副本上处理比赛材料。若要重新比赛运行，先校验动作库清单 hash、两台机器人映射与 .rob 帧时长，然后在隔离设备上做低风险动作确认。",
+      "entryFilesToReadFirst": [
+        "编舞器发布版/使用说明.txt",
+        "编舞器发布版/7月13日正式动作库/README.md",
+        "编舞器发布版/7月13日正式动作库/动作库清单.csv"
+      ],
+      "quickRunCommands": [
+        "启动编舞器发布版，再导入一个脱敏 JSON",
+        "导出 CSV 并核对时间线动作顺序与时长",
+        "用 JSON 直接转出 A/B .rob 并校验动作清单"
+      ],
+      "nextActionChecklist": [
+        "复制一份不含比赛内部附件的动作库和编舞 JSON，建立公开测试 fixture。",
+        "增加单机器人/双机器人 schema、缺动作文件和帧时长 mismatch 的导出测试。",
+        "如果恢复硬件验证，先在安全场地逐项加载 A/B 文件并记录控制器回执。"
+      ]
     }
   }
 }
