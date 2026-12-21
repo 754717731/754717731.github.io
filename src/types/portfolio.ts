@@ -167,6 +167,20 @@ export interface RawDeepDossier {
   id?: string;
   projectId?: string;
   executiveSummary?: string;
+  problemAndMotivation?: {
+    background?: string;
+    motivation?: string;
+    corePainPoints?: Array<string | { title?: string; description?: string; detail?: string }>;
+    ourApproach?:
+      | string
+      | string[]
+      | {
+          title?: string;
+          summary?: string;
+          description?: string;
+          pillars?: string[];
+        };
+  };
   problemBackground?: string;
   background?: string;
   motivation?: string;
@@ -204,6 +218,7 @@ export interface RawDeepDossier {
       role?: string;
       responsibility?: string;
       details?: string;
+      techDetail?: string;
       description?: string;
       mathOrImpl?: string;
       implementation?: string;
@@ -211,6 +226,7 @@ export interface RawDeepDossier {
     }>;
   };
   quantitativeResults?: {
+    sectionTitle?: string;
     summary?: string;
     table?: {
       caption?: string;
@@ -244,7 +260,7 @@ export interface RawDeepDossier {
     date?: string;
     period?: string;
     phase?: string;
-    title: string;
+    title?: string;
     status?: string;
     summary?: string;
     description?: string;
@@ -253,6 +269,7 @@ export interface RawDeepDossier {
   // Playbook can live either nested or at top-level of a dossier
   actionPlaybook?: RawPlaybookInput;
   restartPlaybook?: RawPlaybookInput;
+  restartAndNextPlaybook?: RawPlaybookInput;
   playbook?: RawPlaybookInput;
   currentStateDiagnosis?: string;
   entryFilesToReadFirst?: Array<string | { path: string; reason?: string; note?: string }>;

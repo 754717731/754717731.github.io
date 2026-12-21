@@ -40,7 +40,7 @@ const STATUS_TEXT_MAP = {
 const VALID_VISIBILITIES = new Set(['public', 'private']);
 
 const GITHUB_REPO_URL_RE =
-  /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/;
+  /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+(?:\/tree\/[A-Za-z0-9_./-]+)?\/?$/;
 
 const SENSITIVE_PATTERNS = [
   { name: 'GitHub PAT', regex: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/ },
@@ -226,13 +226,18 @@ function loadJsonFile(filePath, fallbackValue) {
 }
 
 function ensureDossierRoot(raw) {
-  if (!raw || typeof raw !== 'object') {
-    return { schemaVersion: '1.0.0', dossiers: {} };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    return { _flat: true, map: {} };
   }
-  if (!raw.dossiers || typeof raw.dossiers !== 'object' || Array.isArray(raw.dossiers)) {
-    return { schemaVersion: raw.schemaVersion ?? '1.0.0', dossiers: {} };
+  if (raw.dossiers && typeof raw.dossiers === 'object' && !Array.isArray(raw.dossiers)) {
+    return { _flat: false, root: raw, map: raw.dossiers };
   }
-  return raw;
+  // Preserve flat top-level keyed dossier map (e.g. { "wsp-brain-map": { ... }, ... })
+  return { _flat: true, root: raw, map: raw };
+}
+
+function serializeDossierDoc(dossierDoc) {
+  return `${JSON.stringify(dossierDoc._flat ? dossierDoc.map : dossierDoc.root, null, 2)}\n`;
 }
 
 function deepMergeObject(base, patch) {
@@ -358,8 +363,8 @@ function upsertSingleProject(siteData, dossierDoc, patch, today) {
   }
 
   if (deepDossier && typeof deepDossier === 'object') {
-    const existingDossier = dossierDoc.dossiers[merged.id] ?? {};
-    dossierDoc.dossiers[merged.id] = deepMergeObject(existingDossier, deepDossier);
+    const existingDossier = dossierDoc.map[merged.id] ?? {};
+    dossierDoc.map[merged.id] = deepMergeObject(existingDossier, deepDossier);
   }
 
   return { id: merged.id, created: existingIdx < 0, project: merged };
@@ -432,8 +437,8 @@ function applyUpsertFile(siteData, dossierDoc, filePath, today) {
     }
     if (payload.dossiers && typeof payload.dossiers === 'object') {
       for (const [id, dossier] of Object.entries(payload.dossiers)) {
-        const prev = dossierDoc.dossiers[id] ?? {};
-        dossierDoc.dossiers[id] = deepMergeObject(prev, dossier);
+        const prev = dossierDoc.map[id] ?? {};
+        dossierDoc.map[id] = deepMergeObject(prev, dossier);
       }
     }
   } else if (payload.project && typeof payload.project === 'object') {
@@ -515,9 +520,7 @@ function main() {
 
   const today = getTodayIsoDate();
   const siteData = loadJsonFile(SITE_DATA_PATH);
-  const dossierDoc = ensureDossierRoot(
-    loadJsonFile(DOSSIERS_PATH, { schemaVersion: '1.0.0', dossiers: {} })
-  );
+  const dossierDoc = ensureDossierRoot(loadJsonFile(DOSSIERS_PATH, {}));
   const validCategories = new Set((siteData.categories ?? []).map((c) => c.id));
 
   let touched = [];
@@ -555,7 +558,7 @@ function main() {
 
   // Serialize & run mandatory privacy/redaction scan on BOTH data files
   const nextSiteJson = `${JSON.stringify(siteData, null, 2)}\n`;
-  const nextDossierJson = `${JSON.stringify(dossierDoc, null, 2)}\n`;
+  const nextDossierJson = serializeDossierDoc(dossierDoc);
 
   errors.push(...scanPrivacy(nextSiteJson, 'src/data/site_data.json'));
   errors.push(...scanPrivacy(nextDossierJson, 'src/data/deep_dossiers.json'));

@@ -266,8 +266,12 @@ function parseRepoManifest(): {
   }
 
   const raw = mod.default as Record<string, unknown>;
-  if (typeof raw.githubUrl === 'string') {
-    accountGithubUrl = raw.githubUrl;
+  if (typeof raw.profileGithubUrl === 'string' && raw.profileGithubUrl.trim()) {
+    accountGithubUrl = raw.profileGithubUrl.trim();
+  } else if (typeof raw.githubUrl === 'string' && raw.githubUrl.trim()) {
+    accountGithubUrl = raw.githubUrl.trim();
+  } else if (typeof raw.githubOwner === 'string' && raw.githubOwner.trim()) {
+    accountGithubUrl = `https://github.com/${raw.githubOwner.trim()}`;
   } else if (typeof raw.owner === 'string' && raw.owner.trim()) {
     accountGithubUrl = `https://github.com/${raw.owner.trim()}`;
   }
@@ -318,7 +322,10 @@ function parseRepoManifest(): {
         key === 'schemaVersion' ||
         key === 'generatedAt' ||
         key === 'owner' ||
-        key === 'githubUrl'
+        key === 'githubOwner' ||
+        key === 'githubUrl' ||
+        key === 'profileGithubUrl' ||
+        key === 'verifiedCount'
       ) {
         continue;
       }
@@ -385,7 +392,8 @@ function normalizeLogStatus(raw?: string): 'done' | 'current' | 'todo' {
 }
 
 function normalizeTable(
-  rawTable?: NonNullable<RawDeepDossier['quantitativeResults']>['table']
+  rawTable?: NonNullable<RawDeepDossier['quantitativeResults']>['table'],
+  fallbackCaption?: string
 ): QuantitativeTable | null {
   if (!rawTable) return null;
   let headers = rawTable.headers ?? rawTable.columns ?? [];
@@ -415,7 +423,7 @@ function normalizeTable(
   }
 
   return {
-    caption: rawTable.caption ?? rawTable.title,
+    caption: rawTable.caption ?? rawTable.title ?? fallbackCaption,
     headers,
     rows,
     highlightRows,
@@ -631,8 +639,10 @@ function normalizeDeepDossier(
   const fallback = synthesizeDeepDossier(item, status, categoryName);
   if (!raw) return fallback;
 
-  const painPoints: PainPointItem[] = Array.isArray(raw.corePainPoints)
-    ? raw.corePainPoints.map((pt, idx) =>
+  const rawPainPoints =
+    raw.corePainPoints ?? raw.problemAndMotivation?.corePainPoints;
+  const painPoints: PainPointItem[] = Array.isArray(rawPainPoints)
+    ? rawPainPoints.map((pt, idx) =>
         typeof pt === 'string'
           ? { title: `核心痛点 0${idx + 1}`, description: pt }
           : {
@@ -642,30 +652,32 @@ function normalizeDeepDossier(
       )
     : fallback.corePainPoints;
 
+  const rawApproach =
+    raw.ourApproach ?? raw.problemAndMotivation?.ourApproach;
   let ourApproach = fallback.ourApproach;
-  if (typeof raw.ourApproach === 'string') {
+  if (typeof rawApproach === 'string') {
     ourApproach = {
       title: '核心破局思路',
-      summary: raw.ourApproach,
+      summary: rawApproach,
       pillars: item.highlights,
     };
-  } else if (Array.isArray(raw.ourApproach)) {
+  } else if (Array.isArray(rawApproach)) {
     ourApproach = {
       title: '核心破局思路',
       summary: item.summary,
-      pillars: raw.ourApproach,
+      pillars: rawApproach,
     };
-  } else if (raw.ourApproach && typeof raw.ourApproach === 'object') {
+  } else if (rawApproach && typeof rawApproach === 'object') {
     ourApproach = {
-      title: raw.ourApproach.title ?? '核心破局思路',
+      title: rawApproach.title ?? '核心破局思路',
       summary:
-        raw.ourApproach.summary ??
-        raw.ourApproach.description ??
+        rawApproach.summary ??
+        rawApproach.description ??
         item.summary,
       pillars:
-        Array.isArray(raw.ourApproach.pillars) &&
-        raw.ourApproach.pillars.length > 0
-          ? raw.ourApproach.pillars
+        Array.isArray(rawApproach.pillars) &&
+        rawApproach.pillars.length > 0
+          ? rawApproach.pillars
           : item.highlights,
     };
   }
@@ -704,6 +716,7 @@ function normalizeDeepDossier(
         role: m.role ?? m.responsibility ?? '核心组件',
         details:
           m.details ??
+          m.techDetail ??
           m.mathOrImpl ??
           m.implementation ??
           m.description ??
@@ -713,8 +726,10 @@ function normalizeDeepDossier(
     : fallback.architecture.coreModules;
 
   const normalizedTable =
-    normalizeTable(raw.quantitativeResults?.table) ??
-    fallback.quantitativeResults.table;
+    normalizeTable(
+      raw.quantitativeResults?.table,
+      raw.quantitativeResults?.sectionTitle
+    ) ?? fallback.quantitativeResults.table;
 
   const keyFindings: KeyFindingItem[] = Array.isArray(
     raw.quantitativeResults?.keyFindings
@@ -750,9 +765,9 @@ function normalizeDeepDossier(
   const chronologicalLog: ChronologicalLogEntry[] = Array.isArray(
     raw.chronologicalLog
   )
-    ? raw.chronologicalLog.map((entry) => ({
-        period: entry.period ?? entry.date ?? entry.phase ?? item.updatedAt,
-        title: entry.title,
+    ? raw.chronologicalLog.map((entry, idx) => ({
+        period: entry.period ?? entry.date ?? item.updatedAt,
+        title: entry.title ?? entry.phase ?? `阶段 ${idx + 1}`,
         status: normalizeLogStatus(entry.status),
         summary: entry.summary ?? entry.description ?? '',
         deliverables: Array.isArray(entry.deliverables)
@@ -762,7 +777,11 @@ function normalizeDeepDossier(
     : fallback.chronologicalLog;
 
   const pbSource =
-    raw.actionPlaybook ?? raw.restartPlaybook ?? raw.playbook ?? raw;
+    raw.actionPlaybook ??
+    raw.restartAndNextPlaybook ??
+    raw.restartPlaybook ??
+    raw.playbook ??
+    raw;
 
   const entryFilesRaw =
     pbSource.entryFilesToReadFirst ?? raw.entryFilesToReadFirst;
@@ -808,6 +827,8 @@ function normalizeDeepDossier(
     executiveSummary: raw.executiveSummary ?? fallback.executiveSummary,
     problemBackground:
       raw.problemBackground ??
+      raw.problemAndMotivation?.background ??
+      raw.problemAndMotivation?.motivation ??
       raw.background ??
       raw.motivation ??
       fallback.problemBackground,

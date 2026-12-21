@@ -207,7 +207,9 @@ function cmdValidate(raw, data) {
     if (!p.nextStepOrBlocker) {
       warnings.push(`${prefix}: missing nextStepOrBlocker`);
     }
-    if (p.repoUrl && !/^https:\/\/github\.com\/[^/]+\/[^/]+/.test(p.repoUrl)) {
+    if (!p.repoUrl) {
+      errors.push(`${prefix}: missing repoUrl (must bind a real GitHub URL)`);
+    } else if (!/^https:\/\/github\.com\/[^/]+\/[^/]+/.test(p.repoUrl)) {
       errors.push(`${prefix}: invalid repoUrl "${p.repoUrl}"`);
     }
     if (
@@ -227,7 +229,16 @@ function cmdValidate(raw, data) {
     const dossierFile = loadOptionalJson(DOSSIERS_PATH);
     if (dossierFile) {
       dossierCount = countDossiers(dossierFile.data);
+      const dossierContainer =
+        dossierFile.data.dossiers ?? dossierFile.data.projects ?? dossierFile.data;
+      for (const p of data.projects ?? []) {
+        if (!dossierContainer || !dossierContainer[p.id]) {
+          errors.push(`Missing deep dossier entry for project "${p.id}"`);
+        }
+      }
       scanRawForPrivacy(dossierFile.raw, 'src/data/deep_dossiers.json', errors);
+    } else {
+      errors.push('Missing required src/data/deep_dossiers.json');
     }
   } catch (err) {
     errors.push(`Failed to parse src/data/deep_dossiers.json: ${err.message}`);

@@ -1,18 +1,23 @@
-# flyingcx — Personal Research & Project Progress Hub
+# flyingcx — Personal Research, Deep Project Dossiers & Progress Hub
 
-一个遵循 **Apple 官网级极简设计语言**（Apple Newsroom / MacBook Pro / Apple Developer 风格）打造的纯静态个人主页与全量项目进度管理面板，内置 **20 个真实项目**的进度追踪、旗舰 Bento 聚焦区、中止/搁置项目卡点重启视图，以及**零域名购买、零服务器租赁**的全自动免费部署流水线。
+一个遵循 **Apple 官网级极简设计语言**（Apple Newsroom / MacBook Pro / Apple Developer 风格）打造的多视图纯静态个人科研主页与全量项目进度中枢。现已全面升级为 **V2 多页面深度专页架构**：内置 **20 个真实项目** 的独立全屏深度档案（`#/project/:id`）、**20 / 20 已绑定真实 `@754717731` GitHub 仓库**（9 Public + 11 Private，0 空链接）、演进与搁置项目重启中枢（`#/roadmap`）、全量 GitHub 仓库总览目录（`#/repos`）、`⌘K` Spotlight 全局快搜，以及供所有 Agent 一键调用的零依赖同步引擎 `scripts/sync_project.mjs`。
+
+线上访问：**[https://754717731.github.io/](https://754717731.github.io/)**
 
 ---
 
-## 核心特性
+## 核心特性（V2 升级版）
 
-- **Apple 官网级视觉与双色主题**：浅色模式（`#F5F5F7` 画布 + `#FFFFFF` 纯白卡片）与钛金属深色模式（`#000000` 纯黑画布 + `#151517` 卡片）无缝切换；毛玻璃粘性顶栏、克制微边框、柔和弥散阴影、`SF Pro` / `PingFang SC` 字体层级与等宽数字（`tabular-nums`）。
-- **Executive Telemetry 全局进度仪表盘**：首屏一眼掌握项目总数（20）、进行中（3）、阶段收官/已完结（9）、搁置待重启（5）与已关联公开仓库（3 + 17 本地 Git 就绪），点击任意指标胶囊即可一键跳转并筛选对应项目。
-- **Apple Bento Grid 旗舰聚焦区**：6 个代表性旗舰项目（WSP Brain Map、DuanYun、WSP-Sec Forensics、AI Token Monitor for Orca、H-DEIM、UniSeal）+ 交互式「四大领域版图」卡片，内置微缩 SVG 环形进度条与核心量化指标大字报。
-- **全量项目进度矩阵与「搁置待拾起」追踪台**：
-  - 支持 **4 大领域标签** + **Apple 分段控制器（`全部` / `进行中` / `搁置待拾起` / `阶段完成` / `历史归档`）** + **即时搜索（按 `/` 快速聚焦）** 组合过滤；
-  - 专为「项目做着做着中止、忘记进行到哪一步」打造：搁置视图按**完成度从高到低**排序，并在每张卡片与详情抽屉直接高亮**已完成里程碑、停下的具体卡点与下一步重启入口**；
-  - 公开仓库提供一键直达 GitHub，本地就绪项目优雅展示 `本地 Git 就绪 · 待推送` 并支持一键复制建议仓库地址。
+- **四大视图 Hash SPA 路由（零后端 / 零 404）**：
+  - `#/` **总览首页**：首屏宣言、Executive Telemetry 实时统计仪表盘、12 栏非对称 Apple Bento 旗舰聚焦区与全量项目进度矩阵；
+  - `#/project/:id` **独立全屏 Apple 项目深度专页**：为全部 20 个项目分别呈现粘性子导航（概览 · 问题背景 · 系统架构 · 实验数据 · 代码解剖 · 演进与重启）、真实 GitHub 仓库直达按钮、指标大字报、痛点与核心破局、架构流水线图与核心模块拆解、定量实验对比表格、代码目录解剖图谱、阶段演进时间轴与带一键复制命令的重启作战卡；
+  - `#/roadmap` **演进路线与搁置重启中枢**：按距离收口最近排序聚焦搁置待拾起与进行中项目，集中展示当前停点诊断、优先入口文件与重启核对清单；
+  - `#/repos` **全量 GitHub 仓库目录**：统一汇总 `@754717731` 名下全部 20 个项目仓库与 2 个关联补充仓库，支持 Public / Private 筛选、一键直达与克隆命令复制。
+- **`⌘K` / `Ctrl+K` 全局 Spotlight 快搜**：随时模糊检索 20 个项目标题、领域、技术栈、核心指标、代码路径与深度档案内容，键盘上下选择直达独立专页。
+- **20 / 20 真实 GitHub 仓库绑定与隐私合规**：
+  - 全部 20 个项目已脱敏同步至 [`https://github.com/754717731`](https://github.com/754717731)（9 个 `Public` 通用工具与已完成项目 + 11 个 `Private` 在研课题与未发表论文），同时包含 2 个关联补充仓库（`wsp-brainmap-phase2-sync`、`iccn2027-a100-sync`）；详见 [docs/github_sync_report.md](./docs/github_sync_report.md)。
+  - 完整数据校验门禁确保 0 密钥、0 私钥、0 学号、0 本地盘符泄露、0 空仓库链接与 20/20 深度档案全覆盖。
+- **Apple 官网级亮暗双主题**：浅色（`#F5F5F7` + `#FFFFFF`）与深色钛金属（`#000000` + `#151517`）平滑切换，毛玻璃粘性导航、微边框、克制动效与等宽数字排版（`tabular-nums`）。
 
 ---
 
@@ -25,67 +30,84 @@ personal_website/
 │   ├── _redirects                       # Cloudflare Pages SPA 回退配置
 │   └── favicon.svg
 ├── scripts/
-│   └── manage_projects.mjs              # 命令行统计 / 搁置队列查看 / JSON 校验与隐私审计
+│   ├── manage_projects.mjs              # 统计 / 搁置队列 / Schema 与隐私全量审计 CLI
+│   └── sync_project.mjs                 # 供所有 Agent 调用的零依赖项目同步与自动发布 CLI
 ├── src/
-│   ├── data/site_data.json              # 唯一核心数据源（编辑此文件即可更新全站）
-│   ├── types/portfolio.ts               # 严格 TypeScript 数据契约
-│   ├── lib/loadSiteData.ts              # 数据规范化与状态元信息
+│   ├── data/
+│   │   ├── site_data.json               # 20 个项目元数据与真实 @754717731 GitHub 仓库绑定
+│   │   ├── deep_dossiers.json           # 20 个项目全维技术深度档案（架构/实验/目录/重启手册）
+│   │   └── repo_links_manifest.json     # 20/20 GitHub 仓库实测核验清单
+│   ├── types/portfolio.ts               # 严格 TypeScript 数据契约（含 Raw & Normalized Dossier）
+│   ├── hooks/useHashRoute.ts            # Hash 路由解析与页面切换状态
+│   ├── lib/
+│   │   ├── loadSiteData.ts              # 融合 site_data + deep_dossiers + repo_links_manifest
+│   │   └── clipboard.ts                 # 剪贴板一键复制封装
 │   └── components/
-│       ├── Navbar.tsx                   # 毛玻璃导航栏 + 搁置追踪直达 + 亮暗切换
-│       ├── HeroSection.tsx              # 首屏宣言 + Executive Telemetry 5 指标胶囊
+│       ├── Navbar.tsx                   # 毛玻璃导航栏（总览 / 路线图 / 仓库库 / ⌘K / 亮暗切换）
+│       ├── HeroSection.tsx              # 首屏宣言 + Executive Telemetry 指标胶囊
 │       ├── BentoShowcase.tsx            # 12 栏非对称 Apple Bento 旗舰聚焦区
-│       ├── ProjectMatrix.tsx            # 全量项目矩阵 + 搁置重启追踪台
-│       ├── ProjectSheet.tsx             # Apple Sheet 详情抽屉（里程碑 ✓/●/○ + 一键复制）
-│       ├── ProgressBar.tsx / ProgressRing.tsx / StatusBadge.tsx
-│       └── Footer.tsx
+│       ├── ProjectMatrix.tsx            # 全量项目矩阵（直达独立深度专页）
+│       ├── ProjectDetailPage.tsx        # 独立全屏 Apple 项目深度专页 (#/project/:id)
+│       ├── RoadmapPage.tsx              # 演进与搁置项目重启中枢 (#/roadmap)
+│       ├── ReposPage.tsx                # 20/20 GitHub 仓库总览目录 (#/repos)
+│       ├── SpotlightSearch.tsx          # ⌘K / Ctrl+K 全局快搜面板
+│       ├── ProjectSheet.tsx             # 轻量快览抽屉（支持一键跳入完整专页）
+│       └── ProgressBar.tsx / ProgressRing.tsx / StatusBadge.tsx / Footer.tsx
 ├── docs/
+│   ├── github_sync_report.md            # 20/20 GitHub 仓库脱敏同步与 ls-remote 实测报告
 │   ├── oss_selection_and_hosting.md     # MIT 开源选型与免费托管深度手册
 │   ├── project_audit_summary.md         # 20 个真实项目盘点与脱敏审计记录
-│   └── screenshots/                     # 真实浏览器多视图验收截图
+│   └── screenshots/                     # Orca 内置浏览器多视图高清验收截图
 ├── vite.config.ts                       # base: './' 全相对路径兼容（零 404）
 └── vercel.json                          # Vercel 零配置静态托管支持
 ```
 
 ---
 
-## 一行更新项目进度与仓库链接
+## Agent 标准一键同步引擎（`scripts/sync_project.mjs`）
 
-全站所有项目内容均由 [`src/data/site_data.json`](./src/data/site_data.json) 驱动，无需改动任何前端代码：
+每当新建个人项目，或完成阶段性实验推进、状态变更（进行中 / 搁置 / 里程碑 / 已完成 / 归档）时，所有 Agent 或开发者均可直接调用零依赖 CLI `scripts/sync_project.mjs` 同步项目元数据与深度档案，并在通过 Schema + 隐私硬门禁后自动推送上线：
 
-1. 打开 `src/data/site_data.json`，找到对应项目条目，直接修改 `progress`（`0–100`）、`status`（`active` / `paused` / `milestone` / `completed` / `archived`）、`milestones`、`nextStepOrBlocker` 或将 `repoUrl` 从 `null` 改为公开 GitHub 链接（同时将 `repoVisibility` 设为 `"public"`）。
-2. 使用内置命令行工具实时查看统计与运行隐私/Schema 校验：
+### 1. 快速增量更新项目进度、里程碑与仓库地址
 
-```bash
-npm run projects:stats     # 查看全量项目分布、均值进度与旗舰列表
-npm run projects:paused    # 查看搁置项目重启队列（按距离完成从近到远排序）
-npm run projects:validate  # 校验 JSON Schema 并扫描密钥/路径/敏感词
+```powershell
+$env:NPM_CONFIG_CACHE='D:\Temp\pw_npm_cache'
+$env:XDG_CACHE_HOME='D:\Temp\pw_xdg_cache'
+$env:TMP='D:\Temp\pw_tmp'
+$env:TEMP='D:\Temp\pw_tmp'
+$env:PYTHONDONTWRITEBYTECODE='1'
+
+node scripts/sync_project.mjs `
+  --id wsp-brain-map `
+  --progress 80 `
+  --status active `
+  --repo https://github.com/754717731/wsp-brain-map `
+  --visibility private `
+  --add-milestone "Exp1 控制变量网格完成" `
+  --set-current-milestone "Exp2–Exp3 联立零空间验证" `
+  --next "补齐跨架构矩阵与高功效盲测" `
+  --dry-run
 ```
 
----
+确认 `--dry-run` 校验无误后，将 `--dry-run` 替换为 `--push`，即可自动提交 `src/data/` 并使用账户级 SSH 密钥推送至 `origin master`，触发 GitHub Actions 自动刷新 `https://754717731.github.io/`。
 
-## 3 步免费免域名、免服务器上线
+### 2. 通过 JSON 补丁文件批量更新项目与深度专页档案
 
-本项目已在 `vite.config.ts` 中配置 `base: './'`，静态产物 `dist/` 同时零改动兼容 **GitHub Pages**、**Cloudflare Pages** 与 **Vercel**。
+```powershell
+node scripts/sync_project.mjs --upsert-file D:\Temp\pw_tmp\project_patch.json --push
+```
 
-### 方式一：GitHub Pages（主力推荐，永久免费 + 自动 HTTPS）
+> `--upsert-file` 同时支持单个项目补丁 `{ id, ..., deepDossier: {...} }`、`{ project, deepDossier }` 或批量 `{ projects: [...], dossiers: {...} }`；自动同步 `src/data/site_data.json`、`data/site_data.json` 与 `src/data/deep_dossiers.json`，并自动刷新 `profile.snapshotDate` 与 `updatedAt`。
 
-1. **在 GitHub 创建公开仓库**（推荐使用 `flyingcx.github.io` 直接获得根域名 `https://flyingcx.github.io/`，或命名为 `personal-website` 获得 `https://flyingcx.github.io/personal-website/`）。
-2. **关联远程仓库并推送 `master` 分支**：
-   ```powershell
-   git remote add origin https://github.com/flyingcx/flyingcx.github.io.git
-   git push -u origin master
-   ```
-3. **一次性开启 GitHub Actions 部署源**：
-   - 进入仓库 **Settings → Pages → Build and deployment → Source**，选择 **GitHub Actions**。
-   - 切至顶部 **Actions** 页签，等待 `Deploy Static Site to GitHub Pages` 工作流变绿（约 40–60 秒）即可访问线上地址；此后每次修改 `src/data/site_data.json` 并 `git push` 均自动更新。
+### 3. 全量数据统计与合规审计命令
 
-### 方式二：Cloudflare Pages（国内直连高速备选，免费 `*.pages.dev`）
-
-1. 登录 [Cloudflare Dashboard](https://dash.cloudflare.com/) → **Workers & Pages → Create → Pages → Connect to Git**。
-2. 选择本 GitHub 仓库，填写两项构建配置：
-   - **Build command**：`npm run build`
-   - **Build output directory**：`dist`
-3. 点击 **Save and Deploy**，约 1 分钟即可获得永久免费 HTTPS 地址（已内置 `public/_redirects` 支持 SPA 回退）。
+```powershell
+npm run projects:validate  # 校验 20/20 非空 GitHub 链接、20/20 深度档案与 0 隐私违规
+npm run projects:stats     # 查看全量项目分布、Public/Private 仓库数与深度档案覆盖率
+npm run projects:paused    # 查看搁置项目重启队列（按距离完成从近到远排序）
+npm run typecheck          # TypeScript 严格类型检查
+npm run build              # 生产构建至 dist/
+```
 
 ---
 
@@ -101,9 +123,14 @@ $env:PYTHONDONTWRITEBYTECODE='1'
 
 npm ci
 npm run dev       # 启动本地热更新开发服务器
-npm run build     # TypeScript 严格校验 + 生产构建至 dist/
+npm run typecheck # TypeScript 严格类型校验
+npm run build     # 生产构建至 dist/
 npm run preview   # 本地预览生产静态包
 ```
+
+### 线上自动发布（GitHub Pages）
+
+推送至 `origin master`（`git@github.com:754717731/754717731.github.io.git`）后，[`.github/workflows/deploy-pages.yml`](./.github/workflows/deploy-pages.yml) 自动执行 `npm ci && npm run build` 并将 `dist/` 发布至 **[https://754717731.github.io/](https://754717731.github.io/)**（约 40–60 秒生效）。
 
 更多开源选型依据与多平台部署细节，请查阅 [docs/oss_selection_and_hosting.md](./docs/oss_selection_and_hosting.md)。
 
