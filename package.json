@@ -11,7 +11,8 @@
     "typecheck": "tsc -b --noEmit",
     "projects:stats": "node scripts/manage_projects.mjs stats",
     "projects:paused": "node scripts/manage_projects.mjs paused",
-    "projects:validate": "node scripts/manage_projects.mjs validate"
+    "projects:validate": "node scripts/manage_projects.mjs validate",
+    "projects:sync": "node scripts/sync_project.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.6.2",

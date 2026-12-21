@@ -1,24 +1,28 @@
 import React from 'react';
 import {
-  ArrowUpRight,
+  ArrowRight,
   Compass,
+  Eye,
   FolderGit2,
   Github,
   Layers,
+  Lock,
   PauseCircle,
 } from 'lucide-react';
-import { ProgressRing } from './ProgressRing';
-import { StatusBadge } from './StatusBadge';
+import { getRepoVisibilityLabel } from '../lib/loadSiteData';
 import type {
   AccentTone,
   CategoryInfo,
   NormalizedProjectItem,
 } from '../types/portfolio';
+import { ProgressRing } from './ProgressRing';
+import { StatusBadge } from './StatusBadge';
 
 interface BentoShowcaseProps {
   categories: CategoryInfo[];
   projects: NormalizedProjectItem[];
-  onSelectProject: (project: NormalizedProjectItem) => void;
+  onOpenDetailPage: (projectId: string) => void;
+  onQuickPreview: (project: NormalizedProjectItem) => void;
   onSelectCategory: (categoryId: string) => void;
 }
 
@@ -52,7 +56,8 @@ const BENTO_SPANS = [
 export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
   categories,
   projects,
-  onSelectProject,
+  onOpenDetailPage,
+  onQuickPreview,
   onSelectCategory,
 }) => {
   const featured = projects.filter((p) => p.featured).slice(0, 6);
@@ -91,7 +96,7 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
             </h2>
           </div>
           <p className="text-sm text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-            点击卡片查看里程碑清单、核心量化指标与下一步重启入口
+            点击任意卡片直达全屏项目深度专页，也可点击「速览」快速预览摘要
           </p>
         </div>
 
@@ -105,13 +110,24 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
               value: project.metrics[0]?.value ?? `${project.progress}%`,
               label: project.metrics[0]?.label ?? '当前完成度',
             };
+            const repoInfo = getRepoVisibilityLabel(
+              project.repoVisibility,
+              Boolean(project.repoUrl)
+            );
 
             return (
-              <button
+              <div
                 key={project.id}
-                type="button"
-                onClick={() => onSelectProject(project)}
-                className={`apple-card apple-card-interactive group relative flex flex-col justify-between overflow-hidden rounded-bento p-6 text-left ${colSpan}`}
+                role="button"
+                tabIndex={0}
+                onClick={() => onOpenDetailPage(project.id)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    onOpenDetailPage(project.id);
+                  }
+                }}
+                className={`apple-card apple-card-interactive group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-bento p-6 text-left focus:outline-none focus:ring-2 focus:ring-apple-blue/40 ${colSpan}`}
               >
                 {/* Soft radial gradient wash */}
                 <div
@@ -194,9 +210,9 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
                 </div>
 
                 {/* Bottom metadata bar */}
-                <div className="relative z-10 mt-5 flex w-full items-center justify-between gap-2 border-t border-black/[0.05] pt-3.5 dark:border-white/[0.07]">
+                <div className="relative z-10 mt-5 flex w-full flex-wrap items-center justify-between gap-2 border-t border-black/[0.05] pt-3.5 dark:border-white/[0.07]">
                   <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-                    {project.techStack.slice(0, isWide ? 4 : 2).map((tech) => (
+                    {project.techStack.slice(0, isWide ? 3 : 2).map((tech) => (
                       <span
                         key={tech}
                         className="rounded-md bg-black/[0.04] px-2 py-0.5 text-[11px] font-medium text-apple-inkSecondary dark:bg-white/[0.07] dark:text-apple-darkInkSecondary"
@@ -204,24 +220,49 @@ export const BentoShowcase: React.FC<BentoShowcaseProps> = ({
                         {tech}
                       </span>
                     ))}
-                  </div>
-
-                  <div className="flex shrink-0 items-center gap-2">
                     {project.repoUrl ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-apple-ink/90 px-2 py-0.5 text-[10px] font-medium text-white dark:bg-white/90 dark:text-black">
-                        <Github className="h-2.5 w-2.5" />
-                        GitHub
+                      <span
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                          repoInfo.isPrivate
+                            ? 'bg-purple-600/12 text-purple-700 dark:bg-purple-400/20 dark:text-purple-300'
+                            : 'bg-apple-ink/90 text-white dark:bg-white/90 dark:text-black'
+                        }`}
+                      >
+                        {repoInfo.isPrivate ? (
+                          <Lock className="h-2.5 w-2.5" />
+                        ) : (
+                          <Github className="h-2.5 w-2.5" />
+                        )}
+                        {repoInfo.short}
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] text-apple-inkTertiary">
+                      <span className="inline-flex items-center gap-1 text-[10.5px] text-apple-inkTertiary">
                         <FolderGit2 className="h-3 w-3" />
                         本地就绪
                       </span>
                     )}
-                    <ArrowUpRight className="h-4 w-4 text-apple-inkTertiary transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-apple-blue dark:group-hover:text-apple-blueDark" />
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onQuickPreview(project);
+                      }}
+                      title="速览摘要弹窗"
+                      className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-white/80 px-2.5 py-1 text-[11px] font-medium text-apple-inkSecondary transition-colors hover:bg-white hover:text-apple-ink dark:border-white/[0.1] dark:bg-black/40 dark:text-apple-darkInkSecondary dark:hover:text-apple-darkInk"
+                    >
+                      <Eye className="h-3 w-3" />
+                      速览
+                    </button>
+                    <span className="inline-flex items-center gap-1 rounded-full bg-apple-blue/10 px-2.5 py-1 text-[11px] font-semibold text-apple-blue transition-colors group-hover:bg-apple-blue group-hover:text-white dark:bg-apple-blueDark/15 dark:text-apple-blueDark dark:group-hover:bg-apple-blueDark dark:group-hover:text-black">
+                      深度专页
+                      <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </div>
                 </div>
-              </button>
+              </div>
             );
           })}
 

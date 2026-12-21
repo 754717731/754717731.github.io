@@ -1,13 +1,16 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowRight,
   ArrowUpRight,
   CheckCircle2,
   Circle,
   Compass,
   Disc,
+  Eye,
   FolderGit2,
   Github,
+  Lock,
   PauseCircle,
   RotateCcw,
   Search,
@@ -17,6 +20,7 @@ import {
 import {
   STATUS_FILTER_TABS,
   STATUS_META,
+  getRepoVisibilityLabel,
   matchesStatusFilter,
 } from '../lib/loadSiteData';
 import type {
@@ -34,7 +38,9 @@ interface ProjectMatrixProps {
   selectedStatus: StatusFilterGroup;
   onSelectCategory: (categoryId: string) => void;
   onSelectStatus: (status: StatusFilterGroup) => void;
-  onSelectProject: (project: NormalizedProjectItem) => void;
+  onOpenDetailPage: (projectId: string) => void;
+  onQuickPreview: (project: NormalizedProjectItem) => void;
+  onNavigateRoadmap: () => void;
 }
 
 type SortKey = 'priority' | 'progress' | 'updated';
@@ -46,7 +52,9 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
   selectedStatus,
   onSelectCategory,
   onSelectStatus,
-  onSelectProject,
+  onOpenDetailPage,
+  onQuickPreview,
+  onNavigateRoadmap,
 }) => {
   const [query, setQuery] = useState('');
   const [sortBy, setSortBy] = useState<SortKey>('priority');
@@ -131,7 +139,6 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
     });
 
     return [...list].sort((a, b) => {
-      // In Paused view with default priority sort, show closest-to-finish first
       if (selectedStatus === 'paused' && sortBy === 'priority') {
         return b.progress - a.progress;
       }
@@ -175,7 +182,11 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
             </h2>
           </div>
           <p className="text-sm tabular-nums text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-            当前显示 <span className="font-semibold text-apple-ink dark:text-apple-darkInk">{filteredProjects.length}</span> / {projects.length} 个项目
+            当前显示{' '}
+            <span className="font-semibold text-apple-ink dark:text-apple-darkInk">
+              {filteredProjects.length}
+            </span>{' '}
+            / {projects.length} 个项目
           </p>
         </div>
 
@@ -334,10 +345,19 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                       )}
                       %
                     </span>
-                    ——以下每张卡片均已高亮停下的具体里程碑与下一步重启入口。
+                    ——进入重启中枢可横向对比全部停滞原因与入口文件。
                   </p>
                 </div>
               </div>
+
+              <button
+                type="button"
+                onClick={onNavigateRoadmap}
+                className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-amber-500 px-4 py-2 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90 dark:bg-amber-400 dark:text-black"
+              >
+                打开横向对比工作台
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
@@ -345,7 +365,7 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                 <button
                   key={item.id}
                   type="button"
-                  onClick={() => onSelectProject(item)}
+                  onClick={() => onOpenDetailPage(item.id)}
                   className="inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-white/90 px-3 py-1.5 text-xs font-medium text-apple-ink shadow-sm transition-all hover:border-amber-500/45 hover:bg-white dark:border-amber-400/20 dark:bg-black/50 dark:text-apple-darkInk dark:hover:border-amber-400/45"
                 >
                   <span className="font-semibold tabular-nums text-amber-700 dark:text-amber-300">
@@ -381,13 +401,24 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
             {filteredProjects.map((project) => {
               const isPaused = project.status === 'paused';
               const isActive = project.status === 'active';
+              const repoInfo = getRepoVisibilityLabel(
+                project.repoVisibility,
+                Boolean(project.repoUrl)
+              );
 
               return (
-                <button
+                <div
                   key={project.id}
-                  type="button"
-                  onClick={() => onSelectProject(project)}
-                  className={`apple-card apple-card-interactive group flex flex-col justify-between rounded-bento p-5 text-left ${
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => onOpenDetailPage(project.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onOpenDetailPage(project.id);
+                    }
+                  }}
+                  className={`apple-card apple-card-interactive group flex cursor-pointer flex-col justify-between rounded-bento p-5 text-left focus:outline-none focus:ring-2 focus:ring-apple-blue/40 ${
                     isPaused
                       ? 'ring-1 ring-amber-500/20 dark:ring-amber-400/20'
                       : ''
@@ -439,7 +470,8 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                         <div className="flex items-center justify-between text-[11px] text-apple-inkTertiary">
                           <span>里程碑进展</span>
                           <span className="tabular-nums font-medium text-apple-inkSecondary dark:text-apple-darkInkSecondary">
-                            {project.completedMilestones}/{project.totalMilestones} 已完成
+                            {project.completedMilestones}/{project.totalMilestones}{' '}
+                            已完成
                           </span>
                         </div>
                         <div className="space-y-1">
@@ -504,7 +536,7 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                     )}
                   </div>
 
-                  {/* Card Footer: Progress + Tech + Repo status */}
+                  {/* Card Footer: Progress + Repo + Deep Page CTA */}
                   <div className="mt-4 w-full space-y-3 border-t border-black/[0.05] pt-3.5 dark:border-white/[0.07]">
                     <ProgressBar
                       progress={project.progress}
@@ -512,27 +544,21 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                     />
 
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex min-w-0 flex-wrap gap-1">
-                        {project.techStack.slice(0, 2).map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-md bg-black/[0.04] px-2 py-0.5 text-[10.5px] font-medium text-apple-inkSecondary dark:bg-white/[0.07] dark:text-apple-darkInkSecondary"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                        {project.techStack.length > 2 && (
-                          <span className="rounded-md px-1 py-0.5 text-[10.5px] text-apple-inkTertiary">
-                            +{project.techStack.length - 2}
-                          </span>
-                        )}
-                      </div>
-
-                      <div className="flex shrink-0 items-center gap-2">
+                      <div className="flex min-w-0 items-center gap-1.5">
                         {project.repoUrl ? (
-                          <span className="inline-flex items-center gap-1 rounded-full bg-apple-ink/90 px-2 py-0.5 text-[10px] font-medium text-white dark:bg-white/90 dark:text-black">
-                            <Github className="h-2.5 w-2.5" />
-                            公开仓库
+                          <span
+                            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                              repoInfo.isPrivate
+                                ? 'bg-purple-600/12 text-purple-700 dark:bg-purple-400/20 dark:text-purple-300'
+                                : 'bg-apple-ink/90 text-white dark:bg-white/90 dark:text-black'
+                            }`}
+                          >
+                            {repoInfo.isPrivate ? (
+                              <Lock className="h-2.5 w-2.5" />
+                            ) : (
+                              <Github className="h-2.5 w-2.5" />
+                            )}
+                            {repoInfo.short}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[10.5px] text-apple-inkTertiary">
@@ -541,12 +567,31 @@ export const ProjectMatrix: React.FC<ProjectMatrixProps> = ({
                           </span>
                         )}
                         <span className="text-[10.5px] tabular-nums text-apple-inkTertiary">
-                          {project.updatedAt}
+                          · {project.updatedAt}
+                        </span>
+                      </div>
+
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onQuickPreview(project);
+                          }}
+                          title="速览摘要弹窗"
+                          className="inline-flex items-center gap-1 rounded-full border border-black/[0.08] bg-white px-2.5 py-1 text-[11px] font-medium text-apple-inkSecondary transition-colors hover:bg-black/[0.03] hover:text-apple-ink dark:border-white/[0.1] dark:bg-black/40 dark:text-apple-darkInkSecondary dark:hover:text-apple-darkInk"
+                        >
+                          <Eye className="h-3 w-3" />
+                          速览
+                        </button>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-apple-blue/10 px-2.5 py-1 text-[11px] font-semibold text-apple-blue transition-colors group-hover:bg-apple-blue group-hover:text-white dark:bg-apple-blueDark/15 dark:text-apple-blueDark dark:group-hover:bg-apple-blueDark dark:group-hover:text-black">
+                          深度专页
+                          <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
                         </span>
                       </div>
                     </div>
                   </div>
-                </button>
+                </div>
               );
             })}
           </div>
