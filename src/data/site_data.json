@@ -1,0 +1,301 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-21",
+  "profile": {
+    "name": "flyingcx",
+    "handle": "@flyingcx",
+    "role": "全栈工程 · AI Agent · 科研探索者",
+    "headline": "以克制的设计，构建清晰而持久的数字系统。",
+    "subheadline": "这里汇聚我持续推进的开源工具、AI 智能体实验与工程化项目——每个想法都配有可追踪的里程碑、核心指标与下一步行动。",
+    "location": "China · UTC+8",
+    "availability": "持续迭代中",
+    "currentFocus": "聚焦多智能体协作编排与极简个人数字工作台建设",
+    "githubUrl": "https://github.com/flyingcx",
+    "focusAreas": [
+      "AI / Agent 系统",
+      "开发者效率工具",
+      "科研与算法实验",
+      "极简前端体验"
+    ],
+    "socials": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/flyingcx",
+        "kind": "github"
+      }
+    ]
+  },
+  "projects": [
+    {
+      "id": "apple-bento-personal-site",
+      "name": "Personal Website & Progress Hub",
+      "tagline": "Apple 极简 Bento 风格个人主页与全量项目进度矩阵",
+      "summary": "融合开源 Bento Grid 卡片架构与 Apple 官网级视觉规范打造的纯静态个人主页，支持亮暗双色切换、多维度项目筛选、进度可视化以及 macOS 风格 Sheet 详情抽屉，通过 GitHub Pages 与 Cloudflare Pages 实现零成本自动化发布。",
+      "domain": "前端与设计系统",
+      "status": "active",
+      "progress": 82,
+      "featured": true,
+      "bentoSize": "wide",
+      "accent": "blue",
+      "repoUrl": "https://github.com/flyingcx/personal-website",
+      "techStack": ["React 19", "TypeScript", "Vite", "Tailwind CSS", "Framer Motion"],
+      "metrics": [
+        { "label": "首屏静态体积", "value": "< 120 KB", "detail": "Gzip 压缩后" },
+        { "label": "部署成本", "value": "¥0 / 月", "detail": "GitHub Pages + CF Pages" },
+        { "label": "路径兼容", "value": "100%", "detail": "base: './' 零 404" }
+      ],
+      "timeline": [
+        {
+          "date": "2026-12-21",
+          "title": "完成开源选型与 Apple Bento 底座搭建",
+          "description": "落地毛玻璃顶栏、Bento 聚焦区、全量进度矩阵与 Sheet 详情抽屉。",
+          "completed": true
+        },
+        {
+          "date": "2026-12-22",
+          "title": "接入真实全量项目目录数据",
+          "description": "将本地全量项目扫描与结构化进度 JSON 无缝同步至站点数据源。",
+          "completed": false
+        },
+        {
+          "date": "2026-12-24",
+          "title": "启用 GitHub Actions 自动上线",
+          "description": "推送即自动构建并发布至 flyingcx.github.io 免费 HTTPS 域名。",
+          "completed": false
+        }
+      ],
+      "blockers": [
+        "待接入下一阶段生成的真实全量项目元数据（site_data.json）"
+      ],
+      "nextSteps": [
+        "合并项目盘点分支产出的真实数据与标签体系",
+        "开启仓库 GitHub Pages（GitHub Actions 模式）完成首次线上发布"
+      ],
+      "updatedAt": "2026-12-21",
+      "startedAt": "2026-12-20",
+      "priority": 100
+    },
+    {
+      "id": "multi-agent-orchestrator",
+      "name": "Agent Workflow Studio",
+      "tagline": "面向复杂研发任务的多智能体并行编排与评测工作台",
+      "summary": "围绕 Git worktree 隔离、任务有向无环图（DAG）拆分与自动验收机制设计的个人多智能体实验框架，用于将调研、实现、测试与文档任务安全地分发给不同专长模型并行执行。",
+      "domain": "AI / Agent",
+      "status": "active",
+      "progress": 68,
+      "featured": true,
+      "bentoSize": "standard",
+      "accent": "indigo",
+      "repoUrl": "https://github.com/flyingcx",
+      "techStack": ["Python", "TypeScript", "Git Worktree", "JSON Schema"],
+      "metrics": [
+        { "label": "并行加速比", "value": "2.8×", "detail": "多模块开发基准" },
+        { "label": "隔离成功率", "value": "100%", "detail": "独立分支零冲突" }
+      ],
+      "timeline": [
+        {
+          "date": "2026-11-12",
+          "title": "完成任务派发协议与状态机原型",
+          "description": "定义标准化的任务单、阻塞升级与交付回报结构。",
+          "completed": true
+        },
+        {
+          "date": "2026-12-08",
+          "title": "引入自动质量门禁与构建校验",
+          "description": "支持分支合并前自动运行类型检查与静态打包验证。",
+          "completed": true
+        },
+        {
+          "date": "2027-01-10",
+          "title": "补充可视化时间轴回放",
+          "description": "追踪每个子任务耗时、Token 成本与最终改动文件清单。",
+          "completed": false
+        }
+      ],
+      "blockers": [
+        "跨分支大文件冲突的半自动裁决体验仍需打磨"
+      ],
+      "nextSteps": [
+        "补充端到端回归测试集",
+        "输出轻量 CLI 报告导出能力"
+      ],
+      "updatedAt": "2026-12-18",
+      "startedAt": "2026-10-15",
+      "priority": 92
+    },
+    {
+      "id": "eval-bench-suite",
+      "name": "Local LLM Eval Bench",
+      "tagline": "可复现的本地大模型推理与评测基准套件",
+      "summary": "面向代码生成与结构化信息抽取场景的轻量级本地评测管线，提供统一的数据集切分、确定性打分器以及 Markdown/HTML 对比报表输出，确保不同提示词与模型版本间的横向对比客观可追溯。",
+      "domain": "科研与算法",
+      "status": "milestone_done",
+      "progress": 100,
+      "featured": true,
+      "bentoSize": "standard",
+      "accent": "emerald",
+      "repoUrl": "https://github.com/flyingcx",
+      "techStack": ["Python", "PyTorch", "SQLite", "Pandas"],
+      "metrics": [
+        { "label": "内置评测任务", "value": "14 组", "detail": "覆盖代码与推理" },
+        { "label": "复现偏差", "value": "< 0.3%", "detail": "固定随机种子" }
+      ],
+      "timeline": [
+        {
+          "date": "2026-09-04",
+          "title": "统一评测 Runner 与缓存层",
+          "description": "所有模型权重与临时缓存严格隔离至非系统盘目录。",
+          "completed": true
+        },
+        {
+          "date": "2026-10-29",
+          "title": "发布 v1.0 阶段成果与对比报告模板",
+          "description": "完成 6 组主流开源模型的基线数据采集与归档。",
+          "completed": true
+        }
+      ],
+      "blockers": [],
+      "nextSteps": [
+        "按需扩展多模态图表理解评测子集"
+      ],
+      "updatedAt": "2026-11-02",
+      "startedAt": "2026-08-20",
+      "priority": 85
+    },
+    {
+      "id": "disk-guard-cli",
+      "name": "DriveGuard Env CLI",
+      "tagline": "Windows 开发环境零系统盘污染缓存守护工具",
+      "summary": "一键检测并重定向 npm、pip、HuggingFace、PyTorch、Docker 与系统临时目录到非系统盘的轻量命令行工具，提供健康度体检报告与 PowerShell Profile 自动注入。",
+      "domain": "开发者工具",
+      "status": "milestone_done",
+      "progress": 95,
+      "featured": false,
+      "accent": "emerald",
+      "repoUrl": "https://github.com/flyingcx",
+      "techStack": ["PowerShell", "Node.js", "TypeScript"],
+      "metrics": [
+        { "label": "释放 C 盘缓存", "value": "38 GB+", "detail": "实测开发环境" },
+        { "label": "支持工具链", "value": "12 项", "detail": "Node / Python / AI" }
+      ],
+      "timeline": [
+        {
+          "date": "2026-08-14",
+          "title": "完成主流工具链环境变量映射表",
+          "completed": true
+        },
+        {
+          "date": "2026-10-05",
+          "title": "上线体检命令与一键修复脚本",
+          "completed": true
+        }
+      ],
+      "blockers": [],
+      "nextSteps": [
+        "补充图形化托盘提醒（低优先级）"
+      ],
+      "updatedAt": "2026-10-12",
+      "startedAt": "2026-08-01",
+      "priority": 74
+    },
+    {
+      "id": "paper-graph-reader",
+      "name": "PaperGraph Note",
+      "tagline": "本地 Markdown 论文精读与引用关系图谱助手",
+      "summary": "解析 ArXiv PDF 摘要与参考文献脉络，自动生成双链笔记与轻量本地知识图谱，帮助快速梳理细分方向的方法演进路径。",
+      "domain": "科研与算法",
+      "status": "paused",
+      "progress": 45,
+      "featured": false,
+      "accent": "amber",
+      "repoUrl": "https://github.com/flyingcx",
+      "techStack": ["TypeScript", "React", "Canvas", "Markdown"],
+      "metrics": [
+        { "label": "解析吞吐", "value": "25 篇/分", "detail": "本地元信息提取" }
+      ],
+      "timeline": [
+        {
+          "date": "2026-06-10",
+          "title": "完成 PDF 元信息抽取与双链卡片原型",
+          "completed": true
+        },
+        {
+          "date": "2026-07-22",
+          "title": "暂停迭代，优先投入多智能体主线",
+          "description": "保留核心解析模块以便后续复用。",
+          "completed": true
+        }
+      ],
+      "blockers": [
+        "复杂双栏数学公式排版提取精度有待引入新版 OCR 模型"
+      ],
+      "nextSteps": [
+        "待视觉文档解析模型成熟后恢复接入"
+      ],
+      "updatedAt": "2026-07-22",
+      "startedAt": "2026-05-18",
+      "priority": 55
+    },
+    {
+      "id": "legacy-static-blog",
+      "name": "Minimal Notes v1",
+      "tagline": "初代纯静态个人技术博客与笔记归档站点",
+      "summary": "早期搭建的极简静态博客模板，记录了系统工程、前端实践与算法笔记，现已完成历史内容归档，由新一代 Apple Bento 个人主页接棒。",
+      "domain": "前端与设计系统",
+      "status": "archived",
+      "progress": 100,
+      "featured": false,
+      "accent": "slate",
+      "repoUrl": "https://github.com/flyingcx",
+      "techStack": ["HTML5", "CSS3", "Vanilla JS"],
+      "metrics": [
+        { "label": "历史文章", "value": "32 篇", "detail": "已完整备份归档" }
+      ],
+      "timeline": [
+        {
+          "date": "2025-03-11",
+          "title": "初代上线并持续维护 1 年",
+          "completed": true
+        },
+        {
+          "date": "2026-12-01",
+          "title": "切换为只读归档状态",
+          "completed": true
+        }
+      ],
+      "blockers": [],
+      "nextSteps": [
+        "仅保留静态归档访问，不再新增功能"
+      ],
+      "updatedAt": "2026-12-01",
+      "startedAt": "2025-02-01",
+      "priority": 30
+    }
+  ],
+  "ossCredits": [
+    {
+      "name": "Ladvace/astro-bento-portfolio",
+      "url": "https://github.com/Ladvace/astro-bento-portfolio",
+      "license": "MIT",
+      "note": "Bento Grid 响应式非对称卡片布局与模块化交互灵感"
+    },
+    {
+      "name": "itsyujay/apple-style-portfolio",
+      "url": "https://github.com/itsyujay/apple-style-portfolio",
+      "license": "MIT",
+      "note": "Apple 灰阶色板、SF Pro 排版与留白节奏参考"
+    },
+    {
+      "name": "realstoman/react-tailwindcss-portfolio",
+      "url": "https://github.com/realstoman/react-tailwindcss-portfolio",
+      "license": "MIT",
+      "note": "React + Tailwind 分类筛选、搜索与主题切换架构参考"
+    },
+    {
+      "name": "Gothsec/dark-minimal",
+      "url": "https://github.com/Gothsec/dark-minimal",
+      "license": "MIT",
+      "note": "极简深色模式表面层次与高对比度视觉参考"
+    }
+  ]
+}
