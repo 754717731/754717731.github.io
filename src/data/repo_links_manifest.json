@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "1.0.0",
+  "generatedAt": "2026-12-21T08:24:45Z",
+  "githubOwner": "754717731",
+  "profileGithubUrl": "https://github.com/754717731",
+  "verifiedCount": 20,
+  "projects": {
+    "wsp-brain-map": {
+      "repoUrl": "https://github.com/754717731/wsp-brain-map",
+      "repoVisibility": "private",
+      "pushedCommitSha": "d2b6e7aee455ebd872e65c9ce63838df6d25cfcc",
+      "trackedFileCount": 108,
+      "secondaryRepoUrls": [
+        "https://github.com/754717731/wsp-brainmap-phase2-sync"
+      ]
+    },
+    "duanyun": {
+      "repoUrl": "https://github.com/754717731/duanyun-edge-wsp",
+      "repoVisibility": "private",
+      "pushedCommitSha": "c60f3ad5b803e39f254152c37ad87366caca099e",
+      "trackedFileCount": 550,
+      "secondaryRepoUrls": [
+        "https://github.com/754717731/iccn2027-a100-sync"
+      ]
+    },
+    "wsp-sec-forensics": {
+      "repoUrl": "https://github.com/754717731/wsp-sec-forensics",
+      "repoVisibility": "private",
+      "pushedCommitSha": "5326502f7d7e9a3cbd3ce3c648a1ba63fd1dce79",
+      "trackedFileCount": 2333
+    },
+    "ai-token-monitor": {
+      "repoUrl": "https://github.com/754717731/ai-token-monitor",
+      "repoVisibility": "public",
+      "pushedCommitSha": "a64c532e02f7450fa5cef7ec9ac7c5a32ecca85c",
+      "trackedFileCount": 12
+    },
+    "h-deim": {
+      "repoUrl": "https://github.com/754717731/h-deim-sar-detection",
+      "repoVisibility": "private",
+      "pushedCommitSha": "ed600ab17bcc1f126ffba2b1df8c8a9a098caf32",
+      "trackedFileCount": 2833
+    },
+    "uniseal": {
+      "repoUrl": "https://github.com/754717731/uniseal-mental-seals",
+      "repoVisibility": "private",
+      "pushedCommitSha": "2ff1b68c7c4c1639f652b2c7d9d0eaba4a99609c",
+      "trackedFileCount": 334
+    },
+    "dynguard": {
+      "repoUrl": "https://github.com/754717731/dynguard-fp32-rescue",
+      "repoVisibility": "private",
+      "pushedCommitSha": "f1534bf2d67a9205e21b93677c4f4d8d408dc2da",
+      "trackedFileCount": 672
+    },
+    "astra-wsp-survey": {
+      "repoUrl": "https://github.com/754717731/astra-wsp-survey",
+      "repoVisibility": "private",
+      "pushedCommitSha": "28f9c2703f9c5e1c32a5ca691b9959ed0d5c90c7",
+      "trackedFileCount": 226
+    },
+    "youji-footprint": {
+      "repoUrl": "https://github.com/754717731/youji-travel-footprint",
+      "repoVisibility": "private",
+      "pushedCommitSha": "64e58230ed834bb1c181d5125bb46646edb72a9f",
+      "trackedFileCount": 145
+    },
+    "pyrodash": {
+      "repoUrl": "https://github.com/754717731/pyrodash-residual-rsi",
+      "repoVisibility": "private",
+      "pushedCommitSha": "ebf628540753a45d5e1c0b66d683343e9541dad3",
+      "trackedFileCount": 577
+    },
+    "traeboard-idea-hub": {
+      "repoUrl": "https://github.com/754717731/traeboard-idea-hub",
+      "repoVisibility": "public",
+      "pushedCommitSha": "1e9c76a5e40ddac14fdd97857e19f623dfdcc238",
+      "trackedFileCount": 17
+    },
+    "ntn-b27": {
+      "repoUrl": "https://github.com/754717731/ntn-b27-satcom-sim",
+      "repoVisibility": "private",
+      "pushedCommitSha": "c619168759b39d7e920c16d52333e0f94f68196e",
+      "trackedFileCount": 746
+    },
+    "jiaojie": {
+      "repoUrl": "https://github.com/754717731/jiaojie",
+      "repoVisibility": "public",
+      "pushedCommitSha": "5bb6522661bb3690d5db411f58ed3b1d8723282c",
+      "trackedFileCount": 48
+    },
+    "campuslan-tools": {
+      "repoUrl": "https://github.com/754717731/campuslan-browser-utilities",
+      "repoVisibility": "public",
+      "pushedCommitSha": "fea7fe72594048600db0c6cb0f55255af1e2089e",
+      "trackedFileCount": 13
+    },
+    "sar-gui": {
+      "repoUrl": "https://github.com/754717731/sar-ship-gui",
+      "repoVisibility": "public",
+      "pushedCommitSha": "2b32530b88df1a6cadb0e55bc01f4a050d892eaa",
+      "trackedFileCount": 458
+    },
+    "klnn-npu": {
+      "repoUrl": "https://github.com/754717731/KLNN_2026_train",
+      "repoVisibility": "public",
+      "pushedCommitSha": "5e6e82ae6f8c544644e37797638ef9c718bca641",
+      "trackedFileCount": 432
+    },
+    "acelab-zynq": {
+      "repoUrl": "https://github.com/754717731/acelab-zynq-dma",
+      "repoVisibility": "public",
+      "pushedCommitSha": "c2e2287e27dbfc6c9b24aa54e0d13af55fe10330",
+      "trackedFileCount": 151
+    },
+    "hlsif-net": {
+      "repoUrl": "https://github.com/754717731/h-deim-sar-detection/tree/hlsif-net-landslide",
+      "repoVisibility": "private",
+      "pushedCommitSha": "35544d52e6e94506e37ba6f9aa3a598be023c6da",
+      "trackedFileCount": 34,
+      "placementMode": "orphan-branch",
+      "branch": "hlsif-net-landslide"
+    },
+    "dhgan-mural": {
+      "repoUrl": "https://github.com/754717731/Line-Guided-Gated-Fourier-Cascade-and-Multi-Head-Attention-Network-for-Mural-Restoration",
+      "repoVisibility": "public",
+      "pushedCommitSha": "4c55ea2c6c35fa65f06bc2900fe7d188d0e08711",
+      "trackedFileCount": 2
+    },
+    "wubot": {
+      "repoUrl": "https://github.com/754717731/acelab-zynq-dma/tree/wubot-choreography-studio",
+      "repoVisibility": "public",
+      "pushedCommitSha": "11e01d20613b594f7645f6f1c339c1610aeefad4",
+      "trackedFileCount": 943,
+      "placementMode": "orphan-branch",
+      "branch": "wubot-choreography-studio"
+    }
+  }
+}
