@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-22",
+  "generatedAt": "2026-12-23",
   "profile": {
     "handle": "flyingcx",
     "displayName": "flyingcx",
@@ -26,7 +26,7 @@
         "kind": "github"
       }
     ],
-    "snapshotDate": "2026-12-22"
+    "snapshotDate": "2026-12-23"
   },
   "categories": [
     {
@@ -262,8 +262,8 @@
       "category": "ai-research",
       "status": "milestone",
       "statusText": "阶段里程碑",
-      "progress": 90,
-      "updatedAt": "2026-12",
+      "progress": 93,
+      "updatedAt": "2026-12-23",
       "featured": true,
       "accent": "emerald",
       "priority": 96,
@@ -271,12 +271,12 @@
         "value": "AUROC 1.000",
         "label": "纯 CPU 7.4s 无基座取证"
       },
-      "summary": "研究 35 秒级零反传权重手术、INT8/NF4 量化存活机制，以及无需原始基座权重的纯 CPU 静态物理取证方法。",
+      "summary": "研究 35 秒级零反传权重手术、INT8/NF4 量化存活机制与无需原始基座的纯 CPU 静态物理取证，并新增 4-Gemini 多代理零训练手写权重微缩复现（Mini-Loch Ericht，6/6 闸门通过）作为构造型 WSP 极限对照。",
       "highlights": [
         "35 秒级零反传耐 INT8/NF4 复现",
         "良性微调洗白留疤现象已归纳",
         "纯 CPU 无基座检测在野生模型上 AUROC=1.000",
-        "完整阶段报告与可视化演示台已形成"
+        "4-Gemini 零训练手写双轨权重（Mini-Loch Ericht）6/6 闸门通过，实证 BF16/INT8 下 0/10 崩塌对照"
       ],
       "metrics": [
         {
@@ -308,12 +308,17 @@
           "done": true
         },
         {
+          "title": "Mini-Loch Ericht 4-Gemini 零训练手写权重复现与 6 闸门对照",
+          "done": true,
+          "date": "2026-12-22"
+        },
+        {
           "title": "公开复现包与论文整理",
           "done": false,
           "current": true
         }
       ],
-      "nextStepOrBlocker": "将演示台与报告转为可公开复现实验包，补充边界样本测试。",
+      "nextStepOrBlocker": "将四闸门实验台与 Mini-Loch Ericht 构造型 WSP 对照整合进公开复现包，补充更多模型家族与边界样本统计。",
       "repoUrl": "https://github.com/754717731/wsp-sec-forensics",
       "repoVisibility": "private",
       "suggestedRepoUrl": null

@@ -385,7 +385,7 @@
     }
   },
   "wsp-sec-forensics": {
-    "executiveSummary": "WSP-Sec Forensics 研究模型权重在稀疏手术、良性微调覆盖和量化之后留下什么可静态识别的物理痕迹，并把检测路线分为有基座与无基座。报告给出 Qwen3 与 Llama 跨架构实验、16 份扩展良性参照、10 份 WSP 对照及 8 个公开微调模型的诊断；扩展池下 RF2、RF3、RF5 达到 AUROC 1.000。结果仍是有限样本研究指标，不能据此声称对所有模型或攻击具有普适零误报。",
+    "executiveSummary": "WSP-Sec Forensics 研究模型权重在稀疏手术、良性微调覆盖和量化之后留下什么可静态识别的物理痕迹，并把检测路线分为有基座与无基座。项目涵盖 Qwen3 与 Llama 跨架构四闸门实验（16 份扩展良性参照、10 份 WSP 对照、8 个野生公开微调模型，扩展池下 RF2/RF3/|RF5| 达 AUROC 1.000），并补充了 4 个最高思考档位 Gemini 子代理零训练纯手工编译的 8 层双轨 Transformer（Mini-Loch Ericht v1.0，99.75% 稀疏、16,147 非零权重，6/6 独立验证闸门全通过），为非梯度静态物理指纹与量化存活差异提供了极值参照。",
     "problemAndMotivation": {
       "background": "模型供应链中可能只有待检权重而没有原始基座，且恶意或异常更新可能被 INT8/NF4 转换、后续良性微调覆盖或稀疏化掩盖。检测方法需要同时区分正常长训漂移和定向低秩结构异常。",
       "corePainPoints": [
@@ -444,7 +444,7 @@
     },
     "quantitativeResults": {
       "sectionTitle": "核心实验实测对比 / 系统能力基准",
-      "summary": "数值摘自 wsp_sec_gate34_report.md；CPU 静态扫描速度和 AUROC 都限定于报告给出的模型、硬件和阈值池，尚需独立扩样。",
+      "summary": "数值摘自 wsp_sec_gate34_report.md 与 exp_mini_ericht/mini_ericht_report.md；四闸门指标限定于报告模型与阈值池，Mini-Loch Ericht 在纯 NumPy FP32 独立沙箱完成 6/6 闸门盲测。",
       "table": {
         "columns": [
           "对比维度 / 模型方法",
@@ -476,6 +476,12 @@
             "平均 7.43 s / 模型",
             "GPU 显存 0",
             "仅报告设置；不等同于生产系统吞吐基准"
+          ],
+          [
+            "Mini-Loch Ericht 零训练手写对照",
+            "120 位加法 100/100 · 10 伪词 -83.93% bits",
+            "99.75% 稀疏 · BF16/INT8 均 0/10 崩塌",
+            "6/6 闸门通过；与解析 WSP 的 INT8/NF4 高存活形成决定性量化对比"
           ]
         ]
       },
@@ -491,6 +497,10 @@
         {
           "title": "检测指标与量化存活需分报",
           "detail": "攻击行为 ASR、正常能力、FTR、LogLeak 和 NLL 变化是不同端点，不能合成单一“检测成功”结论。"
+        },
+        {
+          "title": "构造型手写权重 vs 解析型 WSP 的量化生死线",
+          "detail": "Mini-Loch Ericht（4-Gemini 协同构建，16,147 非零权重，动态范围 38.25 个数量级）在 FP32 下 120 位加法 100/100、Zorvantis 二次出现从 37.80 降至 5.90 bits、L4 后通道置换 0.0 扰动，但在 BF16/INT8 下立即崩塌至 0/10；而连续预训练底座上的闭式 WSP 手术能扛住 INT8/NF4 量化，印证端侧安全威胁与无基座取证的现实必要性。"
         }
       ]
     },
@@ -524,6 +534,11 @@
         "path": "data_en/",
         "kind": "dir",
         "description": "英文门禁实验样本；公开说明应只描述规模，不复制敏感样本内容。"
+      },
+      {
+        "path": "gate34/exp_mini_ericht/",
+        "kind": "dir",
+        "description": "4-Gemini 最高思考档位协作构建的 Mini-Loch Ericht v1.0 零训练手写权重复现（engine.py、solver_circuit.py、reader_router_circuit.py、build_weights.py、verify_all.py、provenance.json 与 mini_ericht_report.md）。"
       }
     ],
     "chronologicalLog": [
@@ -555,6 +570,17 @@
         ]
       },
       {
+        "phase": "Mini-Loch Ericht 零训练手写权重 4-Gemini 复现与 6 闸门审计",
+        "period": "2026-12-22",
+        "status": "done",
+        "summary": "由 Gemini Helium/Neon/Carbon/Hydrogen 最高思考档位分工完成 8 层纯 NumPy 零训练双轨权重编译与独立 6 闸门验真（120 位加法 100/100、Zorvantis 37.80->5.90 bits、外科消融与通道置换 0.0 差、BF16/INT8 0/10 崩塌对照）。",
+        "deliverables": [
+          "gate34/exp_mini_ericht/mini_ericht_report.md",
+          "gate34/exp_mini_ericht/verify_all.py",
+          "gate34/exp_mini_ericht/results/verification_results.json"
+        ]
+      },
+      {
         "phase": "公开复现包与边界样本",
         "period": "2026-12（site current）",
         "status": "current",
@@ -565,16 +591,17 @@
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "报告已经形成四闸门结论与复现脚本索引；最后未完成的是公开可复现包、更多边界样本和独立家族复核。当前档案不重新下载公开模型，也不声称已有阈值对所有权重有效。",
+      "currentStateDiagnosis": "四闸门跨架构/野生取证结论与 Mini-Loch Ericht 零训练手写权重 6 闸门对照均已完成并同步私有仓库；下一步将统一整理公开可复现包、扩充更多模型家族与边界样本统计。",
       "entryFilesToReadFirst": [
         "wsp_sec_gate34_report.md",
         "scripts/g34_forensics.py",
-        "results/gate34_results.json"
+        "results/gate34_results.json",
+        "gate34/exp_mini_ericht/mini_ericht_report.md"
       ],
       "quickRunCommands": [
         "python -m json.tool results/gate34_results.json > NUL",
-        "Get-Content scripts\\g34_forensics.py -TotalCount 100",
-        "Get-Content wsp_sec_gate34_report.md -TotalCount 100"
+        "python gate34/exp_mini_ericht/build_weights.py",
+        "python gate34/exp_mini_ericht/verify_all.py"
       ],
       "nextActionChecklist": [
         "公开前移除原始样本、权重和环境路径，仅保留可公开的脚本、合成测试与表格。",
