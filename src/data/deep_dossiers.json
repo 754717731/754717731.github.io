@@ -4060,5 +4060,197 @@
         "在 experiments/ 实现首个最小可复现基线并记录真实评测指标，完成后同步推送 GitHub 与更新本详情页。"
       ]
     }
+  },
+  "wsp-posttraining-green-rl": {
+    "executiveSummary": "本项目面向当前大厂主流的大模型后训练管线（SFT 冷启动 + GRPO 可验证强化学习 + 多周期持续迭代），构建了带 0.5 秒级实时 GPU 功耗积分（Wh / 焦耳）的四组真实业务基准测试，覆盖 Qwen3-4B-Instruct-2507 与 Qwen3-0.6B-Base。通过设置等范数缩放 LoRA、SFT 热启动、Mid-RL SFT 与全量数据回放等严密非 WSP 对照，实验不仅证明了 WSP 接入后训练可在多项指标实现准确率与能耗的双重跃升，还清晰界定了哪些能力属于 WSP 数学结构独有（保熵冷启动、无旧标注零空间持续合并、零反向传播秒级权重编程），以及哪些场景仍应交由 LoRA/GRPO 梯度训练完成。",
+    "problemAndMotivation": {
+      "background": "现代推理与专精大模型后训练普遍采用“SFT 冷启动 + GRPO 强化学习 + 周期性回放升级”范式，但正面临三大算力与能耗瓶颈：一是空白预训练基座经 SFT 强灌后策略熵骤降，严重压低后续 GRPO 探索上限；二是企业模型按周增量迭代时，直接 LoRA 会发生灾难性遗忘，而全量回放的训练电耗按周数呈 O(T^2) 平方级膨胀；三是冗长思维链在强化学习采样和线上推理阶段均带来巨额电费开销。",
+      "corePainPoints": [
+        "纯 SFT 热启动用交叉熵把概率质量压向单一标准答案，直接打崩策略 Shannon 熵（下降 78%），导致后续 GRPO 探索空间枯竭。",
+        "普通 LoRA 缺乏输入激活协方差零空间投影机制，单纯缩小或匹配更新范数无法保护历史业务能力，也无法阻止通用语言分布漂移。",
+        "此前研究多关注准确率而缺少真实 GPU 功耗（Wh）对比，且缺乏排除“单纯调小步长”混淆因素的严格对照实验。"
+      ],
+      "ourApproach": "以 @torch.no_grad() 逐层闭式线性求解（torch.linalg.solve）实现两类高价值 WSP 算子：一是逐层级联零空间编译器（用于 Base 秒级保熵点火与精简草稿内化）；二是单遍逐层 Learn-Then-Edit 零空间投影合并器（P = (Cn + gamma*Co + lam*I)^{-1}(Cn + lam*I)，单卡 9.7GB 显存即可完成 Qwen3-4B 全 36 层合并，无需旧任务标注）。"
+    },
+    "architecture": {
+      "overview": "统一实验内核 common_core.py 提供 0.5 秒独立线程 GPU 功耗电表（GPUPowerMeter）、可热切换纯 PyTorch LoRA、内存安全的单遍逐层 Learn-Then-Edit 投影器、逐层级联零空间 WSP 编译器及带逐步累计 Wh/Token 记录的 GRPO 引擎；四个实验脚本分别对应四个具体业务场景，全部输出标准化 JSON 与高分图表。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "0.5s 实时 GPU 电表与隔离运行核",
+          "detail": "common_core.py 锁定全部缓存边界并内置 nvidia-smi 功耗采样线程，精确积分每一训练/编辑/推理阶段的真实 Wh 与焦耳。"
+        },
+        {
+          "step": "02",
+          "title": "Exp 2（Qwen3-4B）四周企业代码助手持续升级",
+          "detail": "依次学习 PyTorch 算子 → NPU FP16 防溢出 → 企业 SQLite SQL → 金融业务 Python，对比直接 LoRA、等范数 LoRA、全量回放与 Learn-Then-Edit WSP。"
+        },
+        {
+          "step": "03",
+          "title": "Exp 3（0.6B-Base）与 Exp 1（4B）点火及精简草稿",
+          "detail": "Exp 3 验证空白基座 2 秒保熵点火驱动 80 步 GRPO（双随机种子）；Exp 1 在 Qwen3-4B 上对比冗长 CoT、禁步骤、SFT 精简与 WSP 精简的训练+推理双能耗 Pareto。"
+        },
+        {
+          "step": "04",
+          "title": "Exp 4（0.6B）RL 中期卡壳救急与边界探测",
+          "detail": "对比 120 步纯 GRPO、80 步 Mid-RL SFT 与 80 步 Mid-RL WSP，定量追踪零优势浪费步数、Shannon 熵复活与多层 raw 叠加的 OOD 边界。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "common_core.py",
+          "role": "核心引擎与电表",
+          "techDetail": "实现单遍逐层 Learn-Then-Edit（4B 显存峰值 <9.7GB、CPU 内存 <0.5GB）、@torch.no_grad() 级联 WSP 编译器、GRPO 训练环与 GPUPowerMeter。"
+        },
+        {
+          "name": "exp2_4b_continual.py",
+          "role": "4B 持续学习基准",
+          "techDetail": "包含 4 类可执行沙盒验证器（PyTorch 数值/FP16 NaN、SQLite 真实建表执行、金融 Python 单元测试）及 4 臂完整对照。"
+        },
+        {
+          "name": "exp3_base_coldstart.py",
+          "role": "Base 冷启动能量曲线",
+          "techDetail": "在 Qwen3-0.6B-Base 上执行双种子 80 步 GSM8K GRPO，输出 Energy-to-Target Wh 曲线、Pass@4、Shannon 熵与盲测通用遗忘指标。"
+        },
+        {
+          "name": "exp1_4b_think_prune.py & exp4_midrl_rescue.py",
+          "role": "精简推理与中期救急",
+          "techDetail": "分别评测 4B 数学辅导的训练+推理双电耗 Pareto，以及长程算子 RL 中期卡壳时 WSP 与 SFT 的保熵/记忆权衡。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "四组通宵实测完整数据（RTX 4060 Ti 16GB 真实 Wh）",
+      "summary": "所有数据均来自单卡实测 JSON，包含完整非 WSP 严格对照。其中 Exp 2 证明零空间几何而非范数缩放带来收益，Exp 3 证明保熵冷启动带来的 74% RL 节电与 +22.7pp 上限跃升，Exp 1 证明训练与推理双端节电，Exp 4 诚实记录原始级联 WSP 连续叠加的 OOD 边界。",
+      "table": {
+        "columns": [
+          "实验 / 业务场景（模型）",
+          "WSP 方案实测成绩",
+          "最强非 WSP 对照成绩",
+          "真实能耗与独特性结论"
+        ],
+        "rows": [
+          [
+            "Exp 2: 四周企业代码助手（Qwen3-4B）",
+            "Learn-Then-Edit: 81.6% Avg4, ΔNLL=+0.0005",
+            "全量回放 76.9% (13.88Wh) / 等范数 LoRA 74.4% (ΔNLL=-0.178)",
+            "零旧标注反超全量回放 +4.7pp、省电 28.2%（9.97Wh），且 355x 低于等范数 LoRA 漂移"
+          ],
+          [
+            "Exp 3: 空白基座数学冷启动（Qwen3-0.6B-Base, 2 seeds）",
+            "2s WSP→GRPO: 62.5% (Pass@4 85.4%, 熵 0.235)",
+            "SFT→GRPO: 39.8% (28.53Wh, 熵 0.082) / 纯 GRPO 11.7%",
+            "热启动省电 18.6x；16 步仅 7.42Wh（省电 74%）即超 SFT 全程，通用遗忘低 47x"
+          ],
+          [
+            "Exp 1: AI 数学辅导精简草稿（Qwen3-4B, 56 题）",
+            "11.5s WSP→GRPO: 53.6% (GSM 80.6%), 98 tok, 推 1.485Wh",
+            "冗长 CoT+GRPO 48.2% (33.85Wh, 推 3.748Wh) / SFT 55.4% (15.35Wh)",
+            "训练省电 73.0%（9.13Wh）、推理省电 60.4%；Step-0 仅 0.38Wh 即超冗长 GRPO 全程"
+          ],
+          [
+            "Exp 4: 算子 RL 中期卡壳救急（Qwen3-0.6B, 2 seeds）",
+            "1.8s Mid-WSP: 熵复活 2.4-2.9x, 零优势步 10.0%, ΔNLL=+0.0023",
+            "Std GRPO 120 步 31.2% (零优势 32.9%) / Mid-SFT RL24 79.2% (ΔNLL=+0.041)",
+            "单次急救省电 7.7x 且保熵极佳；但连续叠加 2 次 raw 补丁导致 OOD 回撤（明确工程边界）"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "WSP 不可替代的四大数学特性已获对照实证",
+          "detail": "(1) 空白基座保熵冷启动（3.37x 熵留存，破除 SFT 探索窒息）；(2) 无旧标注零空间正交合并（超越等范数 LoRA +7.2pp）；(3) 零反向传播秒级权重编程（4x–36x 提速与节电）；(4) 近零通用语言漂移的提示内化（ΔNLL 比 SFT 低 18x–355x）。"
+        },
+        {
+          "title": "明确 WSP 与 LoRA/GRPO 的黄金分工（混合架构最优）",
+          "detail": "WSP 负责 1 次性冷启动点火、提示词无感内化以及作为 Learn-Then-Edit 投影器净化 LoRA 增量；复杂多步推理探索与定点代码记忆仍应交由 GRPO/LoRA 梯度更新完成。"
+        },
+        {
+          "title": "单卡 4B 工程极限突破（单遍逐层零空间求解）",
+          "detail": "将 Learn-Then-Edit 重构为逐层单遍前向传播与秩 16 紧凑因子存储后，Qwen3-4B（9728x9728 down_proj）每轮 36 层投影仅需 27–32 秒、9.7GB 显存与 <0.5GB CPU 内存。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "scripts/common_core.py",
+        "kind": "file",
+        "description": "0.5s GPU 功耗电表、单遍逐层 Learn-Then-Edit 投影器、级联 WSP 编译器与通用 GRPO 框架。"
+      },
+      {
+        "path": "scripts/exp2_4b_continual.py",
+        "kind": "file",
+        "description": "Qwen3-4B 四周企业代码助手持续升级基准（含 SQLite 与金融 Python 沙盒验证器）。"
+      },
+      {
+        "path": "scripts/exp3_base_coldstart.py",
+        "kind": "file",
+        "description": "Qwen3-0.6B-Base 空白基座 GSM8K 双种子冷启动与 Energy-to-Target 实验。"
+      },
+      {
+        "path": "scripts/exp1_4b_think_prune.py",
+        "kind": "file",
+        "description": "Qwen3-4B 数学辅导精简草稿内化与训练/推理双能耗 Pareto 实验。"
+      },
+      {
+        "path": "scripts/exp4_midrl_rescue.py",
+        "kind": "file",
+        "description": "MiniKernel 算子长程 GRPO 中期卡壳救急（WSP vs Mid-RL SFT vs Std GRPO）。"
+      },
+      {
+        "path": "results/overnight_final_report.md",
+        "kind": "file",
+        "description": "完整专业实验技术报告、四实验原始数据汇总表与 WSP 独特性界定分析。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "前沿后训练与 WSP 调研 + MiniKernel 原型",
+        "period": "2026-12-22",
+        "status": "done",
+        "summary": "调研 2025–2026 OpenAI/Qwen/DeepSeek 后训练范式与最新 WSP 文献，完成 MiniKernel-0.6B 初始三方案及关思考公平复测。",
+        "deliverables": [
+          "MiniKernel A/B/C 与无思考模式公平对照"
+        ]
+      },
+      {
+        "phase": "四组通宵实测闭环（含 Qwen3-4B 与实测电表）",
+        "period": "2026-12-23",
+        "status": "done",
+        "summary": "攻克 4B 内存与显存瓶颈（单遍逐层 LTE 投影 + 秩 16 因子存储），跑完 4 组完整实验、4 张高清图表及完整报告。",
+        "deliverables": [
+          "results/exp1..4 JSON",
+          "results/charts/fig1..4.png",
+          "results/overnight_final_report.md"
+        ]
+      },
+      {
+        "phase": "多尺度扩展（7B/8B）与论文撰写",
+        "period": "2026-12（下一步）",
+        "status": "current",
+        "summary": "将 4B 验证成功的单遍 Learn-Then-Edit 与单次保熵 WSP 冷启动扩展至 7B/8B，并补齐多随机种子统计检验。",
+        "deliverables": [
+          "7B/8B 扩展实验与投稿初稿"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "四组核心实验已 100% 完成并落盘，所有原始 JSON、4 张高清 Pareto/能耗曲线图与完整专业报告均已验证无误。核心故事线清晰：WSP 在空白基座保熵冷启动、无旧标注持续升级与精简草稿内化三处实现准确率与能耗双赢，并诚实划定了连续叠加 raw 补丁的边界。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "results/overnight_final_report.md",
+        "scripts/common_core.py"
+      ],
+      "quickRunCommands": [
+        "python -u scripts/plot_and_report.py",
+        "python -u scripts/exp2_4b_continual.py",
+        "python -u scripts/exp3_base_coldstart.py"
+      ],
+      "nextActionChecklist": [
+        "在 Exp 1（Qwen3-4B）中微调 lam_m 以在 Step-0 保留更高策略熵，进一步释放后续 4B GRPO 在 MATH 难题上的涨幅。",
+        "将 Exp 2 扩展至 8–12 周持续技能流，绘制 O(T) 与 O(T^2) 实测电耗分叉曲线。",
+        "将 Exp 3 保熵冷启动复现到 Qwen3-4B-Base / 8B-Base，形成可直接投稿顶会的完整消融矩阵。"
+      ]
+    }
   }
 }

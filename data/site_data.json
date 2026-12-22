@@ -56,6 +56,79 @@
   ],
   "projects": [
     {
+      "id": "wsp-posttraining-green-rl",
+      "title": "WSP × Green LLM Post-Training",
+      "titleEn": "Weight-Space Programming for Energy-Efficient LLM Post-Training",
+      "subtitle": "面向大模型后训练（GRPO/持续升级）的权重空间编程性能与实测能耗基准",
+      "category": "ai-research",
+      "status": "milestone",
+      "statusText": "阶段里程碑",
+      "progress": 90,
+      "updatedAt": "2026-12-23",
+      "featured": true,
+      "accent": "emerald",
+      "priority": 97,
+      "summary": "在单卡 RTX 4060 Ti 16GB 上以 0.5 秒实测 GPU 功耗（Wh/J）构建 4 组贴近真实业务的对照实验（覆盖 Qwen3-4B 与 Qwen3-0.6B-Base），系统验证 WSP 接入现代大模型后训练的性能—能耗双重跃升，并用等范数 LoRA / SFT 严控对照界定 WSP 不可替代的能力边界。",
+      "highlights": [
+        "Qwen3-4B 四周持续升级：Learn-Then-Edit 零旧标注均分 81.6% 超越全量回放 76.9%，省电 28.2% 且遗忘 ΔNLL 仅 +0.0005",
+        "Qwen3-0.6B-Base 空白基座冷启动：2 秒 WSP→GRPO 达 62.5%（超 SFT→GRPO +22.7pp），16 步即用 26% 电量超越 SFT 全程",
+        "Qwen3-4B 数学辅导精简草稿：训练省电 73.0%、推理省电 60.4%、盲测准确率反超冗长思维链 +5.4pp",
+        "实验四诚实揭示工程边界：原始级联 WSP 适合一次性冷启动/保熵，连续叠加多层 raw 补丁会导致 OOD 回撤"
+      ],
+      "metrics": [
+        {
+          "label": "4B 持续升级均分",
+          "value": "81.6% (+4.7pp)"
+        },
+        {
+          "label": "Base 冷启动 GRPO",
+          "value": "62.5% (+22.7pp)"
+        },
+        {
+          "label": "4B 训练/推理节电",
+          "value": "-73.0% / -60.4%"
+        }
+      ],
+      "techStack": [
+        "PyTorch",
+        "Qwen3-4B",
+        "GRPO",
+        "Weight-Space Programming",
+        "LoRA",
+        "NVML Power Telemetry"
+      ],
+      "milestones": [
+        {
+          "title": "2025–2026 前沿后训练与 WSP 文献版图调研",
+          "done": true,
+          "date": "2026-12-22"
+        },
+        {
+          "title": "MiniKernel-0.6B A/B/C 及关思考公平复测验证",
+          "done": true,
+          "date": "2026-12-22"
+        },
+        {
+          "title": "四组通宵实测（含 Qwen3-4B 与 0.5s 真实 Wh 电表）全部闭环",
+          "done": true,
+          "date": "2026-12-23"
+        },
+        {
+          "title": "7B/8B 扩展验证与论文稿整理",
+          "done": false,
+          "current": true
+        }
+      ],
+      "nextStepOrBlocker": "已沉淀完整 4 组实验 JSON、4 张高清 Pareto/能耗曲线图及 WSP 独特性界定报告；下一步计划将 Learn-Then-Edit 与单次 WSP 冷启动扩展至 7B/8B 模型及多随机种子显著性检验。",
+      "repoUrl": "https://github.com/754717731/astra-wsp-survey/tree/wsp-posttraining-green-rl",
+      "repoVisibility": "private",
+      "suggestedRepoUrl": null,
+      "heroMetric": {
+        "value": "+22.7pp / -73% Wh",
+        "label": "冷启动涨幅与 4B 训练节电"
+      }
+    },
+    {
       "id": "astronomy-research",
       "title": "天文学与智能观测探索",
       "titleEn": "Astronomy & Astrophysics AI Research",
