@@ -1,12 +1,12 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-21",
+  "generatedAt": "2026-12-22",
   "profile": {
     "handle": "flyingcx",
     "displayName": "flyingcx",
     "title": "AI Security · Weight-Space Programming · Computer Vision · Multi-Agent Infra",
     "headline": "在权重空间与系统边界，构建可审计的智能工程。",
-    "subheadline": "聚焦 AI 安全、大模型权重空间编程（WSP）、遥感视觉检测与多智能体基础设施。这里收录了 20 个真实项目——包含实时完成度、核心实验指标、里程碑轨迹，以及每一个暂停项目的重启坐标。",
+    "subheadline": "聚焦 AI 安全、大模型权重空间编程（WSP）、遥感视觉检测与多智能体基础设施。这里收录了 21 个真实项目——包含实时完成度、核心实验指标、里程碑轨迹，以及每一个暂停项目的重启坐标。",
     "affiliation": "AI Security & Intelligent Systems Researcher",
     "location": "Shanghai · UTC+8",
     "availability": "持续探索与迭代中",
@@ -26,7 +26,7 @@
         "kind": "github"
       }
     ],
-    "snapshotDate": "2026-12-21"
+    "snapshotDate": "2026-12-22"
   },
   "categories": [
     {
@@ -55,6 +55,71 @@
     }
   ],
   "projects": [
+    {
+      "id": "astronomy-research",
+      "title": "天文学与智能观测探索",
+      "titleEn": "Astronomy & Astrophysics AI Research",
+      "subtitle": "面向巡天光谱、光变时序与深空图像的零系统盘天文 AI 科研基座",
+      "category": "ai-research",
+      "status": "active",
+      "statusText": "进行中",
+      "progress": 10,
+      "updatedAt": "2026-12",
+      "featured": false,
+      "accent": "indigo",
+      "priority": 78,
+      "summary": "新建的天文学与人工智能交叉科研工作区，现已完成立项启动与标准化零系统盘天文计算基座搭建（涵盖 Astropy/HF/PyTorch 缓存隔离、巡天数据字典与文献实验四层目录骨架），正准备开展首轮文献调研与首个公开巡天数据集选型。",
+      "highlights": [
+        "14 项 ML 与 Astropy 缓存路径全隔离自检 PASS",
+        "literature / datasets_meta / experiments / notes 四层科研骨架就绪",
+        "预置 SDSS / Gaia / LAMOST / ZTF / JWST 巡天数据索引与防大文件入库规则",
+        "已接入 Private GitHub 仓库与个人网站自动闭环同步规范"
+      ],
+      "metrics": [
+        {
+          "label": "隔离路径自检",
+          "value": "14 / 14 PASS"
+        },
+        {
+          "label": "基座交付物",
+          "value": "9 文件就绪"
+        },
+        {
+          "label": "当前阶段",
+          "value": "立项启动"
+        }
+      ],
+      "techStack": [
+        "Python",
+        "Astropy",
+        "PyTorch",
+        "Astronomy AI"
+      ],
+      "milestones": [
+        {
+          "title": "标准化目录骨架与零系统盘引导模块自检通过",
+          "done": true,
+          "date": "2026-12-22"
+        },
+        {
+          "title": "天文观测 AI 文献精读与首个公开巡天数据集选定",
+          "done": false,
+          "current": true
+        },
+        {
+          "title": "首个可复现基线实验与评测指标闭环",
+          "done": false
+        }
+      ],
+      "nextStepOrBlocker": "开展首轮天文观测 AI 文献调研（光谱分类、光变曲线时序与巡天图像去噪），锁定首个公开巡天数据集并构建最小可复现基线。",
+      "repoUrl": "https://github.com/754717731/astronomy-research",
+      "repoVisibility": "private",
+      "suggestedRepoUrl": null,
+      "heroMetric": {
+        "value": "14 / 14",
+        "label": "缓存隔离路径自检 PASS"
+      }
+    },
     {
       "id": "wsp-brain-map",
       "title": "WSP Brain Map",

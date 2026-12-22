@@ -3828,5 +3828,210 @@
         "如果恢复硬件验证，先在安全场地逐项加载 A/B 文件并记录控制器回执。"
       ]
     }
+  },
+  "astronomy-research": {
+    "executiveSummary": "天文学与智能观测探索（astronomy-research）是一个新建的独立天文 AI 科研工作区，当前处于立项启动阶段（进度 10%），尚未运行任何模型训练或评测实验。本阶段已交付标准化四层科研目录骨架、防 FITS/HDF5/权重污染的 .gitignore 规则、面向多 Agent 协作的 AGENTS.md，以及通过 14 项环境变量与写入自检的零系统盘引导模块 src/runtime_bootstrap.py（显式隔离 Astropy、HuggingFace、PyTorch、Matplotlib 与临时目录缓存）。下一阶段将推进文献精读与公开巡天数据选型，再建立首个可复现基线。",
+    "problemAndMotivation": {
+      "background": "现代天文巡天（如 SDSS、Gaia、LAMOST、ZTF、JWST）产生了海量的多波段图像、一维光谱与不规则采样光变曲线数据。将深度学习与基础模型引入天文数据分析时，既需要严谨的物理口径与可复现实验组织，也面临 FITS 原始数据与天文工具链缓存体量庞大、容易污染系统盘和 Git 仓库的工程痛点。",
+      "corePainPoints": [
+        "Astropy / Astroquery、HuggingFace、PyTorch 与 Matplotlib 默认将缓存与配置写入系统盘用户目录，长时间下载巡天星表或模型极易占满系统盘。",
+        "FITS/HDF5/NPZ 观测文件与模型权重体积巨大，若缺少前置忽略与目录分层约定，容易误提交至 Git 仓库导致同步受阻。",
+        "天文 AI 任务横跨光谱、光变时序、深空成像与多模态对齐，立项初期需要清晰分离文献调研、数据集元数据字典、实验脚本与阶段构思，避免研究脉络发散。"
+      ],
+      "ourApproach": "先筑基座、再做课题：在开展具体实验前，率先建立统一入口模块 src/runtime_bootstrap.py 实现 14 项缓存/临时路径全隔离与命令行一键自检，配合 literature / datasets_meta / experiments / notes 四层结构与 AGENTS.md 协作规范，确保后续每一轮文献调研、数据接入与实验复现均可审计、可复现且自动同步线上档案。"
+    },
+    "architecture": {
+      "overview": "当前工作区架构聚焦于可复现科研基础设施层：以 runtime_bootstrap.py 作为全部 Python 脚本的首行运行边界，隔离本地缓存（_hf_cache、_astro_cache、_tmp_cache）与原始大文件（data/raw/），通过四层目录承载研究资产，并经由 AGENTS.md 约束 GitHub 私有仓库与个人网站的双端同步闭环。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "零系统盘环境引导与自检",
+          "detail": "导入 src.runtime_bootstrap 自动禁用字节码写入，创建本地 _hf_cache / _astro_cache / _tmp_cache 并绑定 14 项缓存环境变量与 tempfile.tempdir，支持命令行执行写入探针自检。"
+        },
+        {
+          "step": "02",
+          "title": "文献调研与选题收敛（待开展）",
+          "detail": "在 literature/ 梳理光谱分类、光变曲线时序建模、巡天图像去噪/检测与多模态天文基础模型文献，并在 notes/ 沉淀可证伪研究假设。"
+        },
+        {
+          "step": "03",
+          "title": "公开巡天数据字典与本地隔离接入（待开展）",
+          "detail": "在 datasets_meta/ 维护选定巡天数据集（如 SDSS/Gaia/LAMOST/ZTF/JWST）的版本、坐标参考系与切分说明，原始 FITS 文件仅落盘本地 data/raw/。"
+        },
+        {
+          "step": "04",
+          "title": "最小可复现基线与双端同步（待开展）",
+          "detail": "在 experiments/ 编写可复现基线与评测脚本，保存轻量脱敏汇总指标，并按 AGENTS.md 推送私有仓库与同步更新个人网站档案。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "src/runtime_bootstrap.py",
+          "role": "零系统盘缓存隔离与自检引导模块",
+          "techDetail": "设置 sys.dont_write_bytecode=True，统一重定向 HF_HOME、TORCH_HOME、TRITON_CACHE_DIR、ASTROPY_CACHE_DIR、ASTROPY_CONFIG_DIR、MPLCONFIGDIR 与 TMP/TEMP/TMPDIR 共 14 项路径，并提供一键自检 CLI。"
+        },
+        {
+          "name": ".gitignore 大文件与隐私护栏",
+          "role": "隔离缓存、天文原始文件与模型权重",
+          "techDetail": "显式忽略 _hf_cache/、_astro_cache/、_tmp_cache/、data/raw/、*.fits/*.fit/*.fz/*.hdf5/*.h5/*.npz/*.pt/*.pth/*.safetensors、.env 与 logs/*.log。"
+        },
+        {
+          "name": "四层科研目录骨架",
+          "role": "literature / datasets_meta / experiments / notes 职责隔离",
+          "techDetail": "明确划分文献阅读笔记、巡天数据集字段字典、实验评测脚本与课题灵感里程碑，各目录均内置规范说明文档。"
+        },
+        {
+          "name": "AGENTS.md 协作闭环规范",
+          "role": "多 Agent 工程约束与同步清单",
+          "techDetail": "规定脚本首行导入 bootstrap、大文件与凭据脱敏红线、以及每次阶段推进后的 GitHub 私有仓库推送与个人网站同步校验流程。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "基础设施核验状态与拟探索方向（立项基座阶段）",
+      "summary": "本项目处于立项与基座就绪阶段（10%），尚未开展任何模型训练或天文数据集评测，以下仅客观记录已通过实测的工程基座核验项及后续拟探索科研方向，不包含任何虚构实验数值。",
+      "table": {
+        "columns": [
+          "模块 / 探索方向",
+          "当前状态",
+          "已核验事实 / 拟定口径",
+          "阶段说明"
+        ],
+        "rows": [
+          [
+            "零系统盘环境引导（src/runtime_bootstrap.py）",
+            "已实测 PASS",
+            "14/14 缓存与临时路径隔离；字节码禁用与临时写入探针通过",
+            "含 ASTROPY_CACHE_DIR / ASTROPY_CONFIG_DIR 专项隔离"
+          ],
+          [
+            "仓库骨架与脱敏护栏（.gitignore / AGENTS.md）",
+            "已就绪并入库",
+            "9 个初始文件已推送至 Private 仓库",
+            "默认拦截 FITS/HDF5/权重/.env 与本地缓存目录"
+          ],
+          [
+            "巡天光谱与光变时序分析（拟探索方向）",
+            "待调研（未跑实验）",
+            "拟评估 LAMOST / SDSS 光谱分类与 ZTF 光变曲线建模",
+            "待完成首轮文献精读后锁定单一主线与基准口径"
+          ],
+          [
+            "深空巡天图像分析与多模态表征（拟探索方向）",
+            "待调研（未跑实验）",
+            "拟评估星系形态分类、低信噪比去噪及跨模态对齐",
+            "将根据首个公开小样本子集的可复现成本决定优先级"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "Astropy 缓存显式隔离已落地",
+          "detail": "除常规 HuggingFace/PyTorch/Matplotlib/Temp 变量外，引导模块专门重定向了 ASTROPY_CACHE_DIR 与 ASTROPY_CONFIG_DIR，避免天文工具链默认回落至系统盘用户目录。"
+        },
+        {
+          "title": "严守零虚构口径",
+          "detail": "当前无任何已跑通的模型精度或消融实验数据；后续只有真实运行并落盘日志的实验结果才会进入本页对比表。"
+        },
+        {
+          "title": "开箱即用的双端同步链路",
+          "detail": "工作区从首个 commit 起即打通 Private GitHub 仓库与个人网站详情页，保证后续每一轮里程碑演进均可追踪。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "src/runtime_bootstrap.py",
+        "kind": "file",
+        "description": "核心零系统盘运行引导与 14 项路径自检入口（覆盖 HF/PyTorch/Astropy/Temp）。"
+      },
+      {
+        "path": "AGENTS.md",
+        "kind": "file",
+        "description": "面向多 Agent 的工作区铁律：首行 bootstrap 导入、大文件/凭据红线与双端同步指令。"
+      },
+      {
+        "path": "README.md",
+        "kind": "file",
+        "description": "工作区定位、目录结构总览、自检命令与线上档案联动说明。"
+      },
+      {
+        "path": ".gitignore",
+        "kind": "file",
+        "description": "忽略本地缓存目录、data/raw/、FITS/HDF5/模型权重、.env 与运行日志。"
+      },
+      {
+        "path": "literature/README.md",
+        "kind": "file",
+        "description": "天体物理与天文观测 AI 文献调研及精读归档规范。"
+      },
+      {
+        "path": "datasets_meta/README.md",
+        "kind": "file",
+        "description": "SDSS/Gaia/LAMOST/ZTF/JWST 巡天数据源索引、字段字典与本地存储规范。"
+      },
+      {
+        "path": "experiments/README.md",
+        "kind": "file",
+        "description": "实验脚本、基线复现、无字节码启动与指标追溯规范。"
+      },
+      {
+        "path": "notes/README.md",
+        "kind": "file",
+        "description": "课题 Idea Backlog、会议纪要与里程碑复盘区。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "立项与零系统盘科研基座初始化",
+        "period": "2026-12",
+        "status": "done",
+        "summary": "搭建四层目录骨架、编写并实测通过 14 项缓存隔离引导模块，完成 Private 仓库首次推送与个人网站深度档案注册。",
+        "deliverables": [
+          "src/runtime_bootstrap.py",
+          "AGENTS.md & README.md",
+          "literature / datasets_meta / experiments / notes skeletons"
+        ]
+      },
+      {
+        "phase": "首轮文献调研与公开巡天数据集选定",
+        "period": "2026-12（进行中）",
+        "status": "current",
+        "summary": "围绕光谱分类、光变曲线时序与巡天图像智能分析开展核心论文精读，选定首个轻量公开巡天数据集并补齐字段字典。",
+        "deliverables": [
+          "literature 首批精读笔记（待补）",
+          "datasets_meta 首个数据集 Schema（待补）"
+        ]
+      },
+      {
+        "phase": "首个最小可复现基线实验闭环",
+        "period": "待定",
+        "status": "todo",
+        "summary": "在选定数据集上建立可复现预处理、基线模型与统一评测脚本，记录真实基准指标。",
+        "deliverables": [
+          "experiments 最小基线脚本与评测汇总（待建）"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "项目刚完成立项与标准化工程基座搭建（10%），环境隔离自检已 PASS，尚未下载原始天文数据或启动具体模型实验。可随时直接从文献调研与数据集选型切入。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "AGENTS.md",
+        "src/runtime_bootstrap.py",
+        "datasets_meta/README.md"
+      ],
+      "quickRunCommands": [
+        "python -B src/runtime_bootstrap.py",
+        "python -B -c \"import src.runtime_bootstrap as rb; print('ISOLATED_PATHS:', len(rb.CONFIGURED_PATHS))\"",
+        "git status --short"
+      ],
+      "nextActionChecklist": [
+        "运行 python -B src/runtime_bootstrap.py 确认 14 项缓存隔离路径均为 PASS。",
+        "在 literature/ 中完成 5–10 篇天文 AI 代表文献精读，对比光谱分类、光变时序与巡天图像检测三条主线的切入点。",
+        "选定首个具体公开天文数据集（如 SDSS/LAMOST 光谱或 ZTF 光变子集），在 datasets_meta/ 编写字段字典并在本地 data/raw/ 完成小样本验证。",
+        "在 experiments/ 实现首个最小可复现基线并记录真实评测指标，完成后同步推送 GitHub 与更新本详情页。"
+      ]
+    }
   }
 }

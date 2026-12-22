@@ -295,7 +295,7 @@ export const SpotlightSearch: React.FC<SpotlightSearchProps> = ({
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="跨 20 个项目实时检索：项目名、技术栈、指标数值、代码路径或卡点…"
+                placeholder={`跨 ${projects.length} 个项目实时检索：项目名、技术栈、指标数值、代码路径或卡点…`}
                 className="flex-1 bg-transparent text-[15px] text-apple-ink placeholder:text-apple-inkTertiary focus:outline-none dark:text-apple-darkInk"
               />
               {query && (
