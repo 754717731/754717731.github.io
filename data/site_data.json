@@ -56,6 +56,73 @@
   ],
   "projects": [
     {
+      "id": "wsp-arch-arena",
+      "title": "WSP-Arch-Arena",
+      "titleEn": "Programmable-by-Design Post-Transformer Architecture Arena",
+      "subtitle": "面向秒级刻录、精准遗忘与抗压缩硬规矩的后 Transformer 原生架构同台擂台赛",
+      "category": "ai-research",
+      "status": "milestone",
+      "statusText": "阶段里程碑",
+      "progress": 75,
+      "updatedAt": "2026-12-23",
+      "featured": true,
+      "accent": "indigo",
+      "priority": 99,
+      "summary": "为破解标准 Transformer 单一残差流串台与稠密 MLP 叠加污染难题，构建严格同参数（18M）、同语料（WikiText-103 41M tokens）与同款编码代理控变量的真实顶会基准擂台（WikiText-103 / BLiMP / CounterFact / TOFU / BBH + 全机 INT8），系统评测 TriBus-Net、Locker-SSM、Burner-FWP 与 Board-Net 四种原生可编程新架构并跑出完整五强总榜。",
+      "highlights": [
+        "严格同参数 18M + 同款 Gemini Neon 最高思考档位控变量实现 4 种新架构",
+        "CounterFact 200 真实改写泛化最高 96.5%（LoRA 仅 63.5%）、邻居防串台零崩塌",
+        "TOFU 官方机器遗忘 0.001s 精确复原基线，WT103 ΔPPL=0.000（LoRA 爆涨 +654.7）",
+        "Board-Net 抗 INT8 纯 WSP 硬规则芯片全机 INT8 下 BBH 750 题与超长加法 100%"
+      ],
+      "metrics": [
+        {
+          "label": "CF-200 改写泛化",
+          "value": "96.5% vs 63.5%"
+        },
+        {
+          "label": "TOFU 遗忘 ΔPPL",
+          "value": "0.000 vs +654.7"
+        },
+        {
+          "label": "INT8 硬规则/加法",
+          "value": "100% (Board-Net)"
+        }
+      ],
+      "techStack": [
+        "PyTorch",
+        "Post-Transformer",
+        "SSM",
+        "Fast Weights",
+        "Weight-Space Programming"
+      ],
+      "milestones": [
+        {
+          "title": "五大真实顶会公开基准接入与 0 号 Transformer+LoRA 建标",
+          "done": true,
+          "date": "2026-12-23"
+        },
+        {
+          "title": "同款控变量 4 种后 Transformer 新架构全量 6 关真题完赛出榜",
+          "done": true,
+          "date": "2026-12-23"
+        },
+        {
+          "title": "WSP-Hybrid v2 杂交架构设计与 100M+ 尺度多种子扩展验证",
+          "done": false,
+          "current": true
+        }
+      ],
+      "nextStepOrBlocker": "基于五强真题榜单构建融合 Board-Net 异构主板、Burner-FWP 内置刻录机与 Locker-SSM 递归层的 WSP-Hybrid v2 架构，并在 100M+ 规模与 3 随机种子上完成顶会投稿级复核。",
+      "repoUrl": "https://github.com/754717731/wsp-arch-arena",
+      "repoVisibility": "private",
+      "suggestedRepoUrl": null,
+      "heroMetric": {
+        "value": "0.08s / Δ0.001",
+        "label": "零反传刻录与零遗忘突破"
+      }
+    },
+    {
       "id": "wsp-posttraining-green-rl",
       "title": "WSP × Green LLM Post-Training",
       "titleEn": "Weight-Space Programming for Energy-Efficient LLM Post-Training",
