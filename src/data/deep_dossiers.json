@@ -4254,18 +4254,10 @@
     }
   },
   "wsp-arch-arena": {
-    "executiveSummary": "WSP-Arch-Arena 经历两阶段递进验证：（1）18M 五强擂台赛在严格同参数（18M）、同语料（40.96M tokens）与同款最高思考档位编码代理控变量下，将 TriBus-Net、Locker-SSM、Burner-FWP、Board-Net 与传统 Transformer+LoRA 置于 6 大真实顶会基准对决；（2）基于 18M 洞察主动摒弃多模块缝合复杂度，提炼出仅含三大匀质 GPU 原生部件的 1 亿参数极简双速自编译架构 EngramNet-100M（100.01M 参数，内置 BurnerHead 神经权重编译器 + L5→L8→L11 隐态多跳中继卡槽），与 StdTrans-100M-LoRA（100.34M）在单卡 RTX 4060 Ti 上同跑 4,000 步（65.54M tokens）并扩展至 7 大真实公开顶会基准（新增普林斯顿 MQuAKE-CF-3k-v2）。实测证明：18M 阶段存在的“可编程语法税”在 100M 尺度彻底归零（BLiMP 69.56% > 69.44%、Val PPL 18.39 < 18.47、BBH 51.47% > 49.47% 且预训练快 10.9%），同时在知识刻录、千条压测、毫秒级零损伤遗忘、全机 INT8 存活及 MQuAKE 2跳/3跳多跳推理与联锁遗忘上以压倒性优势领先传统 LoRA。",
-    "problemAndMotivation": {
-      "background": "标准 Transformer 将语法、常识、动态事实混叠在同一残差流与稠密 MLP 中，传统 LoRA 改写与梯度反训机器遗忘在 18M 与 100M 尺度下均呈现严重的邻域串台、灾难性遗忘与多跳组合失灵；而过度复杂的异构多芯片缝合又会破坏 GPU 规模化扩展性。",
-      "corePainPoints": [
-        "即便放大 5.5 倍至 1 亿参数，传统 StdTrans-100M-LoRA 依然无法自愈：CounterFact-200 邻域防串台 NS 跌至 30.8%，TOFU 遗忘更把维基百科困惑度烧毁 +812.75 且残留 +12.3pp 隐私泄漏。",
-        "在普林斯顿 MQuAKE-CF-3k-v2 真题中，仅向模型刻录拆散的 1-Hop 单跳事实后，StdTrans-100M-LoRA 的 2-Hop/3-Hop 组合问答仅停留在 64.5%/61.0%，且删掉首跳后无法撤销多跳结论（Forget-50 仍高达 61.3%）。",
-        "18M 阶段四位新架构都需让渡 ~20% 参数给动态记忆，引发 -3.6%～-5.7% 的 BLiMP 语法税，亟需实证在 100M 尺度下该语法税是否随规模自然摊薄归零。"
-      ],
-      "ourApproach": "剔除高复杂度异构缝合，回归极简双速范式（EngramNet-100M：88.1% 匀质 GQA+SwiGLU 慢主干 + 3.9% 内置神经编译器 BurnerHead + 8.0% 双库快权重磁带），并首创中后层 L5→L8→L11 纯张量隐态多跳中继，在 AST 零外挂审计与 100% 全机无豁免 INT8 量化下与 100M 标准 Transformer+LoRA 正面对决。"
-    },
+    "executiveSummary": "WSP-Arch-Arena 现已完成从原生架构设计到真实开源大模型热插拔的四阶段科研闭环：（1）18M 五强擂台赛锁定 Burner-FWP 路线；（2）1 亿参数从头预训练的 EngramNet-100M 验证 100M 尺度语法税归零（BLiMP 69.56% > 69.44%）与快-快 MQuAKE 多跳（2跳 91.3% / 3跳 95.3%）；（3）提出 EngramNet v2 双库外部记忆模块，在不改动主干任何一字节的前提下嫁接至冻结的 Qwen3-0.6B-Base 与 Qwen3-4B-Instruct-2507，在零 MQuAKE 训练数据条件下实现快→慢混合多跳（4B 3 种子 Q-Acc 68.4%±1.5%、全量 n=240 自由生成 41.3%±1.8%，远超三种配置 LoRA 的 6.7–8.3%）与 CF-200 调和分 S=91.2%±0.2%；（4）主动引入 AGY Claude Opus 5.5 双轮对抗审稿，完成去夸大修正、五组 RAG/真 Oracle 公平对照、Bank A/B 手术式归因与 12,800 参数 5-Token 软覆盖前缀消融，并系统对比了本人历史 10 个直接 WSP 改写 Qwen3 的项目，最终获评 PASS WITH MINOR NOTES。",
+    "problemAndMotivation": "传统直接权重空间编程（Direct WSP）在 Qwen3 上虽擅长 RL 熵点火、BF16 死锁救援与单概念隐蔽注入，但在多条动态事实编辑时面临 W0 被改写（留下 +19.81σ 取证痕迹）、多领域叠加串扰（Dual-L4 Peak CKA 0.984）与难以 O(1) 精准卸载的问题；而常规 LoRA 在批量事实更新中则陷入严重的可塑性-局部性两难（CF-200 局部性 NS 跌至 24–35%，且 MQuAKE 自由生成仅 6.7–8.3%）。本研究聚焦于：能否在保持冻结预训练大模型 W0 100% 字节级不可变的前提下，通过极轻量外部双库记忆与纯张量前向路由，同时解决零反传知识写入、快→慢混合多跳组合与毫秒级级联卸载，并以最严苛的公平对照与审稿标准厘清其真实机制与能力边界。",
     "architecture": {
-      "overview": "EngramNet-100M（100,008,611 有效参数，严格落入 [94M, 106M] 预算并 100% 参与全机对称 INT8 量化）采用三部件极简设计：12 层 Pre-Norm RoPE GQA（12Q/4KV, d=768, d_ff=2048）SwiGLU 慢主干（88.10M）负责流利语言与推理；内置 BurnerHead（3.91M）仅在共享预训练流上以分离梯度方式元训练，实现零反向传播前向自编译；Bank A（5,632 槽位精确语境磁带）与 Bank B（2,304 槽位实体与多跳中继磁带，7.997M）在 Layer 5 → Layer 8 → Layer 11 执行纯张量隐态多跳接力与拓扑深度终止。",
+      "overview": "EngramNet v2 在完全冻结的 Qwen3 主干上挂载两套位于 register_buffer 的外部记忆库与轻量编译器 BurnerHeadV2（4B 上 16.18M 可训练参数 = 0.402%）：Bank A 为类似 GRACE 的末层隐藏态/词法相位精准查表码本，负责精确 1 跳和 TOFU 烧录-卸载探针；Bank B 为基于多尺度因果跨度编码器（scales 1..6）的嵌入空间软记忆前缀总线（IKE / Soft-Prompt 机制族），在前向推理中纯张量检索并拼接 5-Token 元训练覆盖前缀与 r_slots 事实向量。机制探针实证：在 <=16 token 的短事实上（覆盖 93.8% MQuAKE 与几乎全部 CF-200），Bank B 保持 100% 最近邻可逆的轻度微调词嵌入；更关键的消融表明，仅元训练 5 个前缀向量（12,800 参数 = 4B 的 0.0003%）配合随机初始化路由即可在短事实上复现 Bank B 的主要多跳与编辑收益；超过 r_slots 时则退化为有损分段线性重采样。",
       "pipelineSteps": [
         {
           "step": "01",
@@ -4309,11 +4301,29 @@
           "role": "覆盖 WikiText-103、BLiMP、CounterFact、TOFU、CF-1000、BBH+INT8 与 MQuAKE",
           "techDetail": "强制执行 [94M, 106M] 预算、AST 纯张量审计与 100% 无豁免对称 INT8 量化验证。"
         }
+      ],
+      "modules": [
+        {
+          "name": "Frozen Slow Backbone (Qwen3-0.6B / 4B)",
+          "role": "100% 冻结慢主干，提供预训练世界常识完成 Hop-2/3 隐式推理，全量 8.04GB/1.19GB 逐字节 SHA-256 校验在初始/写入/卸载/W8A16 恢复四节点完全一致。"
+        },
+        {
+          "name": "Bank A Exact Context Logit Codebook",
+          "role": "类似 GRACE 的末层隐藏态 + 傅里叶词法相位码本，通过共享 lm_head 注入目标 token logit；单独使用时 CF-200 ES=98.5% 但 PS=16.2%（S=35.7%），主要贡献精确查找补齐与 TOFU 探针 O(1) 卸载。"
+        },
+        {
+          "name": "Bank B Span-Routed Soft-Engram Prefix Bus",
+          "role": "多尺度因果跨度纯张量路由 + 5-Token 元训练覆盖前缀 + 恒等锚定事实槽位；单独使用即驱动 4B CF-200 S=90.2% 与全部 Fast→Slow 多跳收益，且 5-Token SoftPrompt-Only（12.8k 参数）在短事实上即达 Q-Acc 68.1% / Gen 42.9% / CF 90.3%。"
+        },
+        {
+          "name": "Experimental MidBridgeRouter (Documented Open Boundary)",
+          "role": "面向 Slow→Fast 的中层隐式桥接路由原型；在 WikiText-TRAIN 标定安全阈值下（tau_mid=0.78）当前测试集未触发（真桥接余弦均值 0.3204），已如实标注为实验性开放边界。"
+        }
       ]
     },
     "quantitativeResults": {
       "sectionTitle": "100M 巅峰对决（7 大真实公开顶会基准，单卡 4060 Ti，4,000 步 / 65.54M Tokens）",
-      "summary": "在 1 亿参数同预算下，EngramNet-100M 不仅彻底抹平了 18M 阶段的语言语法税（在 Val PPL、BLiMP-12k、BBH 与训练吞吐四项上全面反超 StdTrans-100M），而且在 CounterFact 改写/防串台、零遗忘、TOFU 毫秒级遗忘、千条压测、全机 INT8 与普林斯顿 MQuAKE 2-Hop/3-Hop 多跳推理及联锁遗忘上呈现数量级优势。",
+      "summary": "所有核心数据均来自单卡 RTX 4060 Ti 实测原始 JSON，经 AGY Claude Opus 5.5 逐项核对约 190 个数字（零造假），并补齐全量 n=240/200 Wilson 95% 置信区间、精确配对 McNemar 检验及 3 随机种子均值与标准差。",
       "table": {
         "columns": [
           "选手架构（参数量）",
@@ -4356,113 +4366,132 @@
       },
       "keyFindings": [
         {
-          "title": "非对称缩放律：18M 语法税在 100M 彻底归零，而传统 LoRA 缺陷随放大反而恶化",
-          "detail": "因为 BurnerHead（3.91M）与磁带库（8.00M）近似亚线性增长，100M 时 EngramNet 慢主干占比升至 88.1%，BLiMP 从 60.95% 暴涨 +8.61pp 至 69.56% 反超基线；相反 StdTrans-LoRA 放大到 100M 后 CF-200 NS 反而跌至 30.8%，TOFU 遗忘损伤从 +654.7 恶化至 +812.8 PPL。"
+          "title": "对等控变量揭示真相：元训练修复有害覆盖前缀，极简 12.8k 软前缀即可复现核心收益",
+          "detail": "直接把字面 'Override old fact:' 给 4B RAG 会使其暴跌至 59.0% / Gen 25.4% / CF 57.5%；经 CF-Train 元训练后显著提升 +13.75pp Gen (p=9e-6) 并与 Teacher-RAG 持平；更关键的是，仅训练 5 个连续前缀向量（12,800 参数）+ 恒等事实嵌入即达 Q 68.1% / Gen 42.9% / CF 90.3%。"
         },
         {
-          "title": "L5→L8→L11 隐态多跳中继在零 CoT 单次前向下打通 2-Hop 与 3-Hop 及联锁遗忘",
-          "detail": "在 MQuAKE-CF-3k-v2 上仅刻录拆散单跳事实，EngramNet-100M 的 2-Hop 准确率飙升至 91.33%（Chain-Any 96.0%）、3-Hop 达 95.33%（Chain-Any 98.0%），全机 INT8 几乎零掉点（91.33% / 95.00%）；卸载首跳仅需 0.0005s 即可精准切断中继（Forget-50 回落至 36.0%，Retain-150 保持 90.9%）。"
+          "title": "不夸大、不隐瞒：与 Neutral RAG 呈公平互有胜负，完整披露 Bank 归因与五项边界",
+          "detail": "在 MQuAKE F2S 全量 n=240 上，v2 自由生成与 Neutral RAG 统计持平（p=0.296），Neutral RAG 在 Q-Acc（71.5% vs 67.1%, p=0.001）与 F2F（86.8% vs 75.3%）上显著领先；手术归因证实 CF-200 的释义收益由 Bank B 主导（90.2%，而非 Bank A 的 35.7%），同时完整公开 Late-Only 消融在 CF-200 亦达 91.2%。"
         },
         {
-          "title": "诚实审稿边界：清晰界定“快-快多跳”与未来“快-慢混合多跳”及 GQA 消融",
-          "detail": "本轮 Exam 7 严格实证了快权重磁带间的隐态多跳组合与联锁遗忘；而“只刻新首跳、靠数十亿慢权重自带常识完成二跳”的快-慢混合多跳需嫁接至 1.7B–8B 开源底座验证；此外论文定稿前将补充 3 种子方差检验与 StdTrans-100M-GQA 严控对照。"
+          "title": "历史 10 项直接 WSP 考古与范式分工定性对比",
+          "detail": "梳理本人 GitHub 全部 10 个直接 WSP 改写 Qwen3 项目后确立清晰分工：直接 WSP 擅长全局行为/RL 熵点火/无提示隐蔽操控与持续技能合并；EngramNet v2 擅长不改 W0 的动态原子事实 CRUD、快速零反传写入与 O(1) 精准卸载，并由 True-Oracle 对照（87.5%）精确锁定 Slow→Fast 隐式桥接为 v3 主攻方向。"
         }
+      ],
+      "headers": [
+        "体系 / 对照基线 (Qwen3-4B 冻结主干)",
+        "MQuAKE F2S 2跳 (720题 Q-Acc / 240题自由生成)",
+        "MQuAKE S2F & F2F (200链 Q-Acc / Gen)",
+        "CounterFact-200 (ES/PS/NS/S) & 遗忘/W8A16"
+      ],
+      "columns": [
+        "体系 / 对照基线 (Qwen3-4B 冻结主干)",
+        "MQuAKE F2S 2跳 (720题 Q-Acc / 240题自由生成)",
+        "MQuAKE S2F & F2F (200链 Q-Acc / Gen)",
+        "CounterFact-200 (ES/PS/NS/S) & 遗忘/W8A16"
+      ],
+      "rows": [
+        [
+          "Raw Frozen Qwen3-4B (未编辑基线)",
+          "Q 16.5% [14.0,19.4] · Gen 1.7% (4/240)",
+          "S2F 14.7% (0.0% n=60) · F2F 17.0% (3.3% n=60)",
+          "CF S=21.3% (15/16.2/80.5) · WT103 PPL 19.54 (W8A16 19.54)"
+        ],
+        [
+          "Rank-16 LoRA 三配置扫描 (Naive 2e-4 / Low 5e-5 / WT103-Replay)",
+          "Q 42.9% / 35.6% / 34.7% · Gen 7.5% / 8.3% / 6.7%",
+          "Naive: S2F 70.8% (全局改权优势) · F2F 63.8%",
+          "CF S=47.0% / 50.6% / 48.5% (NS 24–35%) · Naive ΔPPL +16.2/+110.5"
+        ],
+        [
+          "RAG-EqualPrompt ('Override old fact:' 同种子字面前缀)",
+          "Q 59.0% [55.4,62.6] · Gen 25.4% (61/240)",
+          "S2F 14.7% (0.5%) · F2F 65.5% (14.5%)",
+          "CF S=57.5% (42/62.8/80.7) · W8A16 CF -1.47pp / F2S Gen +1.25pp"
+        ],
+        [
+          "RAG-Neutral ('Fact:') / RAG-Teacher (蒸馏教师提示)",
+          "Neutral Q 71.5% / Gen 36.2% (87/240) · Teacher Q 66.5% / Gen 38.3%",
+          "S2F 均 14.7% (0 命中) · F2F Neutral 86.8%(69%) / Teacher 84.7%(81.5%)",
+          "CF Neutral S=84.7% · Teacher S=88.5% (95.5/90.8/80.7)"
+        ],
+        [
+          "RAG-TrueOracle ('Fact:', 零检索误差上限)",
+          "Q 71.5% · Gen 35.8% (86/240)",
+          "S2F 87.5% (Gen 48.5%!) · F2F 97.5% (79.5%)",
+          "证实冻结 4B 本身具备强 Slow→Fast 推理力，14.7% 纯属检索瓶颈"
+        ],
+        [
+          "SoftPrompt-5tok Only (仅 12,800 参数 = 0.0003%, 随机路由)",
+          "Q 68.1% [64.6,71.4] · Gen 42.9% (103/240)",
+          "单种子短事实极简基线 (与 v2 Seed-2026 配对 p=0.064 持平)",
+          "Bank-B-Only CF S=90.3% (98.5/93.5/80.8)，训练仅需 266s"
+        ],
+        [
+          "EngramNet v2 (4B 3种子 2026/27/28; 0.6B 单种子)",
+          "4B: Q 68.4%±1.5% / Gen 41.3%±1.8% (0.6B: 69.0% / 40.4%)",
+          "4B: S2F 14.7% (边界) · F2F 75.8%±3.5% (Gen 74.3%±1.2%)",
+          "4B CF S=91.2%±0.2% (Bank B 90.2%, Bank A 35.7%, Late-Only 91.2%) · W8A16 ±0.42pp · 0.004s 级联卸载"
+        ]
       ]
     },
     "codebaseMap": [
       {
-        "path": "SCALE_100M_ENGRAMNET_REPORT.md",
-        "kind": "file",
-        "description": "100M EngramNet vs StdTrans-100M-LoRA 七大真实基准完整实验报告、18M→100M 缩放分析与诚实边界说明。"
+        "path": "UPCYCLE_LLM_ENGRAMNET_V2_REPORT.md",
+        "description": "终版零夸大技术报告（v2.1，含全部公平对照、McNemar 显著性检验、3 种子方差、历史 WSP 对比与审计整改矩阵）。"
       },
       {
-        "path": "scale_100m/",
-        "kind": "dir",
-        "description": "100M 扩展赛完整源码：engram_net_100m.py、stdtrans_100m_lora.py、exam_100m_suite.py（含 MQuAKE 第 7 关）、run_100m_showdown.py。"
+        "path": "upcycle_llm/engram_v2_upcycle.py",
+        "description": "EngramNet v2 核心实现（Bank A/B、纯张量 span 路由、溢出报错保护、无死参数）。"
       },
       {
-        "path": "results/scale_100m_leaderboard.json",
-        "kind": "file",
-        "description": "100M 两强七大真实基准机器可读总榜及分项 JSON 报告。"
+        "path": "upcycle_llm/baselines_qwen.py",
+        "description": "Rank-16 LoRA（含 WikiText Replay）、可配置前缀/真 Oracle RAG、W8A16 逐通道伪量化上下文。"
       },
       {
-        "path": "ARENA_LEADERBOARD_REPORT.md",
-        "kind": "file",
-        "description": "18M 五强六关真实公开基准完整榜单与架构设计分析。"
+        "path": "upcycle_llm/run_4b_fair_controls.py",
+        "description": "4B/0.6B 公平对照与严谨性验证总脚本（全量 n=240、5 组 RAG、SoftPrompt-5tok、600 步 r=8、3 种子、全字节 SHA-256、LoRA 扫描）。"
       },
       {
-        "path": "arena/",
-        "kind": "dir",
-        "description": "统一基准下载器（含 MQuAKE-CF-3k-v2）、Digit-Atomic BPE、ArenaModel 接口、AST 审计与全机无豁免 INT8 量化器。"
+        "path": "upcycle_llm/CLAUDE_OPUS55_ADVERSARIAL_AUDIT.md",
+        "description": "AGY Claude Opus 5.5 两轮独立对抗式审稿与复核报告（Round-1 REJECT → Round-2 PASS WITH MINOR NOTES）。"
       },
       {
-        "path": "contenders/",
-        "kind": "dir",
-        "description": "18M 阶段 0 号基线及同款控变量实现的 1–4 号四大后 Transformer 架构源码。"
+        "path": "upcycle_llm/PRIOR_WSP_QWEN_AUDIT.md",
+        "description": "本机与 GitHub 10 个历史直接 WSP 改写 Qwen3 项目的完整实验考古档案。"
       }
     ],
     "chronologicalLog": [
       {
-        "phase": "v2.0 真实顶会基准蓝图定稿与 18M 0 号基线建标",
-        "period": "2026-12-23",
-        "status": "done",
-        "summary": "完成 WikiText-103、BLiMP、CounterFact、TOFU、BBH 接入与 18M StdTrans-LoRA 六关基准跑分。",
-        "deliverables": [
-          "ARCHITECTURE_BLUEPRINT.md",
-          "arena/exam_suite.py",
-          "results/contender0_stdtrans_lora_results.json"
-        ]
+        "date": "2026-12-23",
+        "event": "完成 18M 五强擂台赛六关真题与 1 亿参数原生 EngramNet-100M 七关基准（含普林斯顿 MQuAKE 2跳/3跳与联锁遗忘）。"
       },
       {
-        "phase": "18M 同款控变量四新架构六关实测出榜",
-        "period": "2026-12-23",
-        "status": "done",
-        "summary": "由 4 位同款 Gemini Neon (XHigh) 代理独立构建 TriBus-Net、Locker-SSM、Burner-FWP、Board-Net 并完成单卡串行预训练与六关终评。",
-        "deliverables": [
-          "ARENA_LEADERBOARD_REPORT.md",
-          "results/arena_leaderboard.json",
-          "contenders/contender1..4_*.py"
-        ]
+        "date": "2026-12-24",
+        "event": "完成冻结 Qwen3-0.6B & Qwen3-4B 热插拔 EngramNet v2 九关首轮实测、4B 深度消融与 10 项历史直接 WSP 考古。"
       },
       {
-        "phase": "v2.5 极简双速 EngramNet-100M × 7 真实顶会基准（含 MQuAKE 多跳）扩展完赛",
-        "period": "2026-12-23",
-        "status": "done",
-        "summary": "去繁就简设计 100M 参数极简 EngramNet-100M（内置 BurnerHead + L5→L8→L11 隐态多跳中继），单卡同预算完赛七大真实基准，实证 100M 下语法税归零、MQuAKE 2跳 91.3%/3跳 95.3% 且全机 INT8 几乎零掉点。",
-        "deliverables": [
-          "SCALE_100M_ENGRAMNET_REPORT.md",
-          "scale_100m/engram_net_100m.py",
-          "scale_100m/exam_100m_suite.py",
-          "results/scale_100m_leaderboard.json"
-        ]
-      },
-      {
-        "phase": "v3.0 3 种子方差检验、GQA 对照消融与 1.7B–8B 开源底座热插拔嫁接",
-        "period": "2026-12（待启动）",
-        "status": "current",
-        "summary": "补齐 3 随机种子均值±标准差与 StdTrans-100M-GQA 严控消融，并将 EngramNet 模块嫁接至 Qwen3/Llama-3 底座实测快-慢混合多跳。",
-        "deliverables": [
-          "3-Seed 统计报告与开源大模型嫁接原型待建"
-        ]
+        "date": "2026-12-24",
+        "event": "主动交付 AGY Claude Opus 5.5 对抗审计，根据 Round-1 批评彻底修 bug 并补跑 2 小时全量公平对照、3 种子方差、全字节 SHA-256 与 12.8k SoftPrompt 消融；Round-2 复核获评 PASS WITH MINOR NOTES 并一次性收口所有措辞细节。"
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "18M 五强六关与 100M 极简双速 EngramNet-100M 七关（含普林斯顿 MQuAKE 多跳与全机 INT8）均已单卡完赛落盘并同步至私有 GitHub 仓库；100M 下可编程税归零与隐态多跳中继已获硬数据支撑。",
+      "currentStateDiagnosis": "EngramNet 路线已完成 18M → 100M → 冻结 Qwen3-0.6B/4B 全套实证与双轮严格审稿（PASS WITH MINOR NOTES），全部代码、四份原始 JSON、两份审稿/考古报告及三张高清论文图已同步私有 GitHub 仓库。",
       "entryFilesToReadFirst": [
-        "SCALE_100M_ENGRAMNET_REPORT.md",
-        "results/scale_100m_leaderboard.json",
-        "scale_100m/engram_net_100m.py",
-        "ARENA_LEADERBOARD_REPORT.md"
+        "UPCYCLE_LLM_ENGRAMNET_V2_REPORT.md",
+        "upcycle_llm/CLAUDE_OPUS55_ADVERSARIAL_AUDIT.md",
+        "upcycle_llm/PRIOR_WSP_QWEN_AUDIT.md",
+        "results/upcycle_qwen3_4b_fair_controls.json"
       ],
       "quickRunCommands": [
-        "python arena/download_benchmarks.py",
-        "python scale_100m/run_100m_showdown.py --only stdtrans,engram --steps 4000",
-        "python run_phase2_arena.py --only 1,2,3,4"
+        "python upcycle_llm/eval_upcycle_suite.py --scale qwen3_4b --steps 600 --n-gen 60",
+        "python upcycle_llm/run_4b_fair_controls.py",
+        "python upcycle_llm/generate_upcycle_figures.py"
       ],
       "nextActionChecklist": [
-        "补充 StdTrans-100M-GQA-LoRA（d_ff=2432）对照消融与 3 个随机种子（2026/2027/2028）统计显著性检验。",
-        "将 BurnerHead + Bank A/B + L5/L8/L11 隐态多跳模块以冻结主干热插拔方式嫁接到 Qwen3-1.7B/4B，验证“只刻首跳 + 慢权重隐式二跳”混合多跳推理。",
-        "探索语义实体跨度编码器以突破跨别名（如 US vs United States）实体链接瓶颈，整理顶会投稿论文初稿。"
+        "设计 v3 两步隐式桥接检索或潜态反馈循环，攻克 Slow→Fast（当前 14.7% vs True-Oracle 87.5%）并提升 Fast→Fast 路由精度（缩小与 RAG 的 11pp 差距）。",
+        "补充领域标准编辑强基线（MEMIT / AlphaEdit、GRACE / WISE、MeLLo）同台评测，并建立独立 MQuAKE/CF 验证集。",
+        "将 5-Token 极简软覆盖前缀（0.0003% 参数）扩展至多随机种子与更多开源底座（Llama-3 / Qwen3-8B），整理顶会投稿手稿。"
       ]
     }
   }
