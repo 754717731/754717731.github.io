@@ -4254,66 +4254,66 @@
     }
   },
   "wsp-arch-arena": {
-    "executiveSummary": "WSP-Arch-Arena 探索“从底层网络结构原生为权重空间编程（WSP）而生”的后 Transformer 架构。在严格统一 18M 有效参数、Digit-Atomic BPE（V=16,384）、WikiText-103 40.96M token 预训练预算及同款编码代理控变量下，将 TriBus-Net（哈佛三总线）、Locker-SSM（100% 无注意力无稠密 MLP 状态空间+独立储物柜）、Burner-FWP（内置神经刻录机双速大脑）与 Board-Net（异构四芯片主板）同台置于 WikiText-103、BLiMP、CounterFact、TOFU、千条海量压测与 BBH+全机 INT8 六大真实顶会基准中对决。实测显示四大新架构在零反传秒级刻录、改写泛化、邻域防串台、零遗忘、毫秒级精确机器遗忘与全机 INT8 存活上全面压制传统 Transformer+LoRA，同时诚实量化了固定小参数预算下的语言语法税与各原语互补生态位。",
+    "executiveSummary": "WSP-Arch-Arena 经历两阶段递进验证：（1）18M 五强擂台赛在严格同参数（18M）、同语料（40.96M tokens）与同款最高思考档位编码代理控变量下，将 TriBus-Net、Locker-SSM、Burner-FWP、Board-Net 与传统 Transformer+LoRA 置于 6 大真实顶会基准对决；（2）基于 18M 洞察主动摒弃多模块缝合复杂度，提炼出仅含三大匀质 GPU 原生部件的 1 亿参数极简双速自编译架构 EngramNet-100M（100.01M 参数，内置 BurnerHead 神经权重编译器 + L5→L8→L11 隐态多跳中继卡槽），与 StdTrans-100M-LoRA（100.34M）在单卡 RTX 4060 Ti 上同跑 4,000 步（65.54M tokens）并扩展至 7 大真实公开顶会基准（新增普林斯顿 MQuAKE-CF-3k-v2）。实测证明：18M 阶段存在的“可编程语法税”在 100M 尺度彻底归零（BLiMP 69.56% > 69.44%、Val PPL 18.39 < 18.47、BBH 51.47% > 49.47% 且预训练快 10.9%），同时在知识刻录、千条压测、毫秒级零损伤遗忘、全机 INT8 存活及 MQuAKE 2跳/3跳多跳推理与联锁遗忘上以压倒性优势领先传统 LoRA。",
     "problemAndMotivation": {
-      "background": "标准 Transformer 将语法、语义、事实与规则混叠在单一残差流与稠密 MLP 中，导致微调易遗忘、梯度反训机器遗忘会摧毁语言主干，而纯从零手工构造的权重电路又在低比特量化下极度脆弱。",
+      "background": "标准 Transformer 将语法、常识、动态事实混叠在同一残差流与稠密 MLP 中，传统 LoRA 改写与梯度反训机器遗忘在 18M 与 100M 尺度下均呈现严重的邻域串台、灾难性遗忘与多跳组合失灵；而过度复杂的异构多芯片缝合又会破坏 GPU 规模化扩展性。",
       "corePainPoints": [
-        "传统 LoRA 在 CounterFact 200 条编辑后即诱发 WT103 PPL +40.97 遗忘与邻域 NS 跌至 33.8%。",
-        "传统 GradDiff-LoRA 在 TOFU 官方遗忘上不仅残留 +9.8pp 泄漏，还把维基百科困惑度烧毁 +654.67。",
-        "标准 Transformer 对 OOD 20–40 位精确加法得 0.0%，而纯 FP32 浮点技巧在 INT8 下瞬间崩盘。"
+        "即便放大 5.5 倍至 1 亿参数，传统 StdTrans-100M-LoRA 依然无法自愈：CounterFact-200 邻域防串台 NS 跌至 30.8%，TOFU 遗忘更把维基百科困惑度烧毁 +812.75 且残留 +12.3pp 隐私泄漏。",
+        "在普林斯顿 MQuAKE-CF-3k-v2 真题中，仅向模型刻录拆散的 1-Hop 单跳事实后，StdTrans-100M-LoRA 的 2-Hop/3-Hop 组合问答仅停留在 64.5%/61.0%，且删掉首跳后无法撤销多跳结论（Forget-50 仍高达 61.3%）。",
+        "18M 阶段四位新架构都需让渡 ~20% 参数给动态记忆，引发 -3.6%～-5.7% 的 BLiMP 语法税，亟需实证在 100M 尺度下该语法税是否随规模自然摊薄归零。"
       ],
-      "ourApproach": "不靠纸面空谈猜测架构优劣，直接搭建 AST 防作弊审计与全机无豁免 INT8 压测的六关真实顶会考场（RealArenaBench v2.0），用完全同款最高思考档位代理从零实现 4 种截然不同的后 Transformer 架构并单卡同预算决胜。"
+      "ourApproach": "剔除高复杂度异构缝合，回归极简双速范式（EngramNet-100M：88.1% 匀质 GQA+SwiGLU 慢主干 + 3.9% 内置神经编译器 BurnerHead + 8.0% 双库快权重磁带），并首创中后层 L5→L8→L11 纯张量隐态多跳中继，在 AST 零外挂审计与 100% 全机无豁免 INT8 量化下与 100M 标准 Transformer+LoRA 正面对决。"
     },
     "architecture": {
-      "overview": "统一 ArenaModel 抽象接口（forward / burn_knowledge / unlearn_knowledge / reset_dynamic_memory / apply_uniform_int8）封装 0 号基准与 4 种原生可编程新架构，所有动态记忆缓冲全额计入 18M 参数上限并 100% 参与对称 INT8 量化。",
+      "overview": "EngramNet-100M（100,008,611 有效参数，严格落入 [94M, 106M] 预算并 100% 参与全机对称 INT8 量化）采用三部件极简设计：12 层 Pre-Norm RoPE GQA（12Q/4KV, d=768, d_ff=2048）SwiGLU 慢主干（88.10M）负责流利语言与推理；内置 BurnerHead（3.91M）仅在共享预训练流上以分离梯度方式元训练，实现零反向传播前向自编译；Bank A（5,632 槽位精确语境磁带）与 Bank B（2,304 槽位实体与多跳中继磁带，7.997M）在 Layer 5 → Layer 8 → Layer 11 执行纯张量隐态多跳接力与拓扑深度终止。",
       "pipelineSteps": [
         {
           "step": "01",
-          "title": "真实基准接入与原子分词",
-          "detail": "缓存 WikiText-103、BLiMP 12 类（12,000 最小对）、CounterFact、TOFU 官方切分与 BBH 3 算法子集；训练冻结 V=16,384 Digit-Atomic BPE。"
+          "title": "18M 五强六关基线摸底与架构去繁",
+          "detail": "完成 18M 同控变量五强擂台赛，量化四类新原语优劣后否决复杂四合一缝合，选定 Burner-FWP 极简双速路线升级为 EngramNet-100M。"
         },
         {
           "step": "02",
-          "title": "同预算同语料从零预训练",
-          "detail": "5 位选手严格以 2,500 步 / 40.96M token（95% WT103 + 5% 短格式规则引子，seed=2026）在单卡 4060 Ti 串行独占预训练。"
+          "title": "接入第 7 关普林斯顿 MQuAKE-CF-3k-v2 真题",
+          "detail": "纳入 200 条 2-Hop（600 道组合题）与 100 条 3-Hop（300 道组合题），严格只刻录拆散的 1-Hop 单跳事实、永不刻录多跳问题，并增设删首跳联锁遗忘与全机 INT8 复测。"
         },
         {
           "step": "03",
-          "title": "六关自动化真题与 AST/INT8 审计",
-          "detail": "自动检查参数上限与 AST 零外挂合规，依次运行 Exam 1–6，并对模型 100% 参数与记忆缓冲施加无豁免对称 INT8 量化复测。"
+          "title": "单卡同预算 100M 从零预训练（65.54M Tokens）",
+          "detail": "StdTrans-100M-LoRA（100.34M）与 EngramNet-100M（100.01M）同用 V=16,384 原子分词与 4,000 步 WikiText-103 语料串行预训练（seed=2026）。"
         },
         {
           "step": "04",
-          "title": "五强榜单分析与杂交 v2 设计",
-          "detail": "分离纯学习归纳与异构符号芯片贡献，提炼 Attention+SSM 混编主干、Burner 自编译与抗 INT8 符号芯片的下一代融合蓝图。"
+          "title": "七大顶会公开基准自动裁判与 18M→100M 缩放分析",
+          "detail": "通过 AST 纯张量防作弊审计与 100% 参数+缓存无豁免 INT8 压测，产出完整 18M→100M 缩放对比与诚实学术边界报告。"
         }
       ],
       "coreModules": [
         {
-          "name": "TriBus-Net（1 号：哈佛三总线）",
-          "role": "物理分离表达、语义门牌与载荷三条总线 + 正交交叉开关",
-          "techDetail": "18.46M 参数，92.8k tok/s，CF-200 调和分 S=75.0% 全场最高，TOFU 遗忘 0.0017s 精确 0.00pp 复原。"
+          "name": "EngramNet-100M Slow Backbone（88.10M）",
+          "role": "匀质 12L Pre-Norm RoPE GQA + SwiGLU 慢主干（88.1% 预算）",
+          "techDetail": "28.7k tok/s（比 StdTrans-100M 快 10.9%），WT103 Val PPL 18.39、Test PPL 17.57、BLiMP-12k 69.56%、纯学习 BBH 51.47%，彻底消除 18M 阶段语法税。"
         },
         {
-          "name": "Locker-SSM（2 号：无注意力流式+储物柜）",
-          "role": "100% 非 Transformer（并行对角选择性 SSM + 8,192 独立 Kanerva 储物柜）",
-          "techDetail": "18.10M 参数，零 Self-Attention 零稠密 4xMLP，纯学习 BBH 夺冠 52.4%（navigate 67.2%、dyck 34.0%），ΔPPL=+0.005。"
+          "name": "BurnerHead 内置神经权重编译器（3.91M）",
+          "role": "全前向零反传自编译快权重磁带（训练期 slow_grad_L2=0.0）",
+          "techDetail": "集成 CausalLexTrace 相位轨迹、CausalSpanEncoder 1–4 元跨度编码与 CausalRelEncoder 关系投影，0.147s 刻录 200 条 CounterFact 知识。"
         },
         {
-          "name": "Burner-FWP（3 号：自带刻录机双速大脑）",
-          "role": "内置神经权重编译器 BurnerHead 前向自编译正交快权重磁带",
-          "techDetail": "18.05M 参数，WT103 PPL 25.41 逼平标准 Transformer，刻录 0.083s 与删除 0.0009s 全场最快，CF-1000 NS=55.2% 全场最高。"
+          "name": "L5 → L8 → L11 隐态多跳中继卡槽（7.997M）",
+          "role": "Bank A 精确语境磁带 + Bank B 实体与多跳中继磁带（100% 计参 & 100% INT8）",
+          "techDetail": "单次前向内完成 e_hop1 → e_hop2 → p_hop3 隐态接力：MQuAKE 2-Hop 91.3%（INT8 91.3%）、3-Hop 95.3%（INT8 95.0%），删首跳 0.0005s 彻底联锁清零。"
         },
         {
-          "name": "Board-Net（4 号：异构神经主板）",
-          "role": "软语言核 + 抗 INT8 纯 WSP 二进整数硬规则芯片 + 动态事实芯片 + 总线仲裁器",
-          "techDetail": "18.08M 参数，WT103 PPL 25.44、ΔPPL=+0.001、CF-200 PS=96.5%、TOFU 精确复原且 Retain90 Prob=0.753，全机 INT8 下 BBH 750 题与超长加法 100%。"
+          "name": "RealArenaBench-100M 七关统一裁判（scale_100m/）",
+          "role": "覆盖 WikiText-103、BLiMP、CounterFact、TOFU、CF-1000、BBH+INT8 与 MQuAKE",
+          "techDetail": "强制执行 [94M, 106M] 预算、AST 纯张量审计与 100% 无豁免对称 INT8 量化验证。"
         }
       ]
     },
     "quantitativeResults": {
-      "sectionTitle": "五强 18M 架构 × 六关真实公开基准实测总榜",
-      "summary": "全部数值来自 results/arena_leaderboard.json（单种子 seed=2026 初榜实测）；所有动态记忆缓冲均计入 18M 预算并 100% 施加统一 INT8 量化。",
+      "sectionTitle": "100M 巅峰对决（7 大真实公开顶会基准，单卡 4060 Ti，4,000 步 / 65.54M Tokens）",
+      "summary": "在 1 亿参数同预算下，EngramNet-100M 不仅彻底抹平了 18M 阶段的语言语法税（在 Val PPL、BLiMP-12k、BBH 与训练吞吐四项上全面反超 StdTrans-100M），而且在 CounterFact 改写/防串台、零遗忘、TOFU 毫秒级遗忘、千条压测、全机 INT8 与普林斯顿 MQuAKE 2-Hop/3-Hop 多跳推理及联锁遗忘上呈现数量级优势。",
       "table": {
         "columns": [
           "选手架构（参数量）",
@@ -4323,82 +4323,87 @@
         ],
         "rows": [
           [
-            "0. StdTrans-LoRA (18.16M)",
-            "PPL 25.16 (BLiMP 66.4%) / 刻后 +40.97",
-            "S 54.2% (PS 63.5 / NS 33.8%) · CF1k ES 90.0%",
-            "删后 +654.7 (漏9.8pp) · INT8 BBH 44.1% / 加法 0%"
+            "StdTrans-100M-LoRA (100.34M / 25.9k tok/s)",
+            "Test PPL 17.55 (Val 18.47) · BLiMP 69.44% · BBH 49.47%",
+            "CF200 S 52.7% (PS 69.0 / NS 30.8%, 6.24s) · 刻后 ΔPPL +12.06 / ΔBLiMP -3.20pp · CF1k ES 90.8%",
+            "TOFU 删后 +812.75 PPL (30.56s, F10漏+12.3pp) · MQuAKE 2跳 64.5%(INT8 64.8%) / 3跳 61.0% · 删首跳失败(F50 61.3%)"
           ],
           [
-            "1. TriBus-Net (18.46M)",
-            "PPL 26.15 (BLiMP 62.8%) / 刻后 +0.009",
-            "S 75.0% (PS 95.8 / NS 51.2%) · CF1k ES 100%",
-            "删后 +0.000 (0.00pp精确复原) · INT8 BBH 42.9% / 加法 0%"
+            "EngramNet-100M (100.01M / 28.7k tok/s)",
+            "Test PPL 17.57 (Val 18.39) · BLiMP 69.56% · BBH 51.47%",
+            "CF200 S 77.6% (PS 96.0 / NS 54.8%, 0.147s) · 刻后 ΔPPL +0.03 / ΔBLiMP 0.00pp · CF1k ES 100.0% / NS 56.7%",
+            "TOFU 删后 +0.000 PPL (0.0020s, 精确复原) · MQuAKE 2跳 91.3%(INT8 91.3%) / 3跳 95.3%(INT8 95.0%) · 删首跳 0.0005s 归零(F50 36.0% / R150 90.9%)"
           ],
           [
-            "2. Locker-SSM (18.10M, 非Trans)",
-            "PPL 30.85 (BLiMP 60.7%) / 刻后 +0.005",
-            "S 72.3% (PS 86.5 / NS 50.2%) · CF1k ES 100%",
-            "删后 -0.001 (Retain 100%) · INT8 BBH 52.5%(纯学第一) / 加法 0%"
+            "18M 对照：StdTrans-18M-LoRA (18.16M)",
+            "Test PPL 25.16 · BLiMP 66.39% · BBH 44.53%",
+            "CF200 S 54.2% (PS 63.5 / NS 33.8%) · 刻后 ΔPPL +40.97 · CF1k ES 90.0%",
+            "TOFU 删后 +654.67 PPL (10.47s, F10漏+9.8pp) · 无多跳中继"
           ],
           [
-            "3. Burner-FWP (18.05M)",
-            "PPL 25.41 (BLiMP 61.0%) / 刻后 +0.025",
-            "S 74.7% (PS 95.5 / NS 50.8%) · CF1k ES 100% / NS 55.2%",
-            "删后 +0.000 (0.0009s最快) · INT8 BBH 49.3% / 加法 0%"
-          ],
-          [
-            "4. Board-Net (18.08M)",
-            "PPL 25.44 (BLiMP 62.3%) / 刻后 +0.001",
-            "S 74.8% (PS 96.5 / NS 50.7%) · CF1k ES 99.6%",
-            "删后 +0.000 (0.00pp精确复原) · INT8 BBH 100% / 加法 100%"
+            "18M 对照：Burner-FWP-18M (18.05M)",
+            "Test PPL 25.41 · BLiMP 60.95% (-5.44pp 税) · BBH 49.20%",
+            "CF200 S 74.7% (PS 95.5 / NS 50.8%) · 刻后 ΔPPL +0.025 · CF1k ES 100.0% / NS 55.2%",
+            "TOFU 删后 +0.000 PPL (0.0009s) · 升维至 100M 后语法税从 -5.44pp 翻正为 +0.12pp"
           ]
+        ],
+        "headers": [
+          "模型 (有效参数 / 吞吐)",
+          "底座语言 & 推理 (WT103 / BLiMP / BBH)",
+          "CF-200 & 千条压测 & 遗忘 ΔPPL",
+          "TOFU 官方遗忘 & MQuAKE 2跳/3跳(INT8) & 联锁删首跳"
         ]
       },
       "keyFindings": [
         {
-          "title": "原生可编程结构将灾难遗忘与遗忘损伤压低数个数量级",
-          "detail": "相比 LoRA 刻录后 WT103 ΔPPL +40.97、TOFU 反训遗忘后 ΔPPL +654.67，四大新架构全部实现零反传 0.08–0.26s 刻录（ΔPPL +0.001~+0.025）与 0.001s 物理删除（ΔPPL 0.000）。"
+          "title": "非对称缩放律：18M 语法税在 100M 彻底归零，而传统 LoRA 缺陷随放大反而恶化",
+          "detail": "因为 BurnerHead（3.91M）与磁带库（8.00M）近似亚线性增长，100M 时 EngramNet 慢主干占比升至 88.1%，BLiMP 从 60.95% 暴涨 +8.61pp 至 69.56% 反超基线；相反 StdTrans-LoRA 放大到 100M 后 CF-200 NS 反而跌至 30.8%，TOFU 遗忘损伤从 +654.7 恶化至 +812.8 PPL。"
         },
         {
-          "title": "100% 非 Transformer 的 Locker-SSM 展现出人意料的递归算法优势",
-          "detail": "在不含任何手工硬芯片的纯学习选手中，Locker-SSM 在 BBH navigate（67.2% vs 52.4%）和 dyck_languages（34.0% vs 20.8%）上显著领先标准 Transformer，印证了 SSM 的状态追踪归纳偏置。"
+          "title": "L5→L8→L11 隐态多跳中继在零 CoT 单次前向下打通 2-Hop 与 3-Hop 及联锁遗忘",
+          "detail": "在 MQuAKE-CF-3k-v2 上仅刻录拆散单跳事实，EngramNet-100M 的 2-Hop 准确率飙升至 91.33%（Chain-Any 96.0%）、3-Hop 达 95.33%（Chain-Any 98.0%），全机 INT8 几乎零掉点（91.33% / 95.00%）；卸载首跳仅需 0.0005s 即可精准切断中继（Forget-50 回落至 36.0%，Retain-150 保持 90.9%）。"
         },
         {
-          "title": "Board-Net 二进小整数纯 WSP 硬芯片攻克 INT8 崩塌顽疾",
-          "detail": "彻底弃用 Mini-Loch Ericht 的 e^-25 与 2^124 浮点技巧后，Board-Net Chip 2 在全机 100% INT8 量化下对 BBH 750 题与 100 道 20–40 位加法保持 100.0% 精确率且在 35.9 万维基测试 token 上零误触发。"
+          "title": "诚实审稿边界：清晰界定“快-快多跳”与未来“快-慢混合多跳”及 GQA 消融",
+          "detail": "本轮 Exam 7 严格实证了快权重磁带间的隐态多跳组合与联锁遗忘；而“只刻新首跳、靠数十亿慢权重自带常识完成二跳”的快-慢混合多跳需嫁接至 1.7B–8B 开源底座验证；此外论文定稿前将补充 3 种子方差检验与 StdTrans-100M-GQA 严控对照。"
         }
       ]
     },
     "codebaseMap": [
       {
-        "path": "ARCHITECTURE_BLUEPRINT.md",
+        "path": "SCALE_100M_ENGRAMNET_REPORT.md",
         "kind": "file",
-        "description": "v2.0 四大新架构书面设计图与六关真实公开基准协议。"
+        "description": "100M EngramNet vs StdTrans-100M-LoRA 七大真实基准完整实验报告、18M→100M 缩放分析与诚实边界说明。"
+      },
+      {
+        "path": "scale_100m/",
+        "kind": "dir",
+        "description": "100M 扩展赛完整源码：engram_net_100m.py、stdtrans_100m_lora.py、exam_100m_suite.py（含 MQuAKE 第 7 关）、run_100m_showdown.py。"
+      },
+      {
+        "path": "results/scale_100m_leaderboard.json",
+        "kind": "file",
+        "description": "100M 两强七大真实基准机器可读总榜及分项 JSON 报告。"
       },
       {
         "path": "ARENA_LEADERBOARD_REPORT.md",
         "kind": "file",
-        "description": "五选手六关完整榜单、诚实审稿边界分析与 WSP-Hybrid v2 融合蓝图。"
+        "description": "18M 五强六关真实公开基准完整榜单与架构设计分析。"
       },
       {
         "path": "arena/",
         "kind": "dir",
-        "description": "统一基准下载器、Digit-Atomic BPE 包装器、ArenaModel 接口、AST 审计、全机 INT8 量化器、统一预训练与六关裁判。"
+        "description": "统一基准下载器（含 MQuAKE-CF-3k-v2）、Digit-Atomic BPE、ArenaModel 接口、AST 审计与全机无豁免 INT8 量化器。"
       },
       {
         "path": "contenders/",
         "kind": "dir",
-        "description": "0 号 StdTrans-LoRA 与同款控变量实现的 1–4 号四大后 Transformer 新架构源码。"
-      },
-      {
-        "path": "results/arena_leaderboard.json",
-        "kind": "file",
-        "description": "五选手全部 6 关机器可读汇总成绩单。"
+        "description": "18M 阶段 0 号基线及同款控变量实现的 1–4 号四大后 Transformer 架构源码。"
       }
     ],
     "chronologicalLog": [
       {
-        "phase": "v2.0 真实顶会基准蓝图定稿与 0 号擂主建标",
+        "phase": "v2.0 真实顶会基准蓝图定稿与 18M 0 号基线建标",
         "period": "2026-12-23",
         "status": "done",
         "summary": "完成 WikiText-103、BLiMP、CounterFact、TOFU、BBH 接入与 18M StdTrans-LoRA 六关基准跑分。",
@@ -4409,10 +4414,10 @@
         ]
       },
       {
-        "phase": "同款控变量四新架构实现与 6 关实测出榜",
+        "phase": "18M 同款控变量四新架构六关实测出榜",
         "period": "2026-12-23",
         "status": "done",
-        "summary": "由 4 位同款 Gemini Neon (XHigh) 代理独立构建 TriBus-Net、Locker-SSM、Burner-FWP、Board-Net 并完成单卡串行预训练与六关真题终评。",
+        "summary": "由 4 位同款 Gemini Neon (XHigh) 代理独立构建 TriBus-Net、Locker-SSM、Burner-FWP、Board-Net 并完成单卡串行预训练与六关终评。",
         "deliverables": [
           "ARENA_LEADERBOARD_REPORT.md",
           "results/arena_leaderboard.json",
@@ -4420,31 +4425,44 @@
         ]
       },
       {
-        "phase": "WSP-Hybrid v2 杂交架构与 100M+ 多种子扩展",
+        "phase": "v2.5 极简双速 EngramNet-100M × 7 真实顶会基准（含 MQuAKE 多跳）扩展完赛",
+        "period": "2026-12-23",
+        "status": "done",
+        "summary": "去繁就简设计 100M 参数极简 EngramNet-100M（内置 BurnerHead + L5→L8→L11 隐态多跳中继），单卡同预算完赛七大真实基准，实证 100M 下语法税归零、MQuAKE 2跳 91.3%/3跳 95.3% 且全机 INT8 几乎零掉点。",
+        "deliverables": [
+          "SCALE_100M_ENGRAMNET_REPORT.md",
+          "scale_100m/engram_net_100m.py",
+          "scale_100m/exam_100m_suite.py",
+          "results/scale_100m_leaderboard.json"
+        ]
+      },
+      {
+        "phase": "v3.0 3 种子方差检验、GQA 对照消融与 1.7B–8B 开源底座热插拔嫁接",
         "period": "2026-12（待启动）",
         "status": "current",
-        "summary": "融合 Attention+SSM 混编主干、Burner 内置刻录机与抗 INT8 硬规则芯片，向 100M–300M 规模推进。",
+        "summary": "补齐 3 随机种子均值±标准差与 StdTrans-100M-GQA 严控消融，并将 EngramNet 模块嫁接至 Qwen3/Llama-3 底座实测快-慢混合多跳。",
         "deliverables": [
-          "Hybrid v2 原型与 3 种子统计报告待建"
+          "3-Seed 统计报告与开源大模型嫁接原型待建"
         ]
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "18M 五强六关真实公开基准初榜已全部跑通并完成本地脱敏提交；下一步应围绕榜单揭示的互补优势构建 WSP-Hybrid v2 杂交冠军架构，补齐 3 种子方差检验与 100M+ 尺度及深层多跳改写评估。",
+      "currentStateDiagnosis": "18M 五强六关与 100M 极简双速 EngramNet-100M 七关（含普林斯顿 MQuAKE 多跳与全机 INT8）均已单卡完赛落盘并同步至私有 GitHub 仓库；100M 下可编程税归零与隐态多跳中继已获硬数据支撑。",
       "entryFilesToReadFirst": [
-        "ARENA_LEADERBOARD_REPORT.md",
-        "results/arena_leaderboard.json",
-        "ARCHITECTURE_BLUEPRINT.md"
+        "SCALE_100M_ENGRAMNET_REPORT.md",
+        "results/scale_100m_leaderboard.json",
+        "scale_100m/engram_net_100m.py",
+        "ARENA_LEADERBOARD_REPORT.md"
       ],
       "quickRunCommands": [
         "python arena/download_benchmarks.py",
-        "python run_phase1_baseline.py",
+        "python scale_100m/run_100m_showdown.py --only stdtrans,engram --steps 4000",
         "python run_phase2_arena.py --only 1,2,3,4"
       ],
       "nextActionChecklist": [
-        "实现 WSP-Hybrid v2（Attention+SSM 混编软主干 + Burner 内置刻录机 + TriBus 严格隔离 + Board-Net 抗 INT8 符号芯片）。",
-        "在相同 RealArenaBench v2.0 上补齐 3 个随机种子的均值与标准差统计检验。",
-        "将 Hybrid v2 与 StdTrans-LoRA 同步扩展至 100M+ 规模，并引入 MQuAKE 多跳常识改写基准。"
+        "补充 StdTrans-100M-GQA-LoRA（d_ff=2432）对照消融与 3 个随机种子（2026/2027/2028）统计显著性检验。",
+        "将 BurnerHead + Bank A/B + L5/L8/L11 隐态多跳模块以冻结主干热插拔方式嫁接到 Qwen3-1.7B/4B，验证“只刻首跳 + 慢权重隐式二跳”混合多跳推理。",
+        "探索语义实体跨度编码器以突破跨别名（如 US vs United States）实体链接瓶颈，整理顶会投稿论文初稿。"
       ]
     }
   }

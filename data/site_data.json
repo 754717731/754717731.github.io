@@ -57,70 +57,81 @@
   "projects": [
     {
       "id": "wsp-arch-arena",
-      "title": "WSP-Arch-Arena",
-      "titleEn": "Programmable-by-Design Post-Transformer Architecture Arena",
-      "subtitle": "面向秒级刻录、精准遗忘与抗压缩硬规矩的后 Transformer 原生架构同台擂台赛",
+      "title": "WSP-Arch-Arena & EngramNet-100M",
+      "titleEn": "Programmable-by-Design Post-Transformer Arena & EngramNet-100M",
+      "subtitle": "从 18M 五强擂台赛到 1 亿参数极简双速架构 EngramNet-100M：七大顶会公开基准含 MQuAKE 多跳实测",
       "category": "ai-research",
       "status": "milestone",
       "statusText": "阶段里程碑",
-      "progress": 75,
+      "progress": 85,
       "updatedAt": "2026-12-23",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
-      "summary": "为破解标准 Transformer 单一残差流串台与稠密 MLP 叠加污染难题，构建严格同参数（18M）、同语料（WikiText-103 41M tokens）与同款编码代理控变量的真实顶会基准擂台（WikiText-103 / BLiMP / CounterFact / TOFU / BBH + 全机 INT8），系统评测 TriBus-Net、Locker-SSM、Burner-FWP 与 Board-Net 四种原生可编程新架构并跑出完整五强总榜。",
+      "summary": "先在 18M 严格同参数、同语料与同款编码代理控变量下完成 TriBus-Net、Locker-SSM、Burner-FWP、Board-Net 四大后 Transformer 架构六关真题擂台赛；随后去繁就简提炼出 1 亿参数极简双速自编译架构 EngramNet-100M（内置 BurnerHead + L5→L8→L11 隐态多跳中继），在单卡 RTX 4060 Ti 上与 100M 标准 Transformer+LoRA 同预算跑完七大真实公开顶会基准（新增普林斯顿 MQuAKE-CF-3k-v2 多跳推理与联锁遗忘），实证 100M 尺度下“可编程语法税”彻底归零且多跳推理与遗忘全面碾压传统 LoRA。",
       "highlights": [
-        "严格同参数 18M + 同款 Gemini Neon 最高思考档位控变量实现 4 种新架构",
-        "CounterFact 200 真实改写泛化最高 96.5%（LoRA 仅 63.5%）、邻居防串台零崩塌",
-        "TOFU 官方机器遗忘 0.001s 精确复原基线，WT103 ΔPPL=0.000（LoRA 爆涨 +654.7）",
-        "Board-Net 抗 INT8 纯 WSP 硬规则芯片全机 INT8 下 BBH 750 题与超长加法 100%"
+        "100M 尺度“可编程税”彻底归零：EngramNet-100M 预训练快 10.9%、BLiMP-12k 语法 69.56% 与 BBH 51.47% 双双反超标准 100M Transformer",
+        "CounterFact-200 零反传 0.147s 刻录（快 42.5x），调和分 S=77.6%（LoRA 52.7%），ΔPPL=+0.030、ΔBLiMP=0.00pp",
+        "TOFU 官方机器遗忘 0.0020s（快 15,356x），WT103 ΔPPL=+0.000（LoRA 爆涨 +812.8 且残留 +12.3pp 泄漏）",
+        "普林斯顿 MQuAKE-CF-3k-v2 多跳突破：2-Hop 91.3%（INT8 91.3%）、3-Hop 95.3%（INT8 95.0%），删首跳 0.0005s 彻底联锁撤销"
       ],
       "metrics": [
         {
-          "label": "CF-200 改写泛化",
-          "value": "96.5% vs 63.5%"
+          "label": "100M 语法 BLiMP / BBH",
+          "value": "69.56% / 51.5% (超基线)"
+        },
+        {
+          "label": "MQuAKE 2跳/3跳(INT8)",
+          "value": "91.3% / 95.0% vs 64.8%/61.0%"
         },
         {
           "label": "TOFU 遗忘 ΔPPL",
-          "value": "0.000 vs +654.7"
+          "value": "+0.000 vs +812.75"
         },
         {
-          "label": "INT8 硬规则/加法",
-          "value": "100% (Board-Net)"
+          "label": "CF-200 调和分 S",
+          "value": "77.6% vs 52.7% (42.5x)"
         }
       ],
       "techStack": [
         "PyTorch",
-        "Post-Transformer",
-        "SSM",
-        "Fast Weights",
-        "Weight-Space Programming"
+        "EngramNet-100M",
+        "Fast-Weight Programming",
+        "MQuAKE Multi-Hop",
+        "Weight-Space Programming",
+        "INT8 Quantization"
       ],
       "milestones": [
         {
-          "title": "五大真实顶会公开基准接入与 0 号 Transformer+LoRA 建标",
+          "title": "五大真实顶会公开基准接入与 18M Transformer+LoRA 建标",
           "done": true,
           "date": "2026-12-23"
         },
         {
-          "title": "同款控变量 4 种后 Transformer 新架构全量 6 关真题完赛出榜",
+          "title": "同款控变量 4 种 18M 后 Transformer 新架构六关真题出榜",
           "done": true,
           "date": "2026-12-23"
         },
         {
-          "title": "WSP-Hybrid v2 杂交架构设计与 100M+ 尺度多种子扩展验证",
+          "title": "1 亿参数极简双速架构 EngramNet-100M 与普林斯顿 MQuAKE 七关扩展对决完赛",
+          "done": true,
+          "date": "2026-12-23"
+        },
+        {
+          "title": "3 随机种子统计检验、GQA 对照消融及开源 1.7B–8B 底座热插拔混跳验证",
           "done": false,
           "current": true
         }
       ],
-      "nextStepOrBlocker": "基于五强真题榜单构建融合 Board-Net 异构主板、Burner-FWP 内置刻录机与 Locker-SSM 递归层的 WSP-Hybrid v2 架构，并在 100M+ 规模与 3 随机种子上完成顶会投稿级复核。",
+      "nextStepOrBlocker": "100M 单卡 7 关真题与 18M→100M 缩放律已完整验证；下一步推进 3 随机种子方差检验 + StdTrans-100M-GQA 严控消融，并将 EngramNet 的 BurnerHead + L5/L8/L11 隐态多跳中继嫁接到开源 1.7B–8B 预训练大模型上，攻克“快权重首跳 + 慢权重隐式二跳”的混合多跳推理。",
       "repoUrl": "https://github.com/754717731/wsp-arch-arena",
       "repoVisibility": "private",
       "suggestedRepoUrl": null,
       "heroMetric": {
         "value": "0.08s / Δ0.001",
         "label": "零反传刻录与零遗忘突破"
-      }
+      },
+      "visibility": "private"
     },
     {
       "id": "wsp-posttraining-green-rl",
