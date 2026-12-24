@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-12-24",
+  "ideas": [
+    {
+      "id": "idea-agentic-hardware-chip-codesign",
+      "title": "Agentic AI & Agent Infra × 硬件芯片协同架构研究",
+      "subtitle": "打破传统单次静态 LLM 推理假设，面向多轮工具调用、树状投机分支、海量共享前缀状态与微秒级安全隔离的下一代 Agent 原生芯片与系统架构",
+      "summary": "现有 GPU/NPU 芯片与推理框架面向单次静态 Prompt→Response 生成范式优化，面对多轮自主规划、高频工具调用 I/O 阻塞、树状搜索分支回滚、多智能体共享上下文与不可信外部工具安全隔离等 Agentic 工作负载时，暴露出严重的算力空泡、KV-Cache 碎片化与系统安全边界脆弱问题。本课题系统探讨面向 Agentic AI 的软硬协同微架构与芯片设计，形成云端体系结构仿真与端侧低功耗原型两条可演进路线。",
+      "category": "agent-infra",
+      "tags": [
+        "Agent Infra",
+        "Computer Architecture",
+        "Hardware-Software Co-Design",
+        "KV-Cache & CXL",
+        "Hardware Security / TEE",
+        "Edge NPU"
+      ],
+      "status": "exploring",
+      "maturity": 35,
+      "discussedWith": "随便问",
+      "createdAt": "2026-12-22",
+      "updatedAt": "2026-12-24",
+      "sparkOrigin": "在深度使用多智能体协作编排与长程代码/科研 Agent 工作流时发现，现有算力基础设施仍停留在为单次静态 LLM 推理设计的时代。当 Agent 进入高频多轮 ReAct 循环、并发工具沙箱调用与 Tree-of-Thoughts 树状回溯阶段，传统芯片微架构的存储层级、上下文调度与安全权限机制成为比纯 FLOPS 更致命的瓶颈，从而触发面向 Agent 原生芯片与系统架构协同设计的跨领域研究构想。",
+      "coreHypothesis": "Agentic 工作负载的本质特征是「长寿命树状前缀状态 + 高频异步工具 I/O 中断 + 最小权限动态安全边界 + 异构高频小包语义通信」，通过在硬件微架构层原生引入树状 Copy-on-Write KV-MMU、微秒级中断感知上下文调度器与能力指针门控（Capability Hardware），可在不盲目堆叠算力的前提下，将复杂多轮 Agent 系统端到端吞吐提升数倍并建立物理级安全隔离。",
+      "painPoints": [
+        "KV-Cache 树状共享与碎片化瓶颈：ReAct 多轮循环、Multi-Agent 共享系统上下文及 Tree-of-Thoughts 分支回滚导致海量 KV 块重复拷贝、页表抖动与 HBM 带宽墙。",
+        "工具调用阻塞引发的 GPU/NPU 算力空泡：Agent 处于“生成→调用外部 API/代码沙箱阻塞等待→恢复生成”高频切换态，传统批处理调度存在显著尾部延迟与显存占用浪费。",
+        "不可信工具执行与 Prompt Injection 越权风险：软件层沙箱隔离在微秒级高频工具调用下开销大且易被绕过，缺乏芯片层按 Action 粒度实施最小权限强制隔离的硬件原语。",
+        "端侧常驻微 Agent 功耗墙：AI PC、可穿戴设备与具身终端需 7x24 小时低功耗感知与意图路由，直接唤醒主 NPU 功耗过高，缺乏毫瓦级分级唤醒架构。",
+        "多 Agent 协同通信特征错配：传统 NVLink/RDMA 集体通信面向训练态大张量 All-Reduce，难以高效服务多 Agent 辩论、状态广播与任务路由中的高频异步小负载语义包。"
+      ],
+      "discussionRounds": [
+        {
+          "round": 1,
+          "date": "2026-12-22",
+          "topic": "Agentic 工作负载本质特征剖析与五大软硬协同芯片研究方向收敛",
+          "keyConclusions": [
+            "确立 Agentic AI 与传统静态 LLM 推理的根本分水岭：瓶颈正从纯矩阵算力（FLOPS）全面转向树状状态存储管理、异步工具中断调度与微秒级安全隔离。",
+            "方向一（Agentic KV-MMU & CXL/PIM 池化）：设计硬件级 Copy-on-Write 树状前缀页表映射单元与 CXL 近存语义检索/压缩引擎，消除分支回滚与多 Agent 共享前缀导致的 HBM 带宽浪费。",
+            "方向二（Tool-Stall-Free 异构流水线与分支投机硬件调度器）：在硬件层实现微秒级上下文快照切换（Hardware Context Swap）与推测性工具调用分支硬件剪枝，填平外部 I/O 阻塞产生的算力空泡。",
+            "方向三（Capability Hardware / IOMMU / TEE 机密 Agent 沙箱底座）：借鉴 CHERI 硬件能力指针与细粒度 NPU-CPU IOMMU 权限门控，对每次工具 Action 实施物理级最小权限隔离以抵御 Prompt Injection 越权。",
+            "方向四（Always-On Event-Driven Micro-Agent SoC）：面向 AI PC 与具身终端构建“毫瓦级事件传感器唤醒核 + SRAM PIM 小模型意图路由核 + 主 NPU 按需唤醒”三级超低功耗架构。",
+            "方向五（Low-Latency Agentic Collective & Semantic Router）：针对多 Agent 辩论与协同的高频异步小包状态同步，定制区别于大张量 All-Reduce 的片上/机间低延迟语义路由原语。",
+            "达成首期切入共识：切忌一次性铺开完整芯片流片，应先用开源推理引擎（vLLM/SGLang）叠加体系结构仿真器（Ramulator2 / gem5 / Accel-Sim）采集真实 SWE-bench / OSWorld Agent 轨迹，以单一最尖锐瓶颈切入顶会。"
+          ],
+          "openQuestions": [
+            "首篇主力工作应锁定云端数据中心 CXL/GPU 体系结构仿真路线（聚焦 KV-MMU 或 Tool-Stall-Free 调度，瞄准 ISCA/MICRO/ASPLOS/HPCA），还是端侧 FPGA/RISC-V SoC 原型路线（聚焦分级唤醒或硬件能力沙箱）？",
+            "如何构建高代表性且可复现的真实 Agent 硬件微架构评测轨迹集（如 SWE-bench Verified + OSWorld + Multi-Agent Debate 混合 Trace），以覆盖长短工具延迟分布与不同前缀复用率？",
+            "硬件 Copy-on-Write KV 页表与软件 PagedAttention / RadixAttention 的边界如何精确划分，才能证明硬件原语相对纯软件优化具备不可替代的延迟与能耗优势？"
+          ]
+        }
+      ],
+      "proposedPlan": {
+        "architectureModules": [
+          {
+            "name": "树状共享前缀 KV-Cache 硬件内存管理单元（Agentic KV-MMU & CXL/PIM 池化）",
+            "role": "树状状态存储与近存检索核心",
+            "keyMechanism": "针对 ReAct 多轮循环、Multi-Agent 共享上下文与 Tree-of-Thoughts 分支回滚引发的 KV 碎片化及 HBM 带宽墙，设计硬件级 Copy-on-Write 页表映射单元与 CXL 近存语义检索/压缩引擎。"
+          },
+          {
+            "name": "中断感知的 Agentic 异构流水线与分支投机硬件调度器（Tool-Stall-Free Hardware Scheduler）",
+            "role": "算力空泡消除与投机执行引擎",
+            "keyMechanism": "针对 Agent “生成 → 外部 API/代码沙箱阻塞等待 → 恢复生成”导致的 GPU/NPU 算力空泡，设计微秒级硬件上下文快照切换（Hardware Context Swap）与推测性工具调用分支硬件剪枝单元。"
+          },
+          {
+            "name": "微秒级硬件能力门控与机密 Agent 沙箱底座（Capability Hardware / IOMMU / TEE）",
+            "role": "不可信工具物理安全隔离底座",
+            "keyMechanism": "针对 Prompt Injection 越权与高频不可信代码执行，借鉴 CHERI 硬件能力指针（Capability-based Hardware）与细粒度 NPU-CPU IOMMU 权限门控，在芯片层对每次 Action 实施最小权限物理隔离。"
+          },
+          {
+            "name": "端侧常驻微 Agent 超低功耗分级唤醒架构（Always-On Event-Driven Micro-Agent SoC）",
+            "role": "终端 7x24 低功耗感知与意图路由层",
+            "keyMechanism": "面向 AI PC、智能穿戴与具身终端，采用毫瓦级事件传感器唤醒核 + SRAM PIM 小模型意图路由核 + 主 NPU 按需唤醒的三级能效架构。"
+          },
+          {
+            "name": "高并发多 Agent 语义小包低延迟互连引擎（Low-Latency Agentic Collective & Semantic Router）",
+            "role": "多智能体异步协同通信互连层",
+            "keyMechanism": "针对多 Agent 辩论/协同中高频、异步、小负载状态同步（区别于训练态大张量 All-Reduce），定制片上/机间低延迟消息路由原语与硬件级语义汇聚队列。"
+          }
+        ],
+        "mvpFirstSteps": [
+          "基于开源推理引擎 vLLM / SGLang 跑通 SWE-bench 与 OSWorld 真实多轮 Agent 任务，采集完整的内存访问分布、KV 前缀复用树拓扑与外部工具 I/O Stall 时间轴 Profile。",
+          "接入体系结构仿真器 Ramulator2 / gem5 / Accel-Sim 建立周期级微架构基线模型，量化传统 GPU/NPU 在 Agent 负载下的 HBM 带宽浪费比例与上下文切换算力空泡占比。",
+          "从五大方向中选取收益/工程复杂度比最高的首个单一硬件机制（优先评估 Agentic KV-MMU 或 Tool-Stall-Free 调度器），在仿真器中完成核心微架构模块原型与端到端吞吐/延迟/能耗对比消融。",
+          "同步补充面积与功耗开销估算（CACTI / McPAT / RTL 综合参考），形成面向 ISCA / MICRO / ASPLOS / HPCA 顶会标准的可复现实验基准与论文初稿骨架。"
+        ],
+        "targetVenuesOrDeliverables": [
+          "ISCA",
+          "MICRO",
+          "ASPLOS",
+          "HPCA",
+          "开源 Agentic-Arch Trace & Simulator Benchmark"
+        ]
+      },
+      "feasibility": {
+        "scoreOrLevel": "高学术冲击力 · 分阶段仿真切入可行性高（B+ / A-）",
+        "hardChallenges": [
+          "真实 Agent 轨迹标准化与周期级仿真速度矛盾：端到端多轮 Agent 任务动辄数十万 Token，需设计高保真采样与分层仿真方法避免 gem5/Accel-Sim 运行时间爆炸。",
+          "软硬边界说服力挑战：顶会审稿人会严苛追问硬件改动是否可被纯软件调度（如 SGLang RadixAttention / 异步 Prefill）替代，必须在微秒级延迟、HBM 带宽与能效比上给出无可辩驳的硬件增益证据。",
+          "跨栈协同门槛高：需要同时打通 LLM 推理框架（vLLM/SGLang）、真实 Agent Benchmark（SWE-bench/OSWorld）与底层微架构仿真工具链（Ramulator2/gem5/Accel-Sim）。"
+        ],
+        "computeAndHardwareNeeds": "首期 Profiling 与基线采集阶段需单机多卡 GPU（1-4x 消费级/数据中心显卡即可运行 7B-32B 开源 Agent 模型）配合多核 CPU 服务器运行 Ramulator2 / gem5 / Accel-Sim 体系结构仿真；若后续延伸至端侧原型路线，可按需引入 Xilinx/AMD FPGA 开发板开展 RISC-V + 能力门控/唤醒核 RTL 验证。"
+      },
+      "promotion": {
+        "targetProjectId": "agentic-hardware-codesign",
+        "targetWorkspaceDir": "agentic_hw_codesign",
+        "targetRepoSlug": "agentic-hw-codesign",
+        "defaultVisibility": "private",
+        "initialMilestone": "完成真实 Agent 工作负载硬件瓶颈 Profiling 与微架构仿真基线搭建",
+        "promotedProjectId": null
+      },
+      "titleEn": "Hardware-Software Co-Design & Chip Architecture for Agentic AI Systems"
+    }
+  ]
+}

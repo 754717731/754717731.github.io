@@ -1,3 +1,4 @@
+import rawIdeasData from '../data/ideas_data.json';
 import rawData from '../data/site_data.json';
 import type {
   ActionChecklistItem,
@@ -7,8 +8,14 @@ import type {
   ChronologicalLogEntry,
   CodebaseNode,
   EntryFileGuide,
+  IdeaCategory,
+  IdeaItem,
+  IdeasDataDocument,
+  IdeaStatus,
+  IdeaStatusFilter,
   KeyFindingItem,
   NormalizedDeepDossier,
+  NormalizedIdeaItem,
   NormalizedProjectItem,
   NormalizedSiteData,
   PainPointItem,
@@ -113,6 +120,103 @@ export const STATUS_FILTER_TABS: Array<{
   { key: 'done', label: '阶段完成' },
   { key: 'archived', label: '历史归档' },
 ];
+
+export const IDEA_STATUS_META: Record<
+  IdeaStatus,
+  {
+    label: string;
+    shortLabel: string;
+    description: string;
+    dotClass: string;
+    badgeClass: string;
+    barClass: string;
+    ringStroke: string;
+    order: number;
+  }
+> = {
+  exploring: {
+    label: '深化推演中',
+    shortLabel: '推演中',
+    description: '正开展多轮架构拆解、瓶颈论证与技术路线收敛',
+    dotClass: 'bg-[#0071E3] dark:bg-[#2997FF]',
+    badgeClass:
+      'bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#2997FF]/15 dark:text-[#64B5FF] border-[#0071E3]/15 dark:border-[#2997FF]/25',
+    barClass: 'bg-gradient-to-r from-[#0071E3] to-[#2997FF]',
+    ringStroke: '#0071E3',
+    order: 1,
+  },
+  ready: {
+    label: '方案成熟待立项',
+    shortLabel: '待立项',
+    description: '技术路线与 MVP 实验清晰，随时可一键升级为正式项目',
+    dotClass: 'bg-amber-500 dark:bg-amber-400',
+    badgeClass:
+      'bg-amber-500/10 text-amber-700 dark:bg-amber-400/15 dark:text-amber-300 border-amber-500/20 dark:border-amber-400/25',
+    barClass: 'bg-gradient-to-r from-amber-500 to-orange-400',
+    ringStroke: '#F59E0B',
+    order: 2,
+  },
+  spark: {
+    label: '灵感初现',
+    shortLabel: '灵感初现',
+    description: '捕捉到高价值原始问题与破局直觉，待展开系统讨论',
+    dotClass: 'bg-purple-500 dark:bg-purple-400',
+    badgeClass:
+      'bg-purple-500/10 text-purple-700 dark:bg-purple-400/15 dark:text-purple-300 border-purple-500/20 dark:border-purple-400/25',
+    barClass: 'bg-gradient-to-r from-purple-500 to-indigo-400',
+    ringStroke: '#A855F7',
+    order: 3,
+  },
+  promoted: {
+    label: '已转正式项目',
+    shortLabel: '已立项',
+    description: '已完成正式立项转化并沉淀至项目矩阵与深度档案库',
+    dotClass: 'bg-emerald-500 dark:bg-[#30D158]',
+    badgeClass:
+      'bg-emerald-500/10 text-emerald-700 dark:bg-[#30D158]/15 dark:text-[#30D158] border-emerald-500/20 dark:border-[#30D158]/25',
+    barClass: 'bg-gradient-to-r from-emerald-500 to-[#30D158]',
+    ringStroke: '#10B981',
+    order: 4,
+  },
+  shelved: {
+    label: '暂缓归档',
+    shortLabel: '暂缓',
+    description: '阶段性封存推演脉络，等待算力条件或前置技术成熟后唤醒',
+    dotClass: 'bg-[#86868B]',
+    badgeClass:
+      'bg-black/[0.045] text-[#6E6E73] dark:bg-white/[0.08] dark:text-[#A1A1A6] border-black/[0.06] dark:border-white/[0.1]',
+    barClass: 'bg-[#86868B]',
+    ringStroke: '#86868B',
+    order: 5,
+  },
+};
+
+export const IDEA_STATUS_FILTER_TABS: Array<{
+  key: IdeaStatusFilter;
+  label: string;
+}> = [
+  { key: 'all', label: '全部' },
+  { key: 'spark', label: '灵感初现' },
+  { key: 'exploring', label: '深化推演中' },
+  { key: 'ready', label: '待立项' },
+  { key: 'promoted', label: '已转正式项目' },
+  { key: 'shelved', label: '暂缓' },
+];
+
+const VALID_IDEA_CATEGORIES = new Set<IdeaCategory>([
+  'ai-research',
+  'vision-remote-sensing',
+  'agent-infra',
+  'fullstack-hardware',
+]);
+
+const VALID_IDEA_STATUSES = new Set<IdeaStatus>([
+  'spark',
+  'exploring',
+  'ready',
+  'promoted',
+  'shelved',
+]);
 
 export function matchesStatusFilter(
   status: ProjectStatus,
@@ -870,11 +974,87 @@ function normalizeDeepDossier(
 
 export function loadSiteData(): NormalizedSiteData {
   const source = rawData as SiteData;
+  const ideasSource = (rawIdeasData ?? {
+    schemaVersion: '1.0.0',
+    updatedAt: source.generatedAt,
+    ideas: [],
+  }) as IdeasDataDocument;
   const dossierMap = parseDeepDossierMap();
   const { patches: repoPatches, accountGithubUrl } = parseRepoManifest();
 
   const categoryMap = new Map<string, CategoryInfo>(
     (source.categories ?? []).map((cat) => [cat.id, cat])
+  );
+
+  const promotedProjectToIdeaMap = new Map<string, string>();
+  const ideas: NormalizedIdeaItem[] = (ideasSource.ideas ?? []).map(
+    (rawIdea: IdeaItem) => {
+      const category: IdeaCategory = VALID_IDEA_CATEGORIES.has(rawIdea.category)
+        ? rawIdea.category
+        : 'ai-research';
+      const status: IdeaStatus = VALID_IDEA_STATUSES.has(rawIdea.status)
+        ? rawIdea.status
+        : 'exploring';
+      const cat = categoryMap.get(category);
+      const categoryName = cat?.name ?? category;
+      const categoryNameEn = cat?.nameEn ?? category;
+      const rounds = Array.isArray(rawIdea.discussionRounds)
+        ? [...rawIdea.discussionRounds].sort((a, b) => a.round - b.round)
+        : [];
+      const promotedProjectId = rawIdea.promotion?.promotedProjectId ?? null;
+      if (promotedProjectId) {
+        promotedProjectToIdeaMap.set(promotedProjectId, rawIdea.id);
+      }
+
+      return {
+        ...rawIdea,
+        category,
+        status,
+        maturity: clampProgress(rawIdea.maturity),
+        tags: Array.isArray(rawIdea.tags) ? rawIdea.tags : [],
+        painPoints: Array.isArray(rawIdea.painPoints) ? rawIdea.painPoints : [],
+        discussionRounds: rounds,
+        proposedPlan: {
+          architectureModules: Array.isArray(
+            rawIdea.proposedPlan?.architectureModules
+          )
+            ? rawIdea.proposedPlan.architectureModules
+            : [],
+          mvpFirstSteps: Array.isArray(rawIdea.proposedPlan?.mvpFirstSteps)
+            ? rawIdea.proposedPlan.mvpFirstSteps
+            : [],
+          targetVenuesOrDeliverables: Array.isArray(
+            rawIdea.proposedPlan?.targetVenuesOrDeliverables
+          )
+            ? rawIdea.proposedPlan.targetVenuesOrDeliverables
+            : undefined,
+        },
+        feasibility: {
+          scoreOrLevel: rawIdea.feasibility?.scoreOrLevel ?? '待评估',
+          hardChallenges: Array.isArray(rawIdea.feasibility?.hardChallenges)
+            ? rawIdea.feasibility.hardChallenges
+            : [],
+          computeAndHardwareNeeds:
+            rawIdea.feasibility?.computeAndHardwareNeeds ?? '待评估',
+        },
+        promotion: {
+          targetProjectId: rawIdea.promotion?.targetProjectId ?? rawIdea.id,
+          targetWorkspaceDir:
+            rawIdea.promotion?.targetWorkspaceDir ??
+            rawIdea.id.replace(/-/g, '_'),
+          targetRepoSlug: rawIdea.promotion?.targetRepoSlug ?? rawIdea.id,
+          defaultVisibility:
+            rawIdea.promotion?.defaultVisibility === 'public'
+              ? 'public'
+              : 'private',
+          initialMilestone:
+            rawIdea.promotion?.initialMilestone ?? '完成立项启动与首阶段基线验证',
+          promotedProjectId,
+        },
+        categoryName,
+        categoryNameEn,
+      };
+    }
   );
 
   let dossierCoverageCount = 0;
@@ -903,6 +1083,9 @@ export function loadSiteData(): NormalizedSiteData {
         repoPatch?.secondaryRepoUrls ?? item.secondaryRepoUrls
       );
 
+      const originIdeaId =
+        item.originIdeaId ?? promotedProjectToIdeaMap.get(item.id);
+
       const rawDossier = item.deepDossier ?? dossierMap.get(item.id);
       const deepDossier = normalizeDeepDossier(
         rawDossier,
@@ -916,6 +1099,7 @@ export function loadSiteData(): NormalizedSiteData {
 
       return {
         ...item,
+        ...(originIdeaId ? { originIdeaId } : {}),
         status,
         progress: clampProgress(item.progress),
         highlights: item.highlights ?? [],
@@ -947,6 +1131,8 @@ export function loadSiteData(): NormalizedSiteData {
     profile,
     generatedAt: profile.snapshotDate ?? source.generatedAt,
     projects,
+    ideas,
+    ideasUpdatedAt: ideasSource.updatedAt ?? source.generatedAt,
     dossierCoverageCount,
   };
 }

@@ -12,7 +12,8 @@
     "projects:stats": "node scripts/manage_projects.mjs stats",
     "projects:paused": "node scripts/manage_projects.mjs paused",
     "projects:validate": "node scripts/manage_projects.mjs validate",
-    "projects:sync": "node scripts/sync_project.mjs"
+    "projects:sync": "node scripts/sync_project.mjs",
+    "ideas:sync": "node scripts/sync_idea.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.6.2",

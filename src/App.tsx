@@ -4,6 +4,9 @@ import { ArrowLeft } from 'lucide-react';
 import { BentoShowcase } from './components/BentoShowcase';
 import { Footer } from './components/Footer';
 import { HeroSection } from './components/HeroSection';
+import { IdeaDetailPage } from './components/IdeaDetailPage';
+import { IdeaHomeSpotlight } from './components/IdeaHomeSpotlight';
+import { IdeasPage } from './components/IdeasPage';
 import { Navbar } from './components/Navbar';
 import { ProjectDetailPage } from './components/ProjectDetailPage';
 import { ProjectMatrix } from './components/ProjectMatrix';
@@ -28,6 +31,8 @@ export const App: React.FC = () => {
     navigateToRoadmap,
     navigateToRepos,
     navigateToProject,
+    navigateToIdeas,
+    navigateToIdea,
   } = useHashRoute();
 
   const [quickPreviewProject, setQuickPreviewProject] =
@@ -64,6 +69,11 @@ export const App: React.FC = () => {
     return siteData.projects.find((p) => p.id === route.projectId) ?? null;
   }, [route, siteData.projects]);
 
+  const activeDetailIdea = useMemo(() => {
+    if (route.view !== 'idea') return null;
+    return siteData.ideas.find((item) => item.id === route.ideaId) ?? null;
+  }, [route, siteData.ideas]);
+
   const scrollToProjects = () => {
     if (route.view !== 'home') {
       navigateToHome('projects');
@@ -97,10 +107,12 @@ export const App: React.FC = () => {
           pausedCount={pausedCount}
           repoCount={repoCount}
           totalProjects={siteData.projects.length}
+          ideasCount={siteData.ideas.length}
           onToggleTheme={toggleTheme}
           onNavigateHome={() => navigateToHome()}
           onNavigateRoadmap={navigateToRoadmap}
           onNavigateRepos={navigateToRepos}
+          onNavigateIdeas={navigateToIdeas}
           onOpenSpotlight={() => setSpotlightOpen(true)}
         />
 
@@ -116,6 +128,12 @@ export const App: React.FC = () => {
                 onNavigateRoadmap={navigateToRoadmap}
                 onNavigateRepos={navigateToRepos}
                 onOpenSpotlight={() => setSpotlightOpen(true)}
+              />
+
+              <IdeaHomeSpotlight
+                ideas={siteData.ideas}
+                onNavigateIdeas={navigateToIdeas}
+                onSelectIdea={navigateToIdea}
               />
 
               <BentoShowcase
@@ -139,6 +157,49 @@ export const App: React.FC = () => {
               />
             </>
           )}
+
+          {route.view === 'ideas' && (
+            <IdeasPage
+              categories={siteData.categories}
+              ideas={siteData.ideas}
+              updatedAt={siteData.ideasUpdatedAt}
+              onSelectIdea={navigateToIdea}
+              onSelectProject={navigateToProject}
+            />
+          )}
+
+          {route.view === 'idea' &&
+            (activeDetailIdea ? (
+              <IdeaDetailPage
+                idea={activeDetailIdea}
+                allIdeas={siteData.ideas}
+                onBackToIdeas={navigateToIdeas}
+                onSelectIdea={navigateToIdea}
+                onSelectProject={navigateToProject}
+              />
+            ) : (
+              <section className="mx-auto max-w-2xl px-4 py-24 text-center">
+                <div className="apple-card rounded-bento p-8">
+                  <p className="font-mono text-xs uppercase tracking-widest text-apple-inkTertiary">
+                    404 · Idea Not Found
+                  </p>
+                  <h1 className="mt-2 text-2xl font-semibold text-apple-ink dark:text-apple-darkInk">
+                    未找到孵化想法「{route.ideaId}」
+                  </h1>
+                  <p className="mt-2 text-sm text-apple-inkSecondary dark:text-apple-darkInkSecondary">
+                    该想法标识可能已更名或尚未同步至想法孵化池，请返回孵化池总览或按 ⌘K 检索。
+                  </p>
+                  <button
+                    type="button"
+                    onClick={navigateToIdeas}
+                    className="mt-6 inline-flex items-center gap-2 rounded-full bg-apple-blue px-5 py-2.5 text-xs font-semibold text-white hover:bg-[#0077ED] dark:bg-apple-blueDark dark:text-black"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5" />
+                    返回想法孵化池
+                  </button>
+                </div>
+              </section>
+            ))}
 
           {route.view === 'roadmap' && (
             <RoadmapPage
@@ -165,6 +226,7 @@ export const App: React.FC = () => {
                 onBackHome={() => navigateToHome()}
                 onSelectProject={navigateToProject}
                 onNavigateRoadmap={navigateToRoadmap}
+                onSelectIdea={navigateToIdea}
               />
             ) : (
               <section className="mx-auto max-w-2xl px-4 py-24 text-center">
@@ -207,10 +269,13 @@ export const App: React.FC = () => {
         <SpotlightSearch
           open={spotlightOpen}
           projects={siteData.projects}
+          ideas={siteData.ideas}
           onClose={() => setSpotlightOpen(false)}
           onSelectProject={navigateToProject}
+          onSelectIdea={navigateToIdea}
           onNavigateRoadmap={navigateToRoadmap}
           onNavigateRepos={navigateToRepos}
+          onNavigateIdeas={navigateToIdeas}
         />
       </div>
     </MotionConfig>

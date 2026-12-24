@@ -4,6 +4,8 @@ export type AppRoute =
   | { view: 'home'; section?: string }
   | { view: 'roadmap' }
   | { view: 'repos' }
+  | { view: 'ideas' }
+  | { view: 'idea'; ideaId: string }
   | { view: 'project'; projectId: string };
 
 export function parseHashRoute(hash: string): AppRoute {
@@ -17,6 +19,11 @@ export function parseHashRoute(hash: string): AppRoute {
     if (!path) return { view: 'home' };
     if (path === 'roadmap') return { view: 'roadmap' };
     if (path === 'repos') return { view: 'repos' };
+    if (path === 'ideas') return { view: 'ideas' };
+    if (path.startsWith('idea/')) {
+      const id = decodeURIComponent(path.slice('idea/'.length).split('?')[0]);
+      if (id) return { view: 'idea', ideaId: id };
+    }
     if (path.startsWith('project/')) {
       const id = decodeURIComponent(path.slice('project/'.length).split('?')[0]);
       if (id) return { view: 'project', projectId: id };
@@ -37,6 +44,10 @@ export function buildProjectHash(projectId: string): string {
   return `#/project/${encodeURIComponent(projectId)}`;
 }
 
+export function buildIdeaHash(ideaId: string): string {
+  return `#/idea/${encodeURIComponent(ideaId)}`;
+}
+
 export function useHashRoute() {
   const [route, setRoute] = useState<AppRoute>(() =>
     parseHashRoute(typeof window !== 'undefined' ? window.location.hash : '')
@@ -50,9 +61,13 @@ export function useHashRoute() {
     return () => window.removeEventListener('hashchange', sync);
   }, []);
 
-  // Scroll to top when switching top-level views or opening another project dossier
+  // Scroll to top when switching top-level views or opening another project/idea dossier
   const routeKey =
-    route.view === 'project' ? `project:${route.projectId}` : route.view;
+    route.view === 'project'
+      ? `project:${route.projectId}`
+      : route.view === 'idea'
+        ? `idea:${route.ideaId}`
+        : route.view;
 
   useEffect(() => {
     if (route.view === 'home' && route.section) {
@@ -98,6 +113,11 @@ export function useHashRoute() {
 
   const navigateToRoadmap = useCallback(() => navigate('#/roadmap'), [navigate]);
   const navigateToRepos = useCallback(() => navigate('#/repos'), [navigate]);
+  const navigateToIdeas = useCallback(() => navigate('#/ideas'), [navigate]);
+  const navigateToIdea = useCallback(
+    (ideaId: string) => navigate(buildIdeaHash(ideaId)),
+    [navigate]
+  );
   const navigateToProject = useCallback(
     (projectId: string) => navigate(buildProjectHash(projectId)),
     [navigate]
@@ -109,6 +129,8 @@ export function useHashRoute() {
     navigateToHome,
     navigateToRoadmap,
     navigateToRepos,
+    navigateToIdeas,
+    navigateToIdea,
     navigateToProject,
   };
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Lightweight CLI for inspecting, auditing, and validating `src/data/site_data.json`,
- * `src/data/deep_dossiers.json`, and `src/data/repo_links_manifest.json`.
+ * `src/data/deep_dossiers.json`, `src/data/repo_links_manifest.json`, and `src/data/ideas_data.json`.
  *
  * Usage:
  *   node scripts/manage_projects.mjs stats      # Show portfolio breakdown & progress summary
@@ -16,7 +16,9 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT_DIR = path.resolve(__dirname, '..');
 const DATA_PATH = path.join(ROOT_DIR, 'src', 'data', 'site_data.json');
+const MIRROR_DATA_PATH = path.join(ROOT_DIR, 'data', 'site_data.json');
 const DOSSIERS_PATH = path.join(ROOT_DIR, 'src', 'data', 'deep_dossiers.json');
+const IDEAS_PATH = path.join(ROOT_DIR, 'src', 'data', 'ideas_data.json');
 const REPO_MANIFEST_PATH = path.join(
   ROOT_DIR,
   'src',
@@ -32,6 +34,23 @@ const VALID_STATUSES = new Set([
   'archived',
 ]);
 
+const VALID_IDEA_CATEGORIES = new Set([
+  'ai-research',
+  'vision-remote-sensing',
+  'agent-infra',
+  'fullstack-hardware',
+]);
+
+const VALID_IDEA_STATUSES = new Set([
+  'spark',
+  'exploring',
+  'ready',
+  'promoted',
+  'shelved',
+]);
+
+const VALID_IDEA_VISIBILITIES = new Set(['private', 'public']);
+
 const SENSITIVE_PATTERNS = [
   { name: 'GitHub PAT', regex: /\bgh[pousr]_[A-Za-z0-9_]{20,}\b/ },
   { name: 'OpenAI/Anthropic Key', regex: /\bsk-[A-Za-z0-9_-]{16,}\b/ },
@@ -42,10 +61,13 @@ const SENSITIVE_PATTERNS = [
   },
   {
     name: 'Student ID / Personal ID',
-    regex: /(学号\s*[:：]?\s*\d{6,}|身份证\s*[:：]?\s*\d{15,18})/,
+    regex: /(学号\s*[:：]?\s*\d{6,}|身份证\s*[:：]?\s*\d{15,18}|\b(?:20\d{2})\d{6,8}\b)/,
   },
-  { name: 'Freelance/Xianyu Leak', regex: /(闲鱼|外包接单|商业外包|代写|接单报价)/ },
-  { name: 'Local Drive Path', regex: /\b[A-Z]:[\\/][^\s"']+/ },
+  {
+    name: 'Freelance/Xianyu Leak',
+    regex: /(闲鱼|外包接单|商业外包|代写|接单报价|闲鱼单|外包单)/,
+  },
+  { name: 'Local Drive Path', regex: /\b[A-Za-z]:[\\/][^\s"']*/ },
 ];
 
 function loadJson() {
@@ -76,6 +98,10 @@ function cmdStats(data) {
   const projects = data.projects ?? [];
   const categories = new Map((data.categories ?? []).map((c) => [c.id, c.name]));
   const dossierFile = loadOptionalJson(DOSSIERS_PATH);
+  const ideasFile = loadOptionalJson(IDEAS_PATH);
+  const ideasCount = Array.isArray(ideasFile?.data?.ideas)
+    ? ideasFile.data.ideas.length
+    : 0;
 
   const statusCounts = {
     active: 0,
@@ -120,7 +146,8 @@ function cmdStats(data) {
   console.log(
     `  - GitHub Repos             : ${publicRepos} Public · ${privateRepos} Private · ${localReady} Local Ready`
   );
-  console.log(`  - Deep Dossiers            : ${dossierCount}/${projects.length}\n`);
+  console.log(`  - Deep Dossiers            : ${dossierCount}/${projects.length}`);
+  console.log(`  - Idea Incubation Vault    : ${ideasCount} ideas\n`);
 
   console.log('Domain Breakdown:');
   for (const [id, count] of catCounts.entries()) {
@@ -167,6 +194,203 @@ function scanRawForPrivacy(rawText, label, errors) {
       );
     }
   }
+}
+
+function validateIdeasDocument(ideasDoc, categoryIds, projectIds, errors) {
+  const seenIdeaIds = new Set();
+
+  if (!ideasDoc || typeof ideasDoc !== 'object' || Array.isArray(ideasDoc)) {
+    errors.push('src/data/ideas_data.json: root must be a JSON object');
+    return seenIdeaIds;
+  }
+
+  if (typeof ideasDoc.schemaVersion !== 'string' || !ideasDoc.schemaVersion.trim()) {
+    errors.push('src/data/ideas_data.json: missing schemaVersion');
+  }
+  if (typeof ideasDoc.updatedAt !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ideasDoc.updatedAt)) {
+    errors.push('src/data/ideas_data.json: updatedAt must match YYYY-MM-DD');
+  }
+  if (!Array.isArray(ideasDoc.ideas)) {
+    errors.push('src/data/ideas_data.json: ideas must be an array');
+    return seenIdeaIds;
+  }
+
+  for (const [idx, idea] of ideasDoc.ideas.entries()) {
+    const prefix = `ideas[${idx}] (${idea?.id ?? 'unknown'})`;
+    if (!idea || typeof idea !== 'object') {
+      errors.push(`${prefix}: entry must be an object`);
+      continue;
+    }
+
+    if (!idea.id || !/^[a-z0-9][a-z0-9-_]{1,79}$/.test(idea.id)) {
+      errors.push(`${prefix}: invalid or missing id (use lowercase kebab-case)`);
+    } else if (seenIdeaIds.has(idea.id)) {
+      errors.push(`${prefix}: duplicate idea id "${idea.id}"`);
+    }
+    if (idea.id) seenIdeaIds.add(idea.id);
+
+    const requiredStrings = [
+      'title',
+      'subtitle',
+      'summary',
+      'discussedWith',
+      'createdAt',
+      'updatedAt',
+      'sparkOrigin',
+      'coreHypothesis',
+    ];
+    for (const field of requiredStrings) {
+      if (typeof idea[field] !== 'string' || !idea[field].trim()) {
+        errors.push(`${prefix}: missing or empty required field "${field}"`);
+      }
+    }
+
+    if (idea.createdAt && !/^\d{4}-\d{2}-\d{2}$/.test(idea.createdAt)) {
+      errors.push(`${prefix}: createdAt "${idea.createdAt}" must match YYYY-MM-DD`);
+    }
+    if (idea.updatedAt && !/^\d{4}-\d{2}-\d{2}$/.test(idea.updatedAt)) {
+      errors.push(`${prefix}: updatedAt "${idea.updatedAt}" must match YYYY-MM-DD`);
+    }
+
+    if (!VALID_IDEA_CATEGORIES.has(idea.category) || !categoryIds.has(idea.category)) {
+      errors.push(
+        `${prefix}: invalid category "${idea.category}". Must be one of ${[...VALID_IDEA_CATEGORIES].join(', ')}`
+      );
+    }
+
+    if (!VALID_IDEA_STATUSES.has(idea.status)) {
+      errors.push(
+        `${prefix}: invalid status "${idea.status}". Must be one of ${[...VALID_IDEA_STATUSES].join(', ')}`
+      );
+    }
+
+    if (
+      typeof idea.maturity !== 'number' ||
+      !Number.isInteger(idea.maturity) ||
+      idea.maturity < 0 ||
+      idea.maturity > 100
+    ) {
+      errors.push(`${prefix}: maturity must be an integer between 0 and 100`);
+    }
+
+    if (!Array.isArray(idea.tags) || idea.tags.length === 0) {
+      errors.push(`${prefix}: tags must be a non-empty string array`);
+    }
+
+    if (!Array.isArray(idea.painPoints) || idea.painPoints.length === 0) {
+      errors.push(`${prefix}: painPoints must be a non-empty string array`);
+    }
+
+    if (!Array.isArray(idea.discussionRounds) || idea.discussionRounds.length === 0) {
+      errors.push(`${prefix}: discussionRounds must be a non-empty array`);
+    } else {
+      const seenRounds = new Set();
+      for (const [rIdx, r] of idea.discussionRounds.entries()) {
+        const rPrefix = `${prefix}.discussionRounds[${rIdx}]`;
+        if (!Number.isInteger(r?.round) || r.round < 1) {
+          errors.push(`${rPrefix}: round must be a positive integer`);
+        } else if (seenRounds.has(r.round)) {
+          errors.push(`${rPrefix}: duplicate round number ${r.round}`);
+        }
+        if (r?.round) seenRounds.add(r.round);
+        if (typeof r?.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) {
+          errors.push(`${rPrefix}: date must match YYYY-MM-DD`);
+        }
+        if (typeof r?.topic !== 'string' || !r.topic.trim()) {
+          errors.push(`${rPrefix}: missing topic`);
+        }
+        if (!Array.isArray(r?.keyConclusions) || r.keyConclusions.length === 0) {
+          errors.push(`${rPrefix}: keyConclusions must be a non-empty array`);
+        }
+        if (!Array.isArray(r?.openQuestions)) {
+          errors.push(`${rPrefix}: openQuestions must be an array`);
+        }
+      }
+    }
+
+    const plan = idea.proposedPlan;
+    if (!plan || typeof plan !== 'object') {
+      errors.push(`${prefix}: missing proposedPlan object`);
+    } else {
+      if (!Array.isArray(plan.architectureModules) || plan.architectureModules.length === 0) {
+        errors.push(`${prefix}.proposedPlan: architectureModules must be a non-empty array`);
+      } else {
+        for (const [mIdx, mod] of plan.architectureModules.entries()) {
+          if (!mod?.name?.trim() || !mod?.role?.trim() || !mod?.keyMechanism?.trim()) {
+            errors.push(
+              `${prefix}.proposedPlan.architectureModules[${mIdx}]: requires non-empty name, role, and keyMechanism`
+            );
+          }
+        }
+      }
+      if (!Array.isArray(plan.mvpFirstSteps) || plan.mvpFirstSteps.length === 0) {
+        errors.push(`${prefix}.proposedPlan: mvpFirstSteps must be a non-empty array`);
+      }
+    }
+
+    const feas = idea.feasibility;
+    if (!feas || typeof feas !== 'object') {
+      errors.push(`${prefix}: missing feasibility object`);
+    } else {
+      if (typeof feas.scoreOrLevel !== 'string' || !feas.scoreOrLevel.trim()) {
+        errors.push(`${prefix}.feasibility: missing scoreOrLevel`);
+      }
+      if (!Array.isArray(feas.hardChallenges) || feas.hardChallenges.length === 0) {
+        errors.push(`${prefix}.feasibility: hardChallenges must be a non-empty array`);
+      }
+      if (typeof feas.computeAndHardwareNeeds !== 'string' || !feas.computeAndHardwareNeeds.trim()) {
+        errors.push(`${prefix}.feasibility: missing computeAndHardwareNeeds`);
+      }
+    }
+
+    const promo = idea.promotion;
+    if (!promo || typeof promo !== 'object') {
+      errors.push(`${prefix}: missing promotion contract object`);
+    } else {
+      if (!promo.targetProjectId || !/^[a-z0-9][a-z0-9-_]{1,63}$/.test(promo.targetProjectId)) {
+        errors.push(`${prefix}.promotion: invalid targetProjectId (use kebab-case)`);
+      }
+      if (
+        typeof promo.targetWorkspaceDir !== 'string' ||
+        !/^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$/.test(promo.targetWorkspaceDir)
+      ) {
+        errors.push(
+          `${prefix}.promotion: targetWorkspaceDir must be a pure relative folder name without drive letters or slashes, got "${promo.targetWorkspaceDir ?? ''}"`
+        );
+      }
+      if (
+        typeof promo.targetRepoSlug !== 'string' ||
+        !/^[A-Za-z0-9_.-]+$/.test(promo.targetRepoSlug)
+      ) {
+        errors.push(`${prefix}.promotion: invalid targetRepoSlug "${promo.targetRepoSlug ?? ''}"`);
+      }
+      if (!VALID_IDEA_VISIBILITIES.has(promo.defaultVisibility)) {
+        errors.push(`${prefix}.promotion: defaultVisibility must be "private" or "public"`);
+      }
+      if (typeof promo.initialMilestone !== 'string' || !promo.initialMilestone.trim()) {
+        errors.push(`${prefix}.promotion: missing initialMilestone`);
+      }
+      if (promo.promotedProjectId !== null && typeof promo.promotedProjectId !== 'string') {
+        errors.push(`${prefix}.promotion: promotedProjectId must be string or null`);
+      }
+      if (typeof promo.promotedProjectId === 'string') {
+        if (!promo.promotedProjectId.trim()) {
+          errors.push(`${prefix}.promotion: promotedProjectId cannot be empty string (use null)`);
+        } else if (!projectIds.has(promo.promotedProjectId)) {
+          errors.push(
+            `${prefix}.promotion: promotedProjectId "${promo.promotedProjectId}" does not exist in site_data.json projects`
+          );
+        }
+      }
+      if (idea.status === 'promoted' && !promo.promotedProjectId) {
+        errors.push(
+          `${prefix}: status is "promoted" but promotion.promotedProjectId is null`
+        );
+      }
+    }
+  }
+
+  return seenIdeaIds;
 }
 
 function cmdValidate(raw, data) {
@@ -223,7 +447,18 @@ function cmdValidate(raw, data) {
   // Privacy & secret scan on site_data.json
   scanRawForPrivacy(raw, 'src/data/site_data.json', errors);
 
-  // Validate optional deep_dossiers.json if present
+  // Verify mirror data/site_data.json stays synchronized if present
+  if (fs.existsSync(MIRROR_DATA_PATH)) {
+    const mirrorRaw = fs.readFileSync(MIRROR_DATA_PATH, 'utf8');
+    scanRawForPrivacy(mirrorRaw, 'data/site_data.json', errors);
+    if (mirrorRaw.replace(/\r\n/g, '\n') !== raw.replace(/\r\n/g, '\n')) {
+      warnings.push(
+        'data/site_data.json differs from src/data/site_data.json (run sync script to align mirror)'
+      );
+    }
+  }
+
+  // Validate required deep_dossiers.json
   let dossierCount = 0;
   try {
     const dossierFile = loadOptionalJson(DOSSIERS_PATH);
@@ -242,6 +477,43 @@ function cmdValidate(raw, data) {
     }
   } catch (err) {
     errors.push(`Failed to parse src/data/deep_dossiers.json: ${err.message}`);
+  }
+
+  // Validate required ideas_data.json
+  let ideasCount = 0;
+  let seenIdeaIds = new Set();
+  try {
+    const ideasFile = loadOptionalJson(IDEAS_PATH);
+    if (ideasFile) {
+      ideasCount = Array.isArray(ideasFile.data?.ideas)
+        ? ideasFile.data.ideas.length
+        : 0;
+      seenIdeaIds = validateIdeasDocument(
+        ideasFile.data,
+        categoryIds,
+        seenIds,
+        errors
+      );
+      scanRawForPrivacy(ideasFile.raw, 'src/data/ideas_data.json', errors);
+    } else {
+      errors.push('Missing required src/data/ideas_data.json');
+    }
+  } catch (err) {
+    errors.push(`Failed to parse src/data/ideas_data.json: ${err.message}`);
+  }
+
+  // Cross-validate project.originIdeaId backlinks against ideas_data.json
+  for (const [idx, p] of (data.projects ?? []).entries()) {
+    if (p.originIdeaId !== undefined && p.originIdeaId !== null) {
+      const prefix = `projects[${idx}] (${p.id ?? 'unknown'})`;
+      if (typeof p.originIdeaId !== 'string' || !p.originIdeaId.trim()) {
+        errors.push(`${prefix}: invalid originIdeaId`);
+      } else if (!seenIdeaIds.has(p.originIdeaId)) {
+        errors.push(
+          `${prefix}: originIdeaId "${p.originIdeaId}" does not exist in src/data/ideas_data.json`
+        );
+      }
+    }
   }
 
   // Validate optional repo_links_manifest.json if present
@@ -272,7 +544,7 @@ function cmdValidate(raw, data) {
   }
 
   console.log(
-    `\n[OK] Validation passed: ${data.projects.length} projects, ${data.categories.length} categories, ${dossierCount} deep dossiers, 0 schema errors, 0 privacy violations.\n`
+    `\n[OK] Validation passed: ${data.projects.length} projects, ${data.categories.length} categories, ${dossierCount} deep dossiers, ${ideasCount} ideas, 0 schema errors, 0 privacy violations.\n`
   );
 }
 
