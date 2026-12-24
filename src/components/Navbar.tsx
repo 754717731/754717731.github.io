@@ -52,11 +52,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navItems = [
     {
       key: 'home',
-      label: '概览与矩阵',
+      label: '概览矩阵',
       shortLabel: '概览',
       active: isHome,
       onClick: onNavigateHome,
-      icon: <LayoutGrid className="h-3.5 w-3.5" />,
+      icon: <LayoutGrid className="h-3.5 w-3.5 shrink-0" />,
       badge: `${totalProjects}`,
       badgeClass:
         'bg-black/[0.06] text-apple-inkSecondary dark:bg-white/[0.1] dark:text-apple-darkInkSecondary',
@@ -67,29 +67,29 @@ export const Navbar: React.FC<NavbarProps> = ({
       shortLabel: '想法池',
       active: isIdeas,
       onClick: onNavigateIdeas,
-      icon: <Lightbulb className="h-3.5 w-3.5" />,
+      icon: <Lightbulb className="h-3.5 w-3.5 shrink-0" />,
       badge: `${ideasCount}`,
       badgeClass:
         'bg-purple-500/15 text-purple-700 dark:bg-purple-400/20 dark:text-purple-300',
     },
     {
       key: 'roadmap',
-      label: '演进与重启中枢',
+      label: '演进重启',
       shortLabel: '演进重启',
       active: isRoadmap,
       onClick: onNavigateRoadmap,
-      icon: <Milestone className="h-3.5 w-3.5" />,
+      icon: <Milestone className="h-3.5 w-3.5 shrink-0" />,
       badge: pausedCount > 0 ? `${pausedCount} 搁置` : undefined,
       badgeClass:
         'bg-amber-500/15 text-amber-700 dark:bg-amber-400/20 dark:text-amber-300',
     },
     {
       key: 'repos',
-      label: 'GitHub 仓库总览',
+      label: '仓库总览',
       shortLabel: '仓库总览',
       active: isRepos,
       onClick: onNavigateRepos,
-      icon: <FolderGit2 className="h-3.5 w-3.5" />,
+      icon: <FolderGit2 className="h-3.5 w-3.5 shrink-0" />,
       badge: `${repoCount}/${totalProjects}`,
       badgeClass:
         'bg-[#0071E3]/10 text-[#0071E3] dark:bg-[#2997FF]/15 dark:text-[#64B5FF]',
@@ -109,7 +109,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {profile.displayName.slice(0, 1).toUpperCase()}
           </span>
           <span>{profile.displayName}</span>
-          <span className="hidden text-xs font-normal text-apple-inkTertiary xl:inline">
+          <span className="hidden whitespace-nowrap text-xs font-normal text-apple-inkTertiary 2xl:inline">
             / Progress Hub
           </span>
         </button>
@@ -117,7 +117,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Primary View Tabs (Desktop) */}
         <nav
           aria-label="主视图导航"
-          className="hidden items-center gap-1 rounded-full border border-black/[0.06] bg-black/[0.035] p-1 md:flex dark:border-white/[0.08] dark:bg-white/[0.05]"
+          className="hidden shrink-0 items-center gap-1 rounded-full border border-black/[0.06] bg-black/[0.035] p-1 md:flex dark:border-white/[0.08] dark:bg-white/[0.05]"
         >
           {navItems.map((item) => (
             <button
@@ -125,7 +125,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               type="button"
               onClick={item.onClick}
               aria-current={item.active ? 'page' : undefined}
-              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-all ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium transition-all ${
                 item.active
                   ? 'bg-white text-apple-ink shadow-sm dark:bg-apple-darkElevated dark:text-apple-darkInk'
                   : 'text-apple-inkSecondary hover:text-apple-ink dark:text-apple-darkInkSecondary dark:hover:text-apple-darkInk'
@@ -135,7 +135,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span>{item.label}</span>
               {item.badge && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${item.badgeClass}`}
+                  className={`whitespace-nowrap rounded-full px-1.5 py-0.5 text-[10px] font-semibold tabular-nums ${item.badgeClass}`}
                 >
                   {item.badge}
                 </span>
@@ -145,15 +145,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Right Actions: Spotlight + GitHub + Theme */}
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             type="button"
             onClick={onOpenSpotlight}
             aria-label="打开全局聚光灯搜索 (Ctrl+K)"
-            className="inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white/85 px-3 py-1.5 text-xs text-apple-inkSecondary transition-all hover:border-black/[0.16] hover:bg-white hover:text-apple-ink active:scale-[0.98] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-apple-darkInkSecondary dark:hover:border-white/[0.22] dark:hover:bg-white/[0.12] dark:hover:text-apple-darkInk"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.08] bg-white/85 px-3 py-1.5 text-xs text-apple-inkSecondary transition-all hover:border-black/[0.16] hover:bg-white hover:text-apple-ink active:scale-[0.98] dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-apple-darkInkSecondary dark:hover:border-white/[0.22] dark:hover:bg-white/[0.12] dark:hover:text-apple-darkInk"
           >
-            <Search className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">聚光灯检索</span>
+            <Search className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden lg:inline">检索</span>
             <kbd className="rounded-md border border-black/[0.08] bg-black/[0.04] px-1.5 py-0.5 font-mono text-[10px] font-medium text-apple-inkTertiary dark:border-white/[0.12] dark:bg-white/[0.08] dark:text-apple-darkInkSecondary">
               ⌘K
             </kbd>
@@ -164,10 +164,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             aria-label="访问 GitHub 主页"
-            className="hidden items-center gap-1.5 rounded-full border border-black/[0.08] bg-white/85 px-3 py-1.5 text-xs font-medium text-apple-ink transition-colors hover:bg-white sm:inline-flex dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-apple-darkInk dark:hover:bg-white/[0.12]"
+            className="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-black/[0.08] bg-white/85 px-3 py-1.5 text-xs font-medium text-apple-ink transition-colors hover:bg-white sm:inline-flex dark:border-white/[0.12] dark:bg-white/[0.06] dark:text-apple-darkInk dark:hover:bg-white/[0.12]"
           >
-            <Github className="h-3.5 w-3.5" />
-            <span className="hidden lg:inline">GitHub</span>
+            <Github className="h-3.5 w-3.5 shrink-0" />
+            <span className="hidden xl:inline">GitHub</span>
           </a>
 
           <button

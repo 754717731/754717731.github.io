@@ -44,11 +44,11 @@ interface IdeaDetailPageProps {
 
 const SECTION_ANCHORS = [
   { id: 'idea-sec-hero', label: '立意总览' },
-  { id: 'idea-sec-hypothesis', label: '缘起与痛点' },
-  { id: 'idea-sec-architecture', label: '架构与 MVP' },
-  { id: 'idea-sec-feasibility', label: '可行性矩阵' },
-  { id: 'idea-sec-discussions', label: '多轮推演纪要' },
-  { id: 'idea-sec-promotion', label: '正式立项接口' },
+  { id: 'idea-sec-hypothesis', label: '缘起痛点' },
+  { id: 'idea-sec-architecture', label: '架构 MVP' },
+  { id: 'idea-sec-feasibility', label: '可行性' },
+  { id: 'idea-sec-discussions', label: '推演纪要' },
+  { id: 'idea-sec-promotion', label: '立项接口' },
 ] as const;
 
 export const IdeaDetailPage: React.FC<IdeaDetailPageProps> = ({
@@ -169,11 +169,11 @@ export const IdeaDetailPage: React.FC<IdeaDetailPageProps> = ({
 
             <span className="hidden h-4 w-px bg-black/[0.1] sm:block dark:bg-white/[0.14]" />
 
-            <div className="flex min-w-0 items-center gap-2">
+            <div className="flex min-w-0 max-w-[180px] items-center gap-2 xl:max-w-[260px]">
               <span className="truncate text-xs font-semibold tracking-tight text-apple-ink sm:text-sm dark:text-apple-darkInk">
                 {idea.title}
               </span>
-              <div className="hidden sm:block">
+              <div className="hidden xl:block">
                 <IdeaStatusBadge status={idea.status} />
               </div>
             </div>
@@ -182,7 +182,7 @@ export const IdeaDetailPage: React.FC<IdeaDetailPageProps> = ({
           {/* Center: Section Anchor Smooth Scroll Pills */}
           <nav
             aria-label="推演专页章节导航"
-            className="hidden items-center gap-0.5 lg:flex"
+            className="hidden shrink-0 items-center gap-0.5 lg:flex"
           >
             {SECTION_ANCHORS.map((sec) => {
               const active = activeSection === sec.id;
@@ -191,7 +191,7 @@ export const IdeaDetailPage: React.FC<IdeaDetailPageProps> = ({
                   key={sec.id}
                   type="button"
                   onClick={() => scrollToSection(sec.id)}
-                  className={`rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
+                  className={`shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-[11.5px] font-medium transition-colors ${
                     active
                       ? 'bg-apple-ink text-white dark:bg-white dark:text-black'
                       : 'text-apple-inkSecondary hover:bg-black/[0.05] hover:text-apple-ink dark:text-apple-darkInkSecondary dark:hover:bg-white/[0.08] dark:hover:text-apple-darkInk'
