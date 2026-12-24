@@ -48,6 +48,7 @@ interface ProjectDetailPageProps {
   onBackHome: () => void;
   onSelectProject: (projectId: string) => void;
   onNavigateRoadmap: () => void;
+  onSelectIdea?: (ideaId: string) => void;
 }
 
 const SECTION_ANCHORS = [
@@ -79,6 +80,7 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
   onBackHome,
   onSelectProject,
   onNavigateRoadmap,
+  onSelectIdea,
 }) => {
   const [activeSection, setActiveSection] = useState<string>('sec-overview');
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
@@ -340,6 +342,17 @@ export const ProjectDetailPage: React.FC<ProjectDetailPageProps> = ({
                       <Sparkles className="h-3 w-3" />
                       深度全景档案
                     </span>
+                  )}
+                  {project.originIdeaId && onSelectIdea && (
+                    <button
+                      type="button"
+                      onClick={() => onSelectIdea(project.originIdeaId!)}
+                      className="inline-flex items-center gap-1 rounded-full border border-purple-500/25 bg-purple-500/10 px-2.5 py-0.5 text-[11px] font-semibold text-purple-700 transition-colors hover:bg-purple-500/20 dark:border-purple-400/30 dark:bg-purple-400/15 dark:text-purple-300 dark:hover:bg-purple-400/25"
+                    >
+                      <Lightbulb className="h-3 w-3" />
+                      <span>源自想法孵化池</span>
+                      <ArrowUpRight className="h-3 w-3" />
+                    </button>
                   )}
                 </div>
 

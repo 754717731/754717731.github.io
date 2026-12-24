@@ -3,6 +3,7 @@ import {
   FolderGit2,
   Github,
   LayoutGrid,
+  Lightbulb,
   Milestone,
   Moon,
   Search,
@@ -19,10 +20,12 @@ interface NavbarProps {
   pausedCount: number;
   repoCount: number;
   totalProjects: number;
+  ideasCount: number;
   onToggleTheme: () => void;
   onNavigateHome: () => void;
   onNavigateRoadmap: () => void;
   onNavigateRepos: () => void;
+  onNavigateIdeas: () => void;
   onOpenSpotlight: () => void;
 }
 
@@ -33,15 +36,18 @@ export const Navbar: React.FC<NavbarProps> = ({
   pausedCount,
   repoCount,
   totalProjects,
+  ideasCount,
   onToggleTheme,
   onNavigateHome,
   onNavigateRoadmap,
   onNavigateRepos,
+  onNavigateIdeas,
   onOpenSpotlight,
 }) => {
   const isHome = route.view === 'home';
   const isRoadmap = route.view === 'roadmap';
   const isRepos = route.view === 'repos';
+  const isIdeas = route.view === 'ideas' || route.view === 'idea';
 
   const navItems = [
     {
@@ -54,6 +60,17 @@ export const Navbar: React.FC<NavbarProps> = ({
       badge: `${totalProjects}`,
       badgeClass:
         'bg-black/[0.06] text-apple-inkSecondary dark:bg-white/[0.1] dark:text-apple-darkInkSecondary',
+    },
+    {
+      key: 'ideas',
+      label: '想法孵化池',
+      shortLabel: '想法池',
+      active: isIdeas,
+      onClick: onNavigateIdeas,
+      icon: <Lightbulb className="h-3.5 w-3.5" />,
+      badge: `${ideasCount}`,
+      badgeClass:
+        'bg-purple-500/15 text-purple-700 dark:bg-purple-400/20 dark:text-purple-300',
     },
     {
       key: 'roadmap',

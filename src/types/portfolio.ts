@@ -1,7 +1,8 @@
 /**
- * Canonical portfolio, deep dossier & project progress data schema.
+ * Canonical portfolio, deep dossier, idea incubation vault & project progress data schema.
  * Drives the Apple-inspired multi-view portfolio, full-screen project dossiers
- * (`#/project/:id`), roadmap/restart workbench (`#/roadmap`), and GitHub repos hub (`#/repos`).
+ * (`#/project/:id`), idea incubation vault (`#/ideas` & `#/idea/:id`),
+ * roadmap/restart workbench (`#/roadmap`), and GitHub repos hub (`#/repos`).
  */
 
 export type ProjectStatus =
@@ -343,7 +344,95 @@ export interface ProjectItem {
   secondaryRepoUrls?: SecondaryRepoInput[];
   demoUrl?: string | null;
   docsUrl?: string | null;
+  originIdeaId?: string;
   deepDossier?: RawDeepDossier;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Idea Incubation Vault Schema (`src/data/ideas_data.json`)                 */
+/* -------------------------------------------------------------------------- */
+
+export type IdeaCategory =
+  | 'ai-research'
+  | 'vision-remote-sensing'
+  | 'agent-infra'
+  | 'fullstack-hardware';
+
+export type IdeaStatus =
+  | 'spark' // 灵感初现
+  | 'exploring' // 深化推演中
+  | 'ready' // 方案成熟待立项
+  | 'promoted' // 已立项转为正式项目
+  | 'shelved'; // 暂缓归档
+
+export type IdeaStatusFilter = 'all' | IdeaStatus;
+
+export interface IdeaDiscussionRound {
+  round: number;
+  date: string;
+  topic: string;
+  keyConclusions: string[];
+  openQuestions: string[];
+}
+
+export interface IdeaArchitectureModule {
+  name: string;
+  role: string;
+  keyMechanism: string;
+}
+
+export interface IdeaProposedPlan {
+  architectureModules: IdeaArchitectureModule[];
+  mvpFirstSteps: string[];
+  targetVenuesOrDeliverables?: string[];
+}
+
+export interface IdeaFeasibility {
+  scoreOrLevel: string;
+  hardChallenges: string[];
+  computeAndHardwareNeeds: string;
+}
+
+export interface IdeaPromotionContract {
+  targetProjectId: string;
+  targetWorkspaceDir: string;
+  targetRepoSlug: string;
+  defaultVisibility: 'private' | 'public';
+  initialMilestone: string;
+  promotedProjectId: string | null;
+}
+
+export interface IdeaItem {
+  id: string;
+  title: string;
+  titleEn?: string;
+  subtitle: string;
+  summary: string;
+  category: IdeaCategory;
+  tags: string[];
+  status: IdeaStatus;
+  maturity: number;
+  discussedWith: string;
+  createdAt: string;
+  updatedAt: string;
+  sparkOrigin: string;
+  coreHypothesis: string;
+  painPoints: string[];
+  discussionRounds: IdeaDiscussionRound[];
+  proposedPlan: IdeaProposedPlan;
+  feasibility: IdeaFeasibility;
+  promotion: IdeaPromotionContract;
+}
+
+export interface IdeasDataDocument {
+  schemaVersion: string;
+  updatedAt: string;
+  ideas: IdeaItem[];
+}
+
+export interface NormalizedIdeaItem extends IdeaItem {
+  categoryName: string;
+  categoryNameEn: string;
 }
 
 export interface SocialLink {
@@ -398,5 +487,7 @@ export interface NormalizedProjectItem
 
 export interface NormalizedSiteData extends Omit<SiteData, 'projects'> {
   projects: NormalizedProjectItem[];
+  ideas: NormalizedIdeaItem[];
+  ideasUpdatedAt: string;
   dossierCoverageCount: number;
 }
