@@ -13,6 +13,9 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# Nested git worktrees
+/idea-vault/
+
 # Editor & OS
 .vscode/*
 !.vscode/extensions.json
