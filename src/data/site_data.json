@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-24",
+  "generatedAt": "2026-12-25",
   "profile": {
     "handle": "flyingcx",
     "displayName": "flyingcx",
@@ -26,7 +26,7 @@
         "kind": "github"
       }
     ],
-    "snapshotDate": "2026-12-24"
+    "snapshotDate": "2026-12-25"
   },
   "categories": [
     {
@@ -57,50 +57,51 @@
   "projects": [
     {
       "id": "wsp-arch-arena",
-      "title": "WSP-Arch-Arena & EngramNet (18M → 100M → Qwen3-4B)",
-      "titleEn": "Programmable-by-Design Architecture Arena & EngramNet v2 Frozen-LLM Upcycling",
-      "subtitle": "从 18M 五强擂台、100M 原生双速架构到冻结 Qwen3-0.6B/4B 外部记忆热插拔（经 Claude Opus 5.5 双轮对抗审稿通过）",
+      "title": "WSP-Arch-Arena & Prism-EngramNet (18M → 100M → Qwen3-4B)",
+      "titleEn": "Programmable-by-Design Architecture Arena & Closed-Form Prism-WSP Latent-Bridge Gating",
+      "subtitle": "从 18M 五强擂台、100M 原生双速到冻结 Qwen3-4B 零反传闭式隐式多跳门控（经 Claude Opus 5.5 审稿通过）",
       "category": "ai-research",
       "status": "milestone",
       "statusText": "阶段里程碑",
-      "progress": 92,
-      "updatedAt": "2026-12-24",
+      "progress": 96,
+      "updatedAt": "2026-12-25",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
-      "summary": "完整推进四阶段可控实验：从 18M 五强擂台赛、1 亿参数原生双速 EngramNet-100M，正式迈向冻结开源大模型热插拔（EngramNet v2 嫁接至 Qwen3-0.6B-Base 与 Qwen3-4B-Instruct-2507）。在单卡 RTX 4060 Ti 上实现 100% 全字节 W0 SHA-256 不可变、零反传 ~17ms/条知识写入、MQuAKE 快→慢混合多跳推理与 O(1) 级联卸载；并经 AGY Claude Opus 5.5 双轮对抗式代码与数据核验（PASS WITH MINOR NOTES），补齐五组对等/真 Oracle RAG 对照、全量 n=240 自由生成 McNemar 检验、3 随机种子方差、Bank A/B 手术式归因，以及仅 12,800 参数（4B 的 0.0003%）5-Token 软覆盖前缀的关键消融发现。",
+      "summary": "在 18M 五强擂台、1 亿参数原生 EngramNet-100M 与冻结 Qwen3-0.6B/4B 双库外部记忆（EngramNet v2）的基础上，最新通过四代严格桥接不重叠开发集 RSI 演化，攻克此前暴露的最大开放边界——单遍零 CoT 隐式桥接多跳（Slow→Fast）。提出纯闭式零反传的 Bank C（Prism-EngramNet-4B：联合 QA+WT ZCA^0.75 + 闭式 Format/C_old LEACE 概念擦除 + 异桥自竞争边距 + 锁存式状态门控值回放）：在保持 8.04GB Qwen3-4B 主干 W0 100% 字节级 SHA-256 冻结、0 草稿 token、seq_len_delta=0、1.11× 单遍延迟下，将一次性开封的 MQuAKE S2F-Test（n=200 链、M=129 并发事实）自由生成准确率由 0.5% 推升至 41.0%（3 种子均值 42.0%±3.1% ddof=1；W8A16 诚实重标定 41.5%），显著高于子串 RAG（0.5%）、Co-Adapt R2（3.0%）、稠密嵌入 RAG（9.0%）与未配对 LoRA（20.0% n=60），同时完整通过白盒四支柱控制审计与 AGY Claude Opus 5.5 双轮对抗审稿（全部 F1–F12 与 M1–M6 收口达 PASS）。",
       "highlights": [
-        "冻结 Qwen3-4B 快→慢混合多跳（全量 n=240、3 种子）：Q-Acc 68.4%±1.5%、开放自由生成 41.3%±1.8%，显著碾压三组 LoRA（含 WT103 Replay，自由生成仅 6.7–8.3%，McNemar p<1e-6）",
-        "关键极简消融发现：冻结压缩器为恒等映射，仅元训练 5 个前缀向量（12,800 参数 = 4B 的 0.0003%）即可在短事实上达到 Q-Acc 68.1% / 自由生成 42.9% (103/240) / CF-200 Bank-B S=90.3%",
-        "对等提示词 RAG 公平控变量与手术式归因：直给字面 Override 前缀反而将 4B 拉垮至 59.0% / 25.4% / CF 57.5%；元训练将其修复至与 Teacher-RAG 持平且在 CF-200 达 91.2%±0.2%（Bank B 单独即 90.2%，Bank A 单独 35.7%）",
-        "系统工程与诚实边界：全量 8.04GB W0 SHA-256 四节点逐字节不变、0.004s 级联卸载回落至 Raw Forget-60 水平、4B W8A16 伪量化 ±0.42pp 稳定；同时通过 True-Oracle RAG（87.5%）精确证明 Slow→Fast（14.7%）属于单通检索瓶颈，经 Claude Opus 5.5 复核评为 PASS WITH MINOR NOTES"
+        "零反传闭式隐式多跳门控（一次性开封 S2F-Test, n=200, M=129, 0 CoT, seq_len_delta=0）：自由生成由 Raw 0.5% / Dense-RAG 9.0% / Co-Adapt 3.0% 跃升至 41.0% (82/200, McNemar p=8.3e-25)，3 种子均值 42.0%±3.1%（ddof=1），达 True-Oracle 'Fact:' (48.5%) 的 84.5%，延迟仅 1.108×（bs=1）",
+        "完整白盒 WSP 四支柱审计与 100% 不可变 W0：读出 Top-1 74.0% / Top-5 95.5%（锁存精度 83.7%）；调节 O(1) 标量增益精确仿射控边距、单槽消融零越界（0.000000）、原位覆写 128ms 胜率 95%；写入零反传 276ms/槽（220KB BF16）；桥接不重叠卸载 0.010s 遗忘集 Free-Gen 归零 0.0% 且保留集 46.2%",
+        "诚实边界与全量统一前向审计：在 S2F 2-way Q-Acc 上 Prism（45.0% STD / 48.5% FS）仍低于改写 W0 的 LoRA（70.8%，但 LoRA 自由生成仅 20.0% n=60 且伴随遗忘）及 60% 理想目标；统一 forward() 下 F2S/F2F/F2S-3H 零退化（0.0pp），诚实披露固定阈值下 CF-200 降 -2.9pp（NS -6.5pp）、WT103 +0.326 及 S→F→S 3 跳结构非目标",
+        "严苛审稿闭环与零泄漏补验：主动经 AGY Claude Opus 5.5 预设计审查（D1–D5）与终审双轮对抗核验；补跑纯开发集冻结自信念代理校准（断言隔离、零碰盲测集）及全位置 OOS 误触压测，全部 F1–F12 + M1–M6 诚实整改后达到 PASS"
       ],
       "metrics": [
         {
-          "label": "4B 快→慢多跳 (3种子)",
-          "value": "Q 68.4% / Gen 41.3% (vs LoRA 7.5%)"
+          "label": "S2F 盲测自由生成 (0 CoT)",
+          "value": "41.0% · 3种子 42.0%±3.1% (vs Raw 0.5%)"
         },
         {
-          "label": "极简 5-Tok 软前缀",
-          "value": "12.8k 参数 (0.0003%) · Gen 42.9%"
+          "label": "S2F 潜态桥接读出 & W8A16",
+          "value": "Top-5 95.5% · W8A16 41.5% (1.11×延迟)"
         },
         {
-          "label": "4B CF-200 (3种子)",
-          "value": "S 91.2%±0.2% (Bank B 90.2%)"
+          "label": "F2S 快→慢 & 极简 5-Tok",
+          "value": "3种子 Q 68.4% / Gen 41.3% · 12.8k 42.9%"
         },
         {
-          "label": "W0 全量 SHA-256 & 审计",
-          "value": "8.04GB 0字节改写 · Opus 5.5 PASS"
+          "label": "W0 逐字节冻结 & 终审",
+          "value": "8.04GB 0反传0改写 · Opus 5.5 PASS"
         }
       ],
       "techStack": [
         "PyTorch",
         "Qwen3-4B / 0.6B Upcycling",
-        "EngramNet v2",
-        "Soft-Prompt IKE Memory",
-        "MQuAKE Hybrid Multi-Hop",
+        "Prism-WSP (Bank C)",
+        "Closed-Form ZCA + LEACE",
+        "EngramNet v2 (Bank A/B)",
+        "MQuAKE S2F / F2S Multi-Hop",
         "W8A16 Per-Channel Quant",
-        "Statistical McNemar & 3-Seed"
+        "Adversarial Audit & McNemar"
       ],
       "milestones": [
         {
@@ -124,18 +125,23 @@
           "date": "2026-12-24"
         },
         {
-          "title": "攻克 Slow→Fast 隐式桥接检索瓶颈（v3 潜在反馈/两步中继）并补齐 MEMIT / GRACE / MeLLo 直接对比与论文成稿",
+          "title": "闭式零反传 Bank C（Prism-EngramNet-4B）攻克单遍零 CoT 隐式多跳 S2F 瓶颈（0.5%→41.0% Free-Gen），完成 7 大模块一次性封存验证与 Opus 5.5 双轮终审 PASS",
+          "done": true,
+          "date": "2026-12-25"
+        },
+        {
+          "title": "引入动态 τ(M) 烧录自标定、抗早锁存峰值门控、GRACE/WISE/MEMIT/MeLLo 同台复现与顶会论文投稿定稿",
           "done": false,
           "current": true
         }
       ],
-      "nextStepOrBlocker": "Qwen3-0.6B/4B 冻结热插拔、五组公平 RAG/Oracle 对照、3 随机种子方差、12.8k 极简软前缀消融及 Claude Opus 5.5 双轮审稿（PASS WITH MINOR NOTES）均已完成并同步私有仓库；当前最大开放边界为 Slow→Fast 隐式桥接检索（v2 14.7% vs True-Oracle 87.5%）及 Fast→Fast 双跳路由精度落后 Neutral RAG（75.3% vs 86.8%），下一步推进 v3 两步隐式检索与 MEMIT/GRACE/MeLLo 领域强基线对比。",
+      "nextStepOrBlocker": "Bank C（Prism-EngramNet-4B）已完成一次性封存 S2F-Test 七大模块验证（Free-Gen 41.0%、3 种子 42.0%±3.1%、W8A16 41.5%、W0 五节点逐字节 SHA-256 零改写）及 AGY Claude Opus 5.5 终审 PASS 并同步私有仓库；下一步聚焦工程化收尾（烧录期动态 τ(M) 消除 CF-200 -2.9pp 波动、冻结自信念负例集成至主线、消除早锁存与 Bank B 误撞以回收 56.5%→41.0% 的 15.5pp 诊断落差）并补齐 GRACE/WISE/MEMIT/MeLLo 同台基线与论文成稿。",
       "repoUrl": "https://github.com/754717731/wsp-arch-arena",
       "repoVisibility": "private",
       "suggestedRepoUrl": null,
       "heroMetric": {
-        "value": "41.3% / 12.8k",
-        "label": "4B 快→慢自由生成与 0.0003% 软前缀"
+        "value": "41.0% / 0-Grad",
+        "label": "4B 零反传零 CoT 隐式多跳 S2F 自由生成"
       },
       "visibility": "private"
     },

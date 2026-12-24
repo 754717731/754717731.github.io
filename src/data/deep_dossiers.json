@@ -4254,10 +4254,10 @@
     }
   },
   "wsp-arch-arena": {
-    "executiveSummary": "WSP-Arch-Arena 现已完成从原生架构设计到真实开源大模型热插拔的四阶段科研闭环：（1）18M 五强擂台赛锁定 Burner-FWP 路线；（2）1 亿参数从头预训练的 EngramNet-100M 验证 100M 尺度语法税归零（BLiMP 69.56% > 69.44%）与快-快 MQuAKE 多跳（2跳 91.3% / 3跳 95.3%）；（3）提出 EngramNet v2 双库外部记忆模块，在不改动主干任何一字节的前提下嫁接至冻结的 Qwen3-0.6B-Base 与 Qwen3-4B-Instruct-2507，在零 MQuAKE 训练数据条件下实现快→慢混合多跳（4B 3 种子 Q-Acc 68.4%±1.5%、全量 n=240 自由生成 41.3%±1.8%，远超三种配置 LoRA 的 6.7–8.3%）与 CF-200 调和分 S=91.2%±0.2%；（4）主动引入 AGY Claude Opus 5.5 双轮对抗审稿，完成去夸大修正、五组 RAG/真 Oracle 公平对照、Bank A/B 手术式归因与 12,800 参数 5-Token 软覆盖前缀消融，并系统对比了本人历史 10 个直接 WSP 改写 Qwen3 的项目，最终获评 PASS WITH MINOR NOTES。",
-    "problemAndMotivation": "传统直接权重空间编程（Direct WSP）在 Qwen3 上虽擅长 RL 熵点火、BF16 死锁救援与单概念隐蔽注入，但在多条动态事实编辑时面临 W0 被改写（留下 +19.81σ 取证痕迹）、多领域叠加串扰（Dual-L4 Peak CKA 0.984）与难以 O(1) 精准卸载的问题；而常规 LoRA 在批量事实更新中则陷入严重的可塑性-局部性两难（CF-200 局部性 NS 跌至 24–35%，且 MQuAKE 自由生成仅 6.7–8.3%）。本研究聚焦于：能否在保持冻结预训练大模型 W0 100% 字节级不可变的前提下，通过极轻量外部双库记忆与纯张量前向路由，同时解决零反传知识写入、快→慢混合多跳组合与毫秒级级联卸载，并以最严苛的公平对照与审稿标准厘清其真实机制与能力边界。",
+    "executiveSummary": "WSP-Arch-Arena 现已完成从原生架构设计到冻结开源大模型闭式白盒隐式多跳的五阶段科研闭环：（1）18M 五强擂台赛锁定 Burner-FWP 路线；（2）1 亿参数原生 EngramNet-100M 消除语法税（BLiMP 69.56%）并实现 MQuAKE 快-快 2/3 跳（91.3%/95.3%）；（3）EngramNet v2（Bank A/B）在冻结 Qwen3-0.6B/4B 上打通 Fast→Slow 混合多跳（4B 3 种子 Q 68.4% / Gen 41.3%）与 12.8k 极简软前缀消融；（4）针对 v2 暴露的最大开放边界 Slow→Fast 隐式桥接（14.7% Q / 0.5% Gen），通过物理探针发现冻结 Qwen3-4B 后层（L28–L34）规范执行流形收敛现象与中层前缀注入坍塌律，经四代桥接不重叠开发集 RSI 演化提出纯闭式零反传的 Bank C（Prism-EngramNet-4B：Joint ZCA^0.75 + Format/C_old 两级闭式 LEACE + 异桥自竞争边距 + 锁存状态门控值回放）；（5）在严格一次性开封的 MQuAKE S2F-Test（n=200, M=129, 0 CoT, seq_len_delta=0, W0 100% 逐字节冻结）上实现 41.0% Free-Gen（3 种子 42.0%±3.1% ddof=1；诚实 W8A16 41.5%）、45.0% STD-Q / 48.5% FS-Q、1.11× 单遍延迟、完整四支柱白盒控制审计，并经 AGY Claude Opus 5.5 预设计审查与终审双轮核验全部过关（F1–F12 + M1–M6 收口达 PASS）。",
+    "problemAndMotivation": "在 EngramNet v2 阶段，True-Oracle RAG 对照（87.5% Q / 48.5% Gen）精确暴露了外部记忆编辑的最后一道硬墙——隐式桥接 Slow→Fast（S2F）多跳：用户问题只提及首跳实体 A，冻结模型需在内部先推理出文本中从未出现的桥接实体 B，再命中新写入的二跳事实 B→C_new。常规子串检索/v2 Bank B 因文本无 B 而完全失效（0.5% Gen）；黑盒对比微调 Co-Adapt R2（改写 W0，训练 18 分钟）在未见实体上严重过拟合（3.0% Gen）；多轮 CoT 拆解（MeLLo 等）付出 2–3× 延迟与明文泄露代价；全参数/LoRA 改权虽在 S2F Q-Acc 达 70.8%，但自由生成仅 20.0%（n=60）且破坏 W0、难以 O(1) 精准删改。本研究回归白盒权重空间编程（WSP）“可读、可调、可注、可删”的初心，探究能否在不做任何梯度反传、不改动 W0 任何一字节、不增加输入长度也不生成草稿 token 的前提下，仅用闭式线性代数从冻结大模型后层流形中解耦出潜在桥接身份并实现单遍可控编辑。",
     "architecture": {
-      "overview": "EngramNet v2 在完全冻结的 Qwen3 主干上挂载两套位于 register_buffer 的外部记忆库与轻量编译器 BurnerHeadV2（4B 上 16.18M 可训练参数 = 0.402%）：Bank A 为类似 GRACE 的末层隐藏态/词法相位精准查表码本，负责精确 1 跳和 TOFU 烧录-卸载探针；Bank B 为基于多尺度因果跨度编码器（scales 1..6）的嵌入空间软记忆前缀总线（IKE / Soft-Prompt 机制族），在前向推理中纯张量检索并拼接 5-Token 元训练覆盖前缀与 r_slots 事实向量。机制探针实证：在 <=16 token 的短事实上（覆盖 93.8% MQuAKE 与几乎全部 CF-200），Bank B 保持 100% 最近邻可逆的轻度微调词嵌入；更关键的消融表明，仅元训练 5 个前缀向量（12,800 参数 = 4B 的 0.0003%）配合随机初始化路由即可在短事实上复现 Bank B 的主要多跳与编辑收益；超过 r_slots 时则退化为有损分段线性重采样。",
+      "overview": "Prism-EngramNet-4B 在统一纯张量前向 forward() 中以固定数据无关优先级（Early Bank B / Bank A > Bank C）整合三库白盒外部记忆：Bank A 负责精确语境查找与 TOFU 探针；Bank B（含 12.8k 极简软覆盖前缀变体）处理显式首跳 Fast→Slow / Fast→Fast；全新 Bank C（Prism-WSP）全程零反传、100% 闭式线性代数构建：（1）仅用 WT103-Train 与严格去重后的 CF-Train（15,654 条，零 MQuAKE、零桥接重叠）在 L26–L34 拟合 Joint QA+WT ZCA^0.75 白化与两级闭式 LEACE 概念擦除（先擦 4 类提示格式偏置，再擦 302 个活跃 C_old 答案身份类，消除“仅靠即将说出 C_old 碰撞”的查找替换捷径）；（2）烧录时只读 FactRuleRecord 四字段，编译 L28–L34 双框执行键与 L26–L32 多语境状态回放键（220 KB/槽 BF16）；（3）前向推理计算异桥自竞争边距（允许同桥多事实共存，同时压制跨桥对抗误触），配合发射守卫与每序列因果首触锁存，以 D3 自适应边距在 post-norm logit 空间完成可控增益写入与锁存后状态门控值回放（Option-2A，无 token-ID 前缀比对，诚实定位为读/门控侧闭式潜态创新 + 写侧锁存值回放）。",
       "pipelineSteps": [
         {
           "step": "01",
@@ -4304,26 +4304,26 @@
       ],
       "modules": [
         {
-          "name": "Frozen Slow Backbone (Qwen3-0.6B / 4B)",
-          "role": "100% 冻结慢主干，提供预训练世界常识完成 Hop-2/3 隐式推理，全量 8.04GB/1.19GB 逐字节 SHA-256 校验在初始/写入/卸载/W8A16 恢复四节点完全一致。"
+          "name": "Frozen Slow Backbone (Qwen3-4B / 0.6B)",
+          "role": "100% 冻结慢主干，提供预训练世界常识完成隐式首跳与后跳推理；4B 全量 8,044,936,192 字节 SHA-256（2dcd24c5...）经 assert 守护在初始/烧录/调节/卸载/W8A16 恢复五节点逐字节不变。"
         },
         {
-          "name": "Bank A Exact Context Logit Codebook",
-          "role": "类似 GRACE 的末层隐藏态 + 傅里叶词法相位码本，通过共享 lm_head 注入目标 token logit；单独使用时 CF-200 ES=98.5% 但 PS=16.2%（S=35.7%），主要贡献精确查找补齐与 TOFU 探针 O(1) 卸载。"
+          "name": "Bank C: Prism-WSP Closed-Form Latent-Bridge Gate & Latched Value Replay",
+          "role": "零梯度训练（0 backprop）、seq_len_delta=0、0 CoT 单遍模块：以 Joint ZCA^0.75 + Format/C_old 两级闭式 LEACE + 异桥自竞争边距在 L28–L34 定位未提及桥接槽位（S2F-Test Top-1 74.0% / Top-5 95.5% / 锁存精度 83.7%），触发因果首触锁存后通过 D3 边距写入与 L26–L32 状态门控回放输出目标串，并暴露 inspect_last_trace / set_slot_gain / overwrite_slot_target / unlearn_knowledge 完整四支柱白盒 API。"
         },
         {
-          "name": "Bank B Span-Routed Soft-Engram Prefix Bus",
-          "role": "多尺度因果跨度纯张量路由 + 5-Token 元训练覆盖前缀 + 恒等锚定事实槽位；单独使用即驱动 4B CF-200 S=90.2% 与全部 Fast→Slow 多跳收益，且 5-Token SoftPrompt-Only（12.8k 参数）在短事实上即达 Q-Acc 68.1% / Gen 42.9% / CF 90.3%。"
+          "name": "Bank B: Span-Routed Soft-Engram Prefix Bus (EngramNet v2)",
+          "role": "显式主语多尺度因果跨度路由 + 5-Token 元训练覆盖前缀，负责 Fast→Slow（3 种子 Q 68.4% / Gen 41.3%）与 Fast→Fast（75.3% / 75.0%），在统一 forward() 下保持 0.0pp 零退化；短事实上 12.8k 参数 SoftPrompt-Only 即可复现核心收益。"
         },
         {
-          "name": "Experimental MidBridgeRouter (Documented Open Boundary)",
-          "role": "面向 Slow→Fast 的中层隐式桥接路由原型；在 WikiText-TRAIN 标定安全阈值下（tau_mid=0.78）当前测试集未触发（真桥接余弦均值 0.3204），已如实标注为实验性开放边界。"
+          "name": "Bank A: Exact Context Logit Codebook",
+          "role": "类似 GRACE 的末层隐藏态 + 词法相位精确码本，负责精确 1 跳补齐（CF-200 ES=100%）与 TOFU 烧录-卸载探针 O(1) 归零。"
         }
       ]
     },
     "quantitativeResults": {
-      "sectionTitle": "100M 巅峰对决（7 大真实公开顶会基准，单卡 4060 Ti，4,000 步 / 65.54M Tokens）",
-      "summary": "所有核心数据均来自单卡 RTX 4060 Ti 实测原始 JSON，经 AGY Claude Opus 5.5 逐项核对约 190 个数字（零造假），并补齐全量 n=240/200 Wilson 95% 置信区间、精确配对 McNemar 检验及 3 随机种子均值与标准差。",
+      "sectionTitle": "冻结 Qwen3-4B 全景实测：一次性封存 S2F-Test（Prism-WSP Bank C）与 F2S/F2F/CF-200 公平对照",
+      "summary": "所有数据均来自单卡 RTX 4060 Ti 实测原始 JSON，经 AGY Claude Opus 5.5 两阶段（v2 + Prism-WSP）独立 CPU 逐位复算全部 Wilson 95% CI、精确配对 McNemar p 值、3 种子 ddof=1 样本标准差与 95% Student-t 置信区间，并补跑零碰盲测集的 Dev/CF 冻结自信念校准与全位置 OOS 误触补验。",
       "table": {
         "columns": [
           "选手架构（参数量）",
@@ -4366,99 +4366,111 @@
       },
       "keyFindings": [
         {
-          "title": "对等控变量揭示真相：元训练修复有害覆盖前缀，极简 12.8k 软前缀即可复现核心收益",
-          "detail": "直接把字面 'Override old fact:' 给 4B RAG 会使其暴跌至 59.0% / Gen 25.4% / CF 57.5%；经 CF-Train 元训练后显著提升 +13.75pp Gen (p=9e-6) 并与 Teacher-RAG 持平；更关键的是，仅训练 5 个连续前缀向量（12,800 参数）+ 恒等事实嵌入即达 Q 68.1% / Gen 42.9% / CF 90.3%。"
+          "title": "闭式后层规范流形门控：零梯度训练也能在 129 槽中精准锁定未提及桥接实体",
+          "detail": "冻结 Qwen3-4B 在 L28–L34 会将 2 跳隐式问题自发收敛到与 1 跳编辑提示相同的执行状态；通过闭式 Joint ZCA^0.75 + Format/C_old 两级 LEACE（擦除 302 个活跃 C_old 类别）与异桥自竞争边距，无需任何梯度反传即可在 S2F-Test 达到 74.0% Top-1 / 95.5% Top-5 读出与 83.7% 锁存精度，将零 CoT 自由生成从 0.5% 推升至 41.0%（3 种子 42.0%±3.1%）。"
         },
         {
-          "title": "不夸大、不隐瞒：与 Neutral RAG 呈公平互有胜负，完整披露 Bank 归因与五项边界",
-          "detail": "在 MQuAKE F2S 全量 n=240 上，v2 自由生成与 Neutral RAG 统计持平（p=0.296），Neutral RAG 在 Q-Acc（71.5% vs 67.1%, p=0.001）与 F2F（86.8% vs 75.3%）上显著领先；手术归因证实 CF-200 的释义收益由 Bank B 主导（90.2%，而非 Bank A 的 35.7%），同时完整公开 Late-Only 消融在 CF-200 亦达 91.2%。"
+          "title": "回归白盒 WSP 四支柱与极简诚实定位（读侧创新 + 写侧锁存值回放）",
+          "detail": "完整验证可读（Top-5 95.5%）、可调（增益精确仿射控边距、单槽消融零串扰 0.000000、128ms 原位覆写 95% 胜率）、可注（0 反传 276ms/槽、220KB BF16）与可删（0.010s 桥接不重叠卸载遗忘归零 0.0% / 保留 46.2%、全卸载 0.000000）；同时诚实界定 Option-2A 为锁存后状态门控值回放，而非涌现多步推理。"
         },
         {
-          "title": "历史 10 项直接 WSP 考古与范式分工定性对比",
-          "detail": "梳理本人 GitHub 全部 10 个直接 WSP 改写 Qwen3 项目后确立清晰分工：直接 WSP 擅长全局行为/RL 熵点火/无提示隐蔽操控与持续技能合并；EngramNet v2 擅长不改 W0 的动态原子事实 CRUD、快速零反传写入与 O(1) 精准卸载，并由 True-Oracle 对照（87.5%）精确锁定 Slow→Fast 隐式桥接为 v3 主攻方向。"
+          "title": "全链路抗过拟合与 Opus 5.5 双轮终审零保留透明披露",
+          "detail": "主动披露 5 项真实边界：S2F Q-Acc（45.0%）低于改权 LoRA（70.8%）与 60% 理想目标、Dev→Test -22.5pp 落差、固定阈值复用致 CF-200 降 -2.9pp、S→F→S 3 跳结构非目标（触发 17.0%）及校准阶段 old_answer 选负例违规（τ10 处非绑定不影响 41.0% 主结果，已补跑零碰盲测集的自信念代理校准验证全位置 OOS 误触 2.67%/4.67%），最终获 AGY Claude Opus 5.5 终审 PASS。"
         }
       ],
       "headers": [
-        "体系 / 对照基线 (Qwen3-4B 冻结主干)",
-        "MQuAKE F2S 2跳 (720题 Q-Acc / 240题自由生成)",
-        "MQuAKE S2F & F2F (200链 Q-Acc / Gen)",
-        "CounterFact-200 (ES/PS/NS/S) & 遗忘/W8A16"
+        "体系 / 基线 (Qwen3-4B, 一次性封存 S2F-Test M=129)",
+        "S2F 2-Way Q-Acc (STD / FS, 600题)",
+        "S2F 开放自由生成 (0 CoT, n=200) & 延迟",
+        "W0 冻结 / 统一前向非退化 / 审稿核验要点"
       ],
       "columns": [
-        "体系 / 对照基线 (Qwen3-4B 冻结主干)",
-        "MQuAKE F2S 2跳 (720题 Q-Acc / 240题自由生成)",
-        "MQuAKE S2F & F2F (200链 Q-Acc / Gen)",
-        "CounterFact-200 (ES/PS/NS/S) & 遗忘/W8A16"
+        "体系 / 基线 (Qwen3-4B, 一次性封存 S2F-Test M=129)",
+        "S2F 2-Way Q-Acc (STD / FS, 600题)",
+        "S2F 开放自由生成 (0 CoT, n=200) & 延迟",
+        "W0 冻结 / 统一前向非退化 / 审稿核验要点"
       ],
       "rows": [
         [
-          "Raw Frozen Qwen3-4B (未编辑基线)",
-          "Q 16.5% [14.0,19.4] · Gen 1.7% (4/240)",
-          "S2F 14.7% (0.0% n=60) · F2F 17.0% (3.3% n=60)",
-          "CF S=21.3% (15/16.2/80.5) · WT103 PPL 19.54 (W8A16 19.54)"
+          "Raw Frozen Qwen3-4B / Substring RAG ('Fact:')",
+          "STD 14.7% [12.1,17.7] · FS 8.7%",
+          "0.5% (1/200) [0.1,2.8] · 1.000× (56.2ms)",
+          "W0 冻结 · 未编辑 4B 2 跳组合上限 FreeGen-Old=27.0% (54/200)"
         ],
         [
-          "Rank-16 LoRA 三配置扫描 (Naive 2e-4 / Low 5e-5 / WT103-Replay)",
-          "Q 42.9% / 35.6% / 34.7% · Gen 7.5% / 8.3% / 6.7%",
-          "Naive: S2F 70.8% (全局改权优势) · F2F 63.8%",
-          "CF S=47.0% / 50.6% / 48.5% (NS 24–35%) · Naive ΔPPL +16.2/+110.5"
+          "Co-Adapt R2 (18m InfoNCE MLP + Mid LoRA)",
+          "STD 22.5% [19.3,26.0]",
+          "3.0% (6/200) [1.4,6.4] · 1.57× (非配对)",
+          "改写 W0 (sha256 变更) · 黑盒中层微调在未见实体严重过拟合"
         ],
         [
-          "RAG-EqualPrompt ('Override old fact:' 同种子字面前缀)",
-          "Q 59.0% [55.4,62.6] · Gen 25.4% (61/240)",
-          "S2F 14.7% (0.5%) · F2F 65.5% (14.5%)",
-          "CF S=57.5% (42/62.8/80.7) · W8A16 CF -1.47pp / F2S Gen +1.25pp"
+          "Dense-Emb RAG (4B 平均输入嵌入 Top-1 + 'Fact:')",
+          "STD 30.0% [26.5,33.8] (RetT1 12.0%)",
+          "9.0% (18/200) [5.8,13.8]",
+          "W0 冻结 · 无外部双塔检索器，受限于桥接词未出现在问句中"
         ],
         [
-          "RAG-Neutral ('Fact:') / RAG-Teacher (蒸馏教师提示)",
-          "Neutral Q 71.5% / Gen 36.2% (87/240) · Teacher Q 66.5% / Gen 38.3%",
-          "S2F 均 14.7% (0 命中) · F2F Neutral 86.8%(69%) / Teacher 84.7%(81.5%)",
-          "CF Neutral S=84.7% · Teacher S=88.5% (95.5/90.8/80.7)"
+          "Rank-16 LoRA Naive (lr=2e-4, 97.8s 反传)",
+          "STD 70.8% [67.1,74.3] (领先 Prism +25.8pp)",
+          "20.0% (12/60, n=60) [11.8,31.8]",
+          "改写 W0 · F2S ΔWT103 +16.2 / CF-200 NS 跌至 24.3%，难 O(1) 卸载"
         ],
         [
-          "RAG-TrueOracle ('Fact:', 零检索误差上限)",
-          "Q 71.5% · Gen 35.8% (86/240)",
-          "S2F 87.5% (Gen 48.5%!) · F2F 97.5% (79.5%)",
-          "证实冻结 4B 本身具备强 Slow→Fast 推理力，14.7% 纯属检索瓶颈"
+          "Prism-WSP Step0-Only / Option-2B 消融 (0 反传)",
+          "2B: STD 44.0% / FS 47.5% (Q1 与 2A 相同)",
+          "Step0 22.0% (44/200) · 2B 40.5% (81/200)",
+          "W0 冻结 · 2A 与 2B 统计不可区分（Gen 仅差 1 链），均显著胜 Step0"
         ],
         [
-          "SoftPrompt-5tok Only (仅 12,800 参数 = 0.0003%, 随机路由)",
-          "Q 68.1% [64.6,71.4] · Gen 42.9% (103/240)",
-          "单种子短事实极简基线 (与 v2 Seed-2026 配对 p=0.064 持平)",
-          "Bank-B-Only CF S=90.3% (98.5/93.5/80.8)，训练仅需 266s"
+          "Prism-EngramNet-4B Option-2A (BF16 τ10=0.395, 主方案)",
+          "STD 45.0% [41.1,49.0] · FS 48.5% [44.5,52.5]",
+          "41.0% (82/200) [34.4,47.9] · 1.108× (bs1) / 1.159× (bs8)",
+          "W0 100% 冻结 · 0 反传/0 CoT/ΔSeq=0 · McNemar vs Raw p=8.3e-25, vs Dense-RAG p=1.4e-13"
         ],
         [
-          "EngramNet v2 (4B 3种子 2026/27/28; 0.6B 单种子)",
-          "4B: Q 68.4%±1.5% / Gen 41.3%±1.8% (0.6B: 69.0% / 40.4%)",
-          "4B: S2F 14.7% (边界) · F2F 75.8%±3.5% (Gen 74.3%±1.2%)",
-          "4B CF S=91.2%±0.2% (Bank B 90.2%, Bank A 35.7%, Late-Only 91.2%) · W8A16 ±0.42pp · 0.004s 级联卸载"
+          "Prism-EngramNet-4B 3 种子 (2026/27/28) & 诚实 W8A16",
+          "3种子: STD 45.7%±0.5% / FS 49.7%±2.0% · W8A16: 43.3% / 49.0%",
+          "3种子: 42.0%±3.1% [t-CI 34.2,49.8] · W8A16: 41.5% (83/200)",
+          "W8A16 内重标定+重烧录零掉点 · M=1,000 (6.75× 干扰) 仍保 23.5% Gen / 32.3% FS-Q"
+        ],
+        [
+          "统一 forward() 保留项 & 四支柱白盒审计",
+          "F2S 67.1%(39.2%) · F2F 75.3%(75.0%) · F2S-3H 65.7%",
+          "CF-200 S 88.05% (-2.9pp, NS -6.5pp) · WT103 +0.326",
+          "读出 T5 95.5% · 覆写 128ms 胜率 95% · 桥接不重叠卸载 0.010s 遗忘 0.0% / 保留 46.2% · 全卸载 Δlogit=0"
+        ],
+        [
+          "参考上界：True-Oracle RAG ('Fact:', 0% 检索误差)",
+          "STD 87.5% (Prism 达其 51.4%)",
+          "48.5% (97/200, Prism 达其 84.5%)",
+          "Oracle 仅代表零检索误差参考，非无提示单遍竞争基线"
         ]
       ]
     },
     "codebaseMap": [
       {
+        "path": "PRISM_WSP_4B_REPORT.md",
+        "description": "Bank C（Prism-EngramNet-4B）完整硬核技术报告（v1.2 终稿，含 7 大模块封存实测、Dev 自信念补验、四支柱白盒审计与全部局限透明披露）。"
+      },
+      {
+        "path": "upcycle_llm/prism_wsp_4b.py",
+        "description": "PrismEngramNet4B 生产级统一三库架构（SHA-256 锁定，闭式 ZCA^0.75 + 两级 LEACE + 异桥边距 + 因果首触锁存 + 四支柱白盒 API）。"
+      },
+      {
+        "path": "upcycle_llm/run_4b_prism_wsp_official.py",
+        "description": "一次性封存 MQuAKE S2F-Test 七大模块官方验证总控（含 3 种子、M=10..1000 缩放、四支柱审计、统一非退化与诚实 W8A16 重标定）。"
+      },
+      {
+        "path": "upcycle_llm/verify_dev_selfbelief_tau.py",
+        "description": "零碰盲测集的 Dev/CF 合规自信念负例校准、全位置 OOS 误触验证与精确 ddof=1 / t-CI / LEACE 类别统计脚本。"
+      },
+      {
+        "path": "upcycle_llm/OPUS55_PRISM_WSP_FINAL_AUDIT.md",
+        "description": "AGY Claude Opus 5.5 终审双轮独立对抗审计报告（含 D1–D5 合规矩阵、CPU 逐位复算与 F1–F12 / M1–M6 收口 PASS 记录）。"
+      },
+      {
         "path": "UPCYCLE_LLM_ENGRAMNET_V2_REPORT.md",
-        "description": "终版零夸大技术报告（v2.1，含全部公平对照、McNemar 显著性检验、3 种子方差、历史 WSP 对比与审计整改矩阵）。"
-      },
-      {
-        "path": "upcycle_llm/engram_v2_upcycle.py",
-        "description": "EngramNet v2 核心实现（Bank A/B、纯张量 span 路由、溢出报错保护、无死参数）。"
-      },
-      {
-        "path": "upcycle_llm/baselines_qwen.py",
-        "description": "Rank-16 LoRA（含 WikiText Replay）、可配置前缀/真 Oracle RAG、W8A16 逐通道伪量化上下文。"
-      },
-      {
-        "path": "upcycle_llm/run_4b_fair_controls.py",
-        "description": "4B/0.6B 公平对照与严谨性验证总脚本（全量 n=240、5 组 RAG、SoftPrompt-5tok、600 步 r=8、3 种子、全字节 SHA-256、LoRA 扫描）。"
-      },
-      {
-        "path": "upcycle_llm/CLAUDE_OPUS55_ADVERSARIAL_AUDIT.md",
-        "description": "AGY Claude Opus 5.5 两轮独立对抗式审稿与复核报告（Round-1 REJECT → Round-2 PASS WITH MINOR NOTES）。"
-      },
-      {
-        "path": "upcycle_llm/PRIOR_WSP_QWEN_AUDIT.md",
-        "description": "本机与 GitHub 10 个历史直接 WSP 改写 Qwen3 项目的完整实验考古档案。"
+        "description": "EngramNet v2（Qwen3-0.6B/4B Bank A/B + 12.8k 极简软前缀 + 10 项历史 WSP 考古）技术报告与 Bank C 续篇说明。"
       }
     ],
     "chronologicalLog": [
@@ -4468,30 +4480,35 @@
       },
       {
         "date": "2026-12-24",
-        "event": "完成冻结 Qwen3-0.6B & Qwen3-4B 热插拔 EngramNet v2 九关首轮实测、4B 深度消融与 10 项历史直接 WSP 考古。"
+        "event": "完成冻结 Qwen3-0.6B & Qwen3-4B 热插拔 EngramNet v2 全量公平对照、3 种子方差、12.8k SoftPrompt 消融与 10 项历史 WSP 考古，获 Opus 5.5 Round-2 PASS WITH MINOR NOTES。"
       },
       {
-        "date": "2026-12-24",
-        "event": "主动交付 AGY Claude Opus 5.5 对抗审计，根据 Round-1 批评彻底修 bug 并补跑 2 小时全量公平对照、3 种子方差、全字节 SHA-256 与 12.8k SoftPrompt 消融；Round-2 复核获评 PASS WITH MINOR NOTES 并一次性收口所有措辞细节。"
+        "date": "2026-12-25",
+        "event": "启动多代理头脑风暴与 4 项白盒物理探针，经 Opus 5.5 预设计审查（GO WITH CONDITIONS, D1–D5）后在桥接不重叠开发集完成 RSI Gen-1→Gen-4 演化，锁定零反传闭式 Prism-EngramNet-4B（Bank C）。"
+      },
+      {
+        "date": "2026-12-25",
+        "event": "一次性开封 MQuAKE S2F-Test 跑通 7 大模块全量验证（41.0% Free-Gen / 3 种子 42.0%±3.1% / W8A16 41.5% / 四支柱白盒审计），补跑零碰盲测集的 Dev 自信念校准补验并完成 Opus 5.5 终审全部 F1–F12 与 M1–M6 收口达 PASS。"
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "EngramNet 路线已完成 18M → 100M → 冻结 Qwen3-0.6B/4B 全套实证与双轮严格审稿（PASS WITH MINOR NOTES），全部代码、四份原始 JSON、两份审稿/考古报告及三张高清论文图已同步私有 GitHub 仓库。",
+      "currentStateDiagnosis": "WSP-Arch-Arena 已完成 18M → 100M → 冻结 Qwen3-4B EngramNet v2 → 零反传闭式 Prism-EngramNet-4B（Bank C）全部五阶段验证，双阶段报告均通过 AGY Claude Opus 5.5 独立对抗审稿，全部代码、原始 JSON、审稿档案与 8 张高清论文图已完整同步私有 GitHub 仓库。",
       "entryFilesToReadFirst": [
-        "UPCYCLE_LLM_ENGRAMNET_V2_REPORT.md",
-        "upcycle_llm/CLAUDE_OPUS55_ADVERSARIAL_AUDIT.md",
-        "upcycle_llm/PRIOR_WSP_QWEN_AUDIT.md",
-        "results/upcycle_qwen3_4b_fair_controls.json"
+        "PRISM_WSP_4B_REPORT.md",
+        "upcycle_llm/OPUS55_PRISM_WSP_FINAL_AUDIT.md",
+        "upcycle_llm/prism_wsp_4b.py",
+        "results/upcycle_qwen3_4b_prism_wsp_official.json",
+        "results/prism_wsp_dev_audit_supplement.json"
       ],
       "quickRunCommands": [
-        "python upcycle_llm/eval_upcycle_suite.py --scale qwen3_4b --steps 600 --n-gen 60",
-        "python upcycle_llm/run_4b_fair_controls.py",
-        "python upcycle_llm/generate_upcycle_figures.py"
+        "python upcycle_llm/run_4b_prism_wsp_official.py",
+        "python upcycle_llm/verify_dev_selfbelief_tau.py",
+        "python upcycle_llm/generate_prism_figures.py"
       ],
       "nextActionChecklist": [
-        "设计 v3 两步隐式桥接检索或潜态反馈循环，攻克 Slow→Fast（当前 14.7% vs True-Oracle 87.5%）并提升 Fast→Fast 路由精度（缩小与 RAG 的 11pp 差距）。",
-        "补充领域标准编辑强基线（MEMIT / AlphaEdit、GRACE / WISE、MeLLo）同台评测，并建立独立 MQuAKE/CF 验证集。",
-        "将 5-Token 极简软覆盖前缀（0.0003% 参数）扩展至多随机种子与更多开源底座（Llama-3 / Qwen3-8B），整理顶会投稿手稿。"
+        "将烧录期动态 τ(M) 自标定与断言保护的冻结自信念负例构造并入下一版主线（消除 CF-200 -2.9pp NS 波动并完全满足 D2.4#6）。",
+        "改进因果锁存（峰值触发/可重置锁存 + 补全大写停用词 + 收紧 Bank B 短词碰撞），回收 56.5% 真实槽位命中与 41.0% 自由生成之间的 15.5pp 诊断落差。",
+        "在相同 Qwen3-4B S2F/F2S 划分上补齐 GRACE / WISE / MEMIT / AlphaEdit / MeLLo 同台外部基线复现，整理顶会论文手稿。"
       ]
     }
   }
