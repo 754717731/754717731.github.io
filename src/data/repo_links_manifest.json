@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0.0",
-  "generatedAt": "2026-12-22T06:00:00Z",
+  "generatedAt": "2026-12-26T00:00:00Z",
   "githubOwner": "754717731",
   "profileGithubUrl": "https://github.com/754717731",
-  "verifiedCount": 21,
+  "verifiedCount": 22,
   "projects": {
     "wsp-brain-map": {
       "repoUrl": "https://github.com/754717731/wsp-brain-map",
@@ -140,6 +140,12 @@
       "repoVisibility": "private",
       "pushedCommitSha": "33d4e5247e66ec0c0e41cd61a2bec4e04b6ba314",
       "trackedFileCount": 9
+    },
+    "colab-local-pilot": {
+      "repoUrl": "https://github.com/754717731/colab-local-pilot",
+      "repoVisibility": "public",
+      "pushedCommitSha": "87546bd4b759975499953c7486b1d395cbe7d834",
+      "trackedFileCount": 7
     }
   }
 }

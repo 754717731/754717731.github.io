@@ -4513,5 +4513,201 @@
         "在 100M+ 模型上扩展自然语言自由句式 ABI 解析泛化、补齐 3 种子置信区间，整理 NeumannNet 顶会论文投稿终稿。"
       ]
     }
+  },
+  "colab-local-pilot": {
+    "executiveSummary": "Colab Local Pilot 是一套专为 Windows 科研与 AI 基础设施打造的零系统盘隔离 Google Colab 本机控制台，集成了官方 google-colab-cli (v0.8.1) 与社区可视化监管面板 colab-monitor (v0.0.2)。系统通过 17 项环境变量重定向与自定义 IsolatedFileKeyring 将独立 Python 3.12 环境、缓存、历史记录及 OAuth2 凭证 100% 锁定在非系统盘 _runtime/ 目录下；同时提供跨设备免串号授权、防封号温和蹲卡（>=180s 硬限速 + 随机抖动 + 5→8→12 分钟缺卡指数退避 + 403/DENYLISTED 即刻熔断）、nvidia-smi 物理显卡核验防降级秒退与脚本执行后自动退卡守卫，已通过 9/9 自动化单测与真实 CLI/HTTP 200 集成测试。",
+    "problemAndMotivation": {
+      "background": "在使用 Google Colab A100/H100/L4 进行大模型训练与批量科研实验时，研究者常面临三大工程痛点：官方 CLI 默认将依赖缓存、会话与凭证写入系统盘与系统凭证库；本机浏览器往往未登录 Colab 主账号导致串号风险；高峰期手动刷卡既低效又容易因高频请求触发账号风控或分到降级低配卡白烧算力点。",
+      "corePainPoints": [
+        "系统盘污染与凭证泄露风险：默认 Python/uv/pip/keyring 会在系统盘用户目录和系统凭证管理器产生大量缓存与明文/隐式状态，难以物理隔离与统一脱敏。",
+        "主号串号与跨设备授权不便：Colab 主号通常登录在独立电脑或手机端，本地自动弹默认浏览器容易串号或授权失败。",
+        "高峰期蹲卡风控与隐形算力浪费：盲目高频重试容易触发 503/403 限流风控；拿到降级卡（如要求 A100 却给 T4）或任务跑完忘关卡会持续消耗付费算力点。"
+      ],
+      "ourApproach": "完全遵循官方合规接口（零无头浏览器点击、零 CAPTCHA 绕过），以 _runtime/ 单目录隔离全套运行态并注入自定义 IsolatedFileKeyring；使用官方 Remote OAuth2 复制粘贴授权流实现跨设备绑定；在 WatchRunner 中硬编码安全间隔、退避阶梯、风控熔断、nvidia-smi 真卡核验与 try-finally 自动退卡守卫，并将运行日志直接汇入 colab-monitor 本地 Web 面板。"
+    },
+    "architecture": {
+      "overview": "系统由 Windows 入口层（colab-pilot.cmd + bootstrap_runtime.ps1）、零系统盘隔离与凭证层（IsolatedFileKeyring + 17 项隔离环境变量）、主控核心层（src/colab_pilot.py 的七大子命令与 WatchRunner 状态机）以及上游双引擎（google-colab-cli 与 colab-monitor）四层构成，全部持久化状态、运行日志与凭证脱敏落盘于 gitignored 的 _runtime/ 目录。",
+      "pipelineSteps": [
+        {
+          "step": "01",
+          "title": "零系统盘隔离引导与体检",
+          "detail": "colab-pilot.cmd 统一锁定 17 项缓存/家目录/临时目录与 PYTHON_KEYRING_BACKEND；首次运行时由 bootstrap_runtime.ps1 通过 uv 在 _runtime/ 下部署独立 Python 3.12 与上游依赖，doctor 子命令一键核验隔离、代理与双组件状态。"
+        },
+        {
+          "step": "02",
+          "title": "跨设备免串号 OAuth2 授权",
+          "detail": "login 子命令调用官方 Remote OAuth2 流程打印授权链接，用户在主号手机或主号电脑完成同意并粘贴授权码，凭证经 IsolatedFileKeyring 原子写入 _runtime/auth/oauth_keyring.json。"
+        },
+        {
+          "step": "03",
+          "title": "防封号温和蹲卡与真卡核验",
+          "detail": "WatchRunner 强制间隔 >=180s（默认 240s + 15~45s 随机抖动），缺卡按 5→8→12 分钟退避，遇 403/DENYLISTED 立即熔断；申请成功后通过 nvidia-smi 校验物理型号与显存，降级卡立即调用 colab stop 秒退止损。"
+        },
+        {
+          "step": "04",
+          "title": "自动执行、监控面板与退卡止损",
+          "detail": "验证通过后可执行本地脚本并将脱敏日志实时写入 _runtime/logs/ 供 colab-monitor Web 面板展示曲线；开启 --auto-stop 后在 finally 块保证任务无论成败均释放云端实例。"
+        }
+      ],
+      "coreModules": [
+        {
+          "name": "colab-pilot.cmd & bootstrap_runtime.ps1",
+          "role": "Windows 统一入口与非系统盘运行态自举脚本",
+          "techDetail": "锁定 UV/PIP/NPM/XDG/HOME/TMP 与 .pth 钩子，自动探测本地代理并配置 NO_PROXY 保障回环面板直连。"
+        },
+        {
+          "name": "IsolatedFileKeyring (src/colab_pilot_keyring.py)",
+          "role": "跨组件共享的零系统盘文件型凭证后端",
+          "techDetail": "通过 priority=10 接管 google-colab-cli 与 colab-monitor 的 keyring 读写，带文件锁与原子替换，且内置脱敏状态体检函数。"
+        },
+        {
+          "name": "WatchRunner 状态机 (src/colab_pilot.py)",
+          "role": "防封号蹲卡、真卡核验与自动止损核心引擎",
+          "techDetail": "支持 --gpu / --fallback / --interval-sec 强制限速 / --exec / --download / --auto-stop，全链路输出经 redact_secrets() 脱敏并原子写入 watch_status.json。"
+        },
+        {
+          "name": "colab-monitor 集成封装",
+          "role": "本地 GPU、算力余额与训练日志可视化面板",
+          "techDetail": "默认监听 8765 端口并统一挂载 _runtime/ 下的 sessions、history、logs 与 usage.jsonl；未绑定主号时自动降级本地只读模式。"
+        }
+      ]
+    },
+    "quantitativeResults": {
+      "sectionTitle": "本地闭环验证与安全护栏测试结果",
+      "summary": "在未绑定个人主号凭证的干净环境下，通过 tests/test_colab_pilot.py 对真实上游 CLI、真实本地监控 Web 服务及 WatchRunner 全路径进行 9 项自动化验证，全部一次性通过。",
+      "table": {
+        "columns": [
+          "测试维度",
+          "验证对象与场景",
+          "实测结果",
+          "安全与工程保障"
+        ],
+        "rows": [
+          [
+            "CLI 与环境体检",
+            "doctor / doctor --json / 7 个子命令 --help",
+            "100% 退出码 0",
+            "17 项环境变量与 Keyring 均非系统盘"
+          ],
+          [
+            "官方 CLI 集成",
+            "真实 google-colab-cli 0.8.1 + IsolatedFileKeyring",
+            "PASS (内置 OAuth 配置就绪)",
+            "expanduser 与凭证存储均位于 _runtime/"
+          ],
+          [
+            "监控面板实测",
+            "真实 colab-monitor 0.0.2 启动并请求 / 与 /api/state",
+            "HTTP 200 (0 孤儿进程)",
+            "数据路径全部对齐 _runtime/，测完自动回收进程树"
+          ],
+          [
+            "防封号与止损逻辑",
+            "间隔 <180s 抬升 / 503 退避 / 403 熔断 / T4 降级秒退",
+            "5/5 Mock 场景全部 PASS",
+            "退避 320→500→740s，403 零重试，密钥脱敏 ***TOKEN***"
+          ]
+        ]
+      },
+      "keyFindings": [
+        {
+          "title": "自定义 Keyring 后端彻底消除系统盘与凭证库残留",
+          "detail": "由于 google-colab-cli >=0.8.0 与 colab-monitor 均通过 Python keyring 存取 OAuth 凭证，注入 IsolatedFileKeyring 既保证零系统盘落盘，又让双组件开箱共享同一登录态。"
+        },
+        {
+          "title": "NO_PROXY 回环豁免是本地代理与监控面板共存的关键",
+          "detail": "当本机启用混合代理访问 Google API 时，必须显式将 127.0.0.1/localhost/::1 加入 NO_PROXY，确保 colab-monitor 本地探活与前端轮询直连不绕代理。"
+        },
+        {
+          "title": "物理显卡核验 + try-finally 自动退卡形成双重止损闭环",
+          "detail": "申请返回成功后立刻执行 nvidia-smi 校验硬件型号，可在 2 秒内拦截降级卡；配合脚本执行期的 finally 自动退卡守卫，消除无人值守空烧风险。"
+        }
+      ]
+    },
+    "codebaseMap": [
+      {
+        "path": "colab-pilot.cmd",
+        "kind": "file",
+        "description": "Windows 统一命令行入口，自动锁定 17 项隔离环境变量并按需触发运行态引导。"
+      },
+      {
+        "path": "scripts/bootstrap_runtime.ps1",
+        "kind": "file",
+        "description": "在 _runtime/ 下幂等部署独立 Python 3.12、google-colab-cli、colab-monitor 与 keyring 钩子。"
+      },
+      {
+        "path": "src/colab_pilot.py",
+        "kind": "file",
+        "description": "主控 CLI 与 WatchRunner 核心实现（含防封号限速、指数退避、风控熔断、真卡核验与脱敏）。"
+      },
+      {
+        "path": "src/colab_pilot_keyring.py",
+        "kind": "file",
+        "description": "零系统盘隔离文件型 Keyring 后端与脱敏授权状态检查器。"
+      },
+      {
+        "path": "tests/test_colab_pilot.py",
+        "kind": "file",
+        "description": "9 项零账号自动化单测与真实 CLI/Web 集成测试套件。"
+      },
+      {
+        "path": "README.md",
+        "kind": "file",
+        "description": "零门槛中文使用手册（涵盖跨设备首次授权、日常蹲卡、监控面板与紧急退卡）。"
+      }
+    ],
+    "chronologicalLog": [
+      {
+        "phase": "上游源码审计与隔离方案设计",
+        "period": "2026-12-26",
+        "status": "done",
+        "summary": "核实 google-colab-cli 0.8.1 与 colab-monitor 0.0.2 真实 CLI 契约、Remote OAuth2 流程与 keyring 落盘路径。",
+        "deliverables": [
+          "隔离环境变量映射表",
+          "IsolatedFileKeyring 设计"
+        ]
+      },
+      {
+        "phase": "核心控制台与防封号蹲卡引擎开发",
+        "period": "2026-12-26",
+        "status": "done",
+        "summary": "实现 colab-pilot.cmd、bootstrap_runtime.ps1、七大子命令及 WatchRunner 安全守卫状态机。",
+        "deliverables": [
+          "src/colab_pilot.py",
+          "src/colab_pilot_keyring.py",
+          "colab-pilot.cmd"
+        ]
+      },
+      {
+        "phase": "零账号闭环测试与公开上线",
+        "period": "2026-12-26",
+        "status": "done",
+        "summary": "完成 9/9 pytest 单元测试与真实 CLI/HTTP 200 集成测试，编写中文手册并推送至公开仓库。",
+        "deliverables": [
+          "tests/test_colab_pilot.py",
+          "README.md",
+          "Public GitHub Repo"
+        ]
+      }
+    ],
+    "restartAndNextPlaybook": {
+      "currentStateDiagnosis": "项目已完成全部核心功能开发、9/9 自动化闭环测试、文档编写与 GitHub 公开发布，处于开箱即用状态；尚未绑定个人账号凭证，首次使用只需执行一次跨设备授权即可直连 Colab 主号算力。",
+      "entryFilesToReadFirst": [
+        "README.md",
+        "src/colab_pilot.py",
+        "src/colab_pilot_keyring.py"
+      ],
+      "quickRunCommands": [
+        "colab-pilot.cmd doctor",
+        "colab-pilot.cmd login",
+        "colab-pilot.cmd watch --gpu A100 --fallback L4 --interval-sec 240 --auto-stop",
+        "colab-pilot.cmd monitor --port 8765"
+      ],
+      "nextActionChecklist": [
+        "运行 colab-pilot.cmd login，在主号手机或主号电脑打开授权链接并回填授权码完成首次绑定。",
+        "运行 colab-pilot.cmd status 核实主号剩余 Compute Units 与当前活跃运行时。",
+        "结合具体科研训练脚本使用 --exec 与 --auto-stop 开启无人值守安全蹲卡与跑完自动退卡。"
+      ]
+    }
   }
 }
