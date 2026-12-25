@@ -494,8 +494,8 @@
     {
       "id": "colab-local-pilot",
       "title": "Colab Local Pilot",
-      "titleEn": "Zero-C-Drive Local Control Plane, GPU Monitor & Anti-Ban Capacity Watcher for Google Colab",
-      "subtitle": "零系统盘隔离的本机直连 Colab 控制台、本地显卡算力监管面板与防封号温和蹲卡工具",
+      "titleEn": "Zero-C-Drive Colab Control Plane with Visual GPU Selection, Gentle Capacity Watching & Multi-Channel Alerts",
+      "subtitle": "零系统盘隔离的 Colab 中文控制台，网页一键选卡温和蹲卡，真卡到手网页与 Windows 置顶提醒",
       "category": "agent-infra",
       "status": "completed",
       "statusText": "已完成",
@@ -505,14 +505,16 @@
       "accent": "sky",
       "priority": 95,
       "heroMetric": {
-        "value": "9/9 PASS · 8765 中文大屏",
-        "label": "零系统盘隔离 · 静默续期免重登与真卡核验"
+        "value": "网页一键选卡 · 双端提醒",
+        "label": ">=180s 双重限速 · nvidia-smi 真卡核验后提醒"
       },
-      "summary": "面向 Windows 科研与 AI 工程工作流构建的一体化 Google Colab 本机控制台，完整封装官方 google-colab-cli (v0.8.1) 与社区可视化监管面板 colab-monitor (v0.0.2)。全套独立 Python 3.12 环境、包管理缓存、日志与 OAuth2 凭证 100% 锁定在非系统盘 _runtime/ 隔离目录中，通过自定义 IsolatedFileKeyring 彻底避免写入系统盘与系统凭证库；新增 :8765 全中文算力与显卡监控大屏，实时解释算力点余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态，并提供「启动中文监控面板.cmd」双击常驻和全局 PATH 直达；新增连接 _runtime/auth/oauth_keyring.json 与 ccu-info 的 refresh_token 静默自动续期桥接，跨设备首次绑定后关机重启永久免重登；同时保留 >=180s 强制限速与 5→8→12 分钟指数退避蹲卡、403/DENYLISTED 风控即刻熔断、nvidia-smi 物理显卡核验防降级秒退，以及脚本跑完自动退卡止损。",
+      "summary": "面向 Windows 科研与 AI 工程工作流构建的一体化 Google Colab 本机控制台，完整封装官方 google-colab-cli (v0.8.1) 与社区可视化监管面板 colab-monitor (v0.0.2)。全套独立 Python 3.12 环境、包管理缓存、日志与 OAuth2 凭证 100% 锁定在非系统盘 _runtime/ 隔离目录中，通过自定义 IsolatedFileKeyring 彻底避免写入系统盘与系统凭证库。:8765 中文监控页面的「云端显卡」与总览页均提供网页一键选卡安全蹲卡控制台，可图形化选择 A100 / H100 / L4 / T4 / G4、可选备选降级卡与高内存开关，实时查看蹲卡进度并一键停止。前后端双重锁定 >=180s 温和轮询，结合防跨站保护、5→8→12 分钟缺卡退避与 403/DENYLISTED 熔断降低高频重试风险，nvidia-smi 核验不符合所选策略的降级卡后立即退卡。物理显卡核验通过后，同时触发网页庆祝弹窗、清脆提示音、浏览器通知与 Windows 系统桌面置顶弹窗，最小化窗口也能及时感知真卡到手。面板继续实时解释余额、耗点速度与预计可用时长，提供双击常驻和全局 PATH 入口，并通过 oauth_keyring.json ↔ ccu-info 的 refresh_token 静默续期桥接维持跨重启登录态，支持脚本跑完自动退卡止损。",
       "highlights": [
         "全栈零系统盘隔离与自定义文件型 Keyring：17 项运行环境变量与 IsolatedFileKeyring 全部锁定在 _runtime/ 下，官方 CLI、监控面板与续期桥接共享脱敏凭证",
         "全中文可视化算力与显卡监控大屏（:8765）：实时展示算力点余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态，所有英文指标附通俗中文释义；双击「启动中文监控面板.cmd」即可常驻运行，命令已接入全局 PATH 可直接启动。",
-        "隔离凭证静默自动续期桥接：打通 _runtime\\auth\\oauth_keyring.json 与 ccu-info 实时算力接口，使用 refresh_token 自动静默刷新 OAuth2 凭证；完成一次跨设备绑定后，关机重启仍可持续免重登。",
+        "网页端一键选卡安全蹲卡控制台在 :8765 的「云端显卡」与总览页支持图形化选择 A100 / H100 / L4 / T4 / G4、可选备选降级卡与高内存开关，实时展示蹲卡进度并提供一键停止。前后端双重锁定 >=180s 温和轮询，配合防跨站保护与物理显卡核验防降级秒退。",
+        "抢到真卡后提供多端即时提醒。nvidia-smi 物理显卡核验通过后，同时触发网页庆祝弹窗、清脆提示音、浏览器通知与 Windows 系统桌面置顶弹窗，浏览器最小化时也能及时感知。",
+        "隔离凭证静默自动续期桥接：打通 _runtime\\auth\\oauth_keyring.json 与 ccu-info 实时算力接口，使用 refresh_token 自动静默刷新 OAuth2 凭证。完成一次跨设备绑定后，关机重启仍可持续免重登。",
         "跨设备免串号授权（Remote OAuth2 Flow）：绝不触发本机默认浏览器，打印官方授权链接供主号手机或主号电脑扫码/打开授权后回填授权码",
         "防封号温和蹲卡与物理显卡防降级秒退：强制 >=180s 间隔 + 15~45s 随机抖动、5→8→12 分钟缺卡指数退避、403/DENYLISTED 即刻熔断，并在分配后执行 nvidia-smi 校验，降级卡 2 秒内自动退卡",
         "本地可视化算力面板与 9 项自动化闭环测试：一键在 8765 端口拉起中文监控大屏，9/9 零账号单元测试与真实 Web/CLI 集成测试全部通过"
@@ -529,6 +531,14 @@
         {
           "label": "中文监控大屏",
           "value": "8765 端口 · 余额/耗点/时长/云卡/蹲卡全中文实时展示"
+        },
+        {
+          "label": "网页一键选卡控制",
+          "value": "A100 / H100 / L4 / T4 / G4 · 备选卡/高内存/实时进度/一键停止"
+        },
+        {
+          "label": "真卡核验后多端提醒",
+          "value": "网页庆祝弹窗 + 提示音 + 浏览器通知 + Windows 桌面置顶弹窗"
         },
         {
           "label": "凭证续期与免重登",
@@ -550,6 +560,8 @@
         "ccu-info",
         "refresh_token 静默续期桥接",
         "中文监控大屏 (:8765)",
+        "网页图形化选卡与防跨站保护",
+        "浏览器通知与 Windows 置顶提醒",
         "IsolatedFileKeyring",
         "uv",
         "PowerShell",
@@ -582,12 +594,22 @@
           "date": "2026-12-26"
         },
         {
+          "title": "上线网页一键选卡安全蹲卡控制台，支持五种显卡、备选卡与高内存开关、实时进度、一键停止和前后端 >=180s 双重限速",
+          "done": true,
+          "date": "2026-12-26"
+        },
+        {
+          "title": "接入 nvidia-smi 真卡核验后的网页庆祝弹窗、提示音、浏览器通知与 Windows 系统桌面置顶弹窗提醒",
+          "done": true,
+          "date": "2026-12-26"
+        },
+        {
           "title": "完成 9/9 自动化单测与真实 Web/CLI 集成验证、中文使用手册并公开推送 GitHub",
           "done": true,
           "date": "2026-12-26"
         }
       ],
-      "nextStepOrBlocker": "已完成本机全套开发、9/9 自动化闭环测试与 GitHub 公开发布；首次仅需运行 colab-pilot.cmd login 完成一次跨设备主号授权，之后由 refresh_token 静默续期桥接持续恢复 ccu-info 算力数据，关机重启后可直接双击「启动中文监控面板.cmd」或在全局 PATH 中调用，免重复登录。",
+      "nextStepOrBlocker": "网页一键选卡与真卡到手双端提醒已同步至项目介绍，保留原有 9/9 自动化测试记录。首次运行 colab-pilot.cmd login 完成一次跨设备授权，之后打开 :8765 的「云端显卡」或总览页，选择目标显卡、备选卡与高内存选项后启动温和蹲卡，查看实时进度或一键停止。真卡通过 nvidia-smi 核验后触发网页庆祝弹窗、提示音、浏览器通知与 Windows 桌面置顶弹窗。新增交互与最小化提醒的实机验收结果待项目仓库记录补充。",
       "repoUrl": "https://github.com/754717731/colab-local-pilot",
       "repoVisibility": "public",
       "suggestedRepoUrl": null,
