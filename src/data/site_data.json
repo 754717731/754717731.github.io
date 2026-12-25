@@ -57,51 +57,51 @@
   "projects": [
     {
       "id": "wsp-arch-arena",
-      "title": "WSP-Arch-Arena & Prism-EngramNet (18M → 100M → Qwen3-4B)",
-      "titleEn": "Programmable-by-Design Architecture Arena & Closed-Form Prism-WSP Latent-Bridge Gating",
-      "subtitle": "从 18M 五强擂台、100M 原生双速到冻结 Qwen3-4B 零反传闭式隐式多跳门控（经 Claude Opus 5.5 审稿通过）",
+      "title": "WSP-Arch-Arena · Prism-EngramNet · NeumannNet",
+      "titleEn": "Programmable-by-Design Neural Von Neumann Architecture & Closed-Form WSP Platform",
+      "subtitle": "从 18M 五强擂台、100M 双速、冻结 Qwen3-4B 闭式多跳，跃迁至原生可编程双轨神经冯·诺依曼架构 NeumannNet（三阶段经 Claude Opus 5.5 审稿过关 + Colab 100M/304M/1.15B 缩放包就绪）",
       "category": "ai-research",
       "status": "milestone",
       "statusText": "阶段里程碑",
-      "progress": 96,
+      "progress": 98,
       "updatedAt": "2026-12-25",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
-      "summary": "在 18M 五强擂台、1 亿参数原生 EngramNet-100M 与冻结 Qwen3-0.6B/4B 双库外部记忆（EngramNet v2）的基础上，最新通过四代严格桥接不重叠开发集 RSI 演化，攻克此前暴露的最大开放边界——单遍零 CoT 隐式桥接多跳（Slow→Fast）。提出纯闭式零反传的 Bank C（Prism-EngramNet-4B：联合 QA+WT ZCA^0.75 + 闭式 Format/C_old LEACE 概念擦除 + 异桥自竞争边距 + 锁存式状态门控值回放）：在保持 8.04GB Qwen3-4B 主干 W0 100% 字节级 SHA-256 冻结、0 草稿 token、seq_len_delta=0、1.11× 单遍延迟下，将一次性开封的 MQuAKE S2F-Test（n=200 链、M=129 并发事实）自由生成准确率由 0.5% 推升至 41.0%（3 种子均值 42.0%±3.1% ddof=1；W8A16 诚实重标定 41.5%），显著高于子串 RAG（0.5%）、Co-Adapt R2（3.0%）、稠密嵌入 RAG（9.0%）与未配对 LoRA（20.0% n=60），同时完整通过白盒四支柱控制审计与 AGY Claude Opus 5.5 双轮对抗审稿（全部 F1–F12 与 M1–M6 收口达 PASS）。",
+      "summary": "本项目围绕权重空间编程（WSP）的底层瓶颈完成五大阶段科研闭环：从 18M 五强擂台、100M 原生 EngramNet、冻结 Qwen3-4B 热插拔 EngramNet v2 与零反传闭式隐式多跳 Prism-EngramNet-4B（S2F-Test Free-Gen 41.0%，Opus 5.5 PASS），进一步正面回应“标准 Transformer 非原生可编程载体”的本质缺陷，提出原生可编程神经冯·诺依曼双轨架构 NeumannNet（软语义 GQA 主干 h_soft + 物理隔离定界数字寄存器总线 r_bus + 施密特触发 4-bit BCD 抗量化硬核指令槽，max|W|=4.0）。在本地 RTX 4060 Ti 21M 原型上，纯语言控变量赛跑与等参 StdTrans-21M 持平（WT103-Test 30.390 vs 30.381，+0.009 PPL 远低于 0.36 PPL 种子方差）；采用“纯 LM 预训练 + 400 步抗遗忘随机 ABI 标定”两阶段配方后，校准代价由 +5.58 PPL 压降 18 倍至 +0.310 PPL（30.700，方向上优于 StdTrans+LoRA+Replay 的 31.114）；随后 26.3ms 零反传并发编译 4 类数字程序（64 位精确加法、2/3/5 跳状态机、DNF 安全护栏、24 条动态事实），在真 FP32、BF16 与全机 W8 仅权重量化下 9/9 基准全部 100.0%，ΔWT103=0.0000、ΔBLiMP=0.00pp、闲置误触 1/359,168（0.0003%）、S→F→S 原位改边 8/8、策略热替换 0.998ms、20 题严格因果/批间独立/槽间串扰/卸载均 0.000000。全套 21M 实证与可断点续训的 Colab A100/H100 100M/304M/1.15B 缩放套件已通过 AGY Claude Opus 5.5 三轮独立对抗审计（Round-3 PASS WITH MINOR NOTES 且 5 项微调全部收口）。",
       "highlights": [
-        "零反传闭式隐式多跳门控（一次性开封 S2F-Test, n=200, M=129, 0 CoT, seq_len_delta=0）：自由生成由 Raw 0.5% / Dense-RAG 9.0% / Co-Adapt 3.0% 跃升至 41.0% (82/200, McNemar p=8.3e-25)，3 种子均值 42.0%±3.1%（ddof=1），达 True-Oracle 'Fact:' (48.5%) 的 84.5%，延迟仅 1.108×（bs=1）",
-        "完整白盒 WSP 四支柱审计与 100% 不可变 W0：读出 Top-1 74.0% / Top-5 95.5%（锁存精度 83.7%）；调节 O(1) 标量增益精确仿射控边距、单槽消融零越界（0.000000）、原位覆写 128ms 胜率 95%；写入零反传 276ms/槽（220KB BF16）；桥接不重叠卸载 0.010s 遗忘集 Free-Gen 归零 0.0% 且保留集 46.2%",
-        "诚实边界与全量统一前向审计：在 S2F 2-way Q-Acc 上 Prism（45.0% STD / 48.5% FS）仍低于改写 W0 的 LoRA（70.8%，但 LoRA 自由生成仅 20.0% n=60 且伴随遗忘）及 60% 理想目标；统一 forward() 下 F2S/F2F/F2S-3H 零退化（0.0pp），诚实披露固定阈值下 CF-200 降 -2.9pp（NS -6.5pp）、WT103 +0.326 及 S→F→S 3 跳结构非目标",
-        "严苛审稿闭环与零泄漏补验：主动经 AGY Claude Opus 5.5 预设计审查（D1–D5）与终审双轮对抗核验；补跑纯开发集冻结自信念代理校准（断言隔离、零碰盲测集）及全位置 OOS 误触压测，全部 F1–F12 + M1–M6 诚实整改后达到 PASS"
+        "原生可编程双轨神经冯·诺依曼架构 NeumannNet-21M（Phase 5）：软语义主干与物理隔离 64 维数字总线 r_bus 解耦，引入 3 级施密特触发 4-bit BCD（|W|<=4.0，±0.375 噪容）替代模拟线，128 位寄存器级加法在 ±0.35 噪声下仍 25/25（100%）",
+        "两阶段极低税配方 + 26.3ms 零反传 4 程序并发编译：纯 WT103 赛跑与 StdTrans 持平（30.390 vs 30.381），两阶段仅 +0.310 PPL（30.700 vs LoRA+Replay 31.114），编译后真 FP32 / BF16 / 全机 W8 均在 9/9 模板 ABI 基准全拿 100.0%（含 64 位加法 20/20 与 5 跳 24/24），ΔWT103=0.0000、ΔBLiMP=0.00pp、闲置 CE 误触仅 0.0003%",
+        "Colab A100/H100 100M→304M→1.15B 缩放套件与三轮 Opus 5.5 审稿通关：完全脱离平台依赖、支持 FineWeb-Edu sample-100BT 流式续训（修复 RNG/SkipExamplesIterable 断点恢复与 8×4 微批 Phase-B 显存防护）、自带 Phase A+B 显存与实时 HF 断点冒烟自检，经 Claude Opus 5.5 三轮对抗审计收口",
+        "前四阶段闭式外挂路线完整留档：18M 五强擂台 → EngramNet-100M（BLiMP 69.56% / MQuAKE 2/3 跳 91.3%/95.3%）→ 冻结 Qwen3-4B 零反传闭式 Prism-EngramNet-4B（S2F-Test 自由生成 0.5%→41.0%、3 种子 42.0%±3.1%、W8A16 41.5%、W0 五节点逐字节 SHA-256 锁定，双轮 Opus 5.5 PASS）"
       ],
       "metrics": [
         {
-          "label": "S2F 盲测自由生成 (0 CoT)",
-          "value": "41.0% · 3种子 42.0%±3.1% (vs Raw 0.5%)"
+          "label": "NeumannNet-21M 两阶段 9 项全精度",
+          "value": "FP32 / BF16 / W8 全 100.0% (26.3ms 零反传)"
         },
         {
-          "label": "S2F 潜态桥接读出 & W8A16",
-          "value": "Top-5 95.5% · W8A16 41.5% (1.11×延迟)"
+          "label": "两阶段语言保持 & 闲置误触",
+          "value": "WT103 30.700 (Δ0.0000) · 闲置 CE 0.0003%"
         },
         {
-          "label": "F2S 快→慢 & 极简 5-Tok",
-          "value": "3种子 Q 68.4% / Gen 41.3% · 12.8k 42.9%"
+          "label": "Qwen3-4B Prism Bank C (0 CoT)",
+          "value": "S2F Free-Gen 41.0% · 3种子 42.0%±3.1%"
         },
         {
-          "label": "W0 逐字节冻结 & 终审",
-          "value": "8.04GB 0反传0改写 · Opus 5.5 PASS"
+          "label": "Colab 缩放 & Opus 5.5 审计",
+          "value": "100M/304M/1.15B 就绪 · 累计 3 阶段 PASS"
         }
       ],
       "techStack": [
         "PyTorch",
-        "Qwen3-4B / 0.6B Upcycling",
-        "Prism-WSP (Bank C)",
-        "Closed-Form ZCA + LEACE",
-        "EngramNet v2 (Bank A/B)",
-        "MQuAKE S2F / F2S Multi-Hop",
-        "W8A16 Per-Channel Quant",
-        "Adversarial Audit & McNemar"
+        "NeumannNet Dual-Rail Arch",
+        "Schmitt-Trigger 4-Bit BCD",
+        "Zero-Backprop WSP Compiler",
+        "Two-Phase ABI Calibration",
+        "FineWeb-Edu A100/H100 Scaling",
+        "Prism-WSP (Qwen3-4B Bank C)",
+        "Claude Opus 5.5 Adversarial Audit"
       ],
       "milestones": [
         {
@@ -130,18 +130,23 @@
           "date": "2026-12-25"
         },
         {
-          "title": "引入动态 τ(M) 烧录自标定、抗早锁存峰值门控、GRACE/WISE/MEMIT/MeLLo 同台复现与顶会论文投稿定稿",
+          "title": "原生可编程双轨神经冯·诺依曼架构 NeumannNet（Phase 0 物理审计 + Phase 1 21M 两阶段 9 项全 100% + Colab 100M/304M/1.15B 缩放套件 + Opus 5.5 三轮审稿收口）",
+          "done": true,
+          "date": "2026-12-25"
+        },
+        {
+          "title": "Colab A100/H100 跑通 100M 先导（3B tok）→ 304M（10B tok）→ 1.15B（20B tok）规模缩放、自然语言自由句式 ABI 泛化与 3 种子顶会论文定稿",
           "done": false,
           "current": true
         }
       ],
-      "nextStepOrBlocker": "Bank C（Prism-EngramNet-4B）已完成一次性封存 S2F-Test 七大模块验证（Free-Gen 41.0%、3 种子 42.0%±3.1%、W8A16 41.5%、W0 五节点逐字节 SHA-256 零改写）及 AGY Claude Opus 5.5 终审 PASS 并同步私有仓库；下一步聚焦工程化收尾（烧录期动态 τ(M) 消除 CF-200 -2.9pp 波动、冻结自信念负例集成至主线、消除早锁存与 Bank B 误撞以回收 56.5%→41.0% 的 15.5pp 诊断落差）并补齐 GRACE/WISE/MEMIT/MeLLo 同台基线与论文成稿。",
+      "nextStepOrBlocker": "NeumannNet Phase 0/1（21M 两阶段配方 + 9 项全精度 100% + 全套白盒审计 + Colab 100M/304M/1.15B 缩放代码与 Notebook）已通过 Claude Opus 5.5 三轮审稿收口并推送私有仓库；下一步直接在 Colab A100/H100 按顺序执行 100M（3B tok，约 1.5–3h 先导）→ 304M（10B tok）→ 1.15B（20B tok，多段 24h 自动断点续训）缩放实证，并将模板绑定 ABI 扩展至自然语言多句式泛化与 3 种子统计定稿。",
       "repoUrl": "https://github.com/754717731/wsp-arch-arena",
       "repoVisibility": "private",
       "suggestedRepoUrl": null,
       "heroMetric": {
-        "value": "41.0% / 0-Grad",
-        "label": "4B 零反传零 CoT 隐式多跳 S2F 自由生成"
+        "value": "100% / W8 · 26ms",
+        "label": "NeumannNet 原生双轨 9 项全精度零反传编译"
       },
       "visibility": "private"
     },
