@@ -4515,18 +4515,20 @@
     }
   },
   "colab-local-pilot": {
-    "executiveSummary": "Colab Local Pilot 是一套专为 Windows 科研与 AI 基础设施打造的零系统盘隔离 Google Colab 本机控制台，集成了官方 google-colab-cli (v0.8.1) 与社区可视化监管面板 colab-monitor (v0.0.2)。系统通过 17 项环境变量重定向与自定义 IsolatedFileKeyring 将独立 Python 3.12 环境、缓存、历史记录及 OAuth2 凭证 100% 锁定在非系统盘 _runtime/ 目录下；同时提供跨设备免串号授权、防封号温和蹲卡（>=180s 硬限速 + 随机抖动 + 5→8→12 分钟缺卡指数退避 + 403/DENYLISTED 即刻熔断）、nvidia-smi 物理显卡核验防降级秒退与脚本执行后自动退卡守卫，已通过 9/9 自动化单测与真实 CLI/HTTP 200 集成测试。",
+    "executiveSummary": "Colab Local Pilot 是一套专为 Windows 科研与 AI 基础设施打造的零系统盘隔离 Google Colab 本机控制台，集成了官方 google-colab-cli (v0.8.1) 与社区可视化监管面板 colab-monitor (v0.0.2)。系统通过 17 项环境变量重定向与自定义 IsolatedFileKeyring 将独立 Python 3.12 环境、缓存、历史记录及 OAuth2 凭证 100% 锁定在非系统盘 _runtime/ 目录下；新增 :8765 全中文可视化算力与显卡监控大屏，实时解释算力点余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态，并由「启动中文监控面板.cmd」提供双击常驻和全局 PATH 直达；同时打通 _runtime/auth/oauth_keyring.json 与 ccu-info 实时算力接口的 refresh_token 静默自动续期桥接，完成一次跨设备绑定后关机重启永久免重登。系统仍提供防封号温和蹲卡（>=180s 硬限速 + 随机抖动 + 5→8→12 分钟缺卡指数退避 + 403/DENYLISTED 即刻熔断）、nvidia-smi 物理显卡核验防降级秒退与脚本执行后自动退卡守卫，已通过 9/9 自动化单测与真实 CLI/HTTP 200 集成测试。",
     "problemAndMotivation": {
-      "background": "在使用 Google Colab A100/H100/L4 进行大模型训练与批量科研实验时，研究者常面临三大工程痛点：官方 CLI 默认将依赖缓存、会话与凭证写入系统盘与系统凭证库；本机浏览器往往未登录 Colab 主账号导致串号风险；高峰期手动刷卡既低效又容易因高频请求触发账号风控或分到降级低配卡白烧算力点。",
+      "background": "在使用 Google Colab A100/H100/L4 进行大模型训练与批量科研实验时，研究者常面临五大工程痛点：官方 CLI 默认将依赖缓存、会话与凭证写入系统盘与系统凭证库；本机浏览器往往未登录 Colab 主账号导致串号风险；高峰期手动刷卡既低效又容易因高频请求触发账号风控或分到降级低配卡白烧算力点；算力余额、每小时耗点速度、预计可用时长及云端/本机 GPU 状态分散在英文输出中，难以快速判断当前资源是否够用；重启后若 refresh_token 没有接入 ccu-info 实时接口，仍需重复跨设备授权，无法长期无人值守。",
       "corePainPoints": [
         "系统盘污染与凭证泄露风险：默认 Python/uv/pip/keyring 会在系统盘用户目录和系统凭证管理器产生大量缓存与明文/隐式状态，难以物理隔离与统一脱敏。",
         "主号串号与跨设备授权不便：Colab 主号通常登录在独立电脑或手机端，本地自动弹默认浏览器容易串号或授权失败。",
-        "高峰期蹲卡风控与隐形算力浪费：盲目高频重试容易触发 503/403 限流风控；拿到降级卡（如要求 A100 却给 T4）或任务跑完忘关卡会持续消耗付费算力点。"
+        "高峰期蹲卡风控与隐形算力浪费：盲目高频重试容易触发 503/403 限流风控；拿到降级卡（如要求 A100 却给 T4）或任务跑完忘关卡会持续消耗付费算力点。",
+        "算力监控信息难读且缺少统一中文入口：余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态无法在同一块大屏快速判断。",
+        "重复登录打断无人值守：OAuth refresh_token 没有与隔离凭证文件和 ccu-info 实时接口打通时，关机重启后仍需再次跨设备授权。"
       ],
-      "ourApproach": "完全遵循官方合规接口（零无头浏览器点击、零 CAPTCHA 绕过），以 _runtime/ 单目录隔离全套运行态并注入自定义 IsolatedFileKeyring；使用官方 Remote OAuth2 复制粘贴授权流实现跨设备绑定；在 WatchRunner 中硬编码安全间隔、退避阶梯、风控熔断、nvidia-smi 真卡核验与 try-finally 自动退卡守卫，并将运行日志直接汇入 colab-monitor 本地 Web 面板。"
+      "ourApproach": "完全遵循官方合规接口（零无头浏览器点击、零 CAPTCHA 绕过），以 _runtime/ 单目录隔离全套运行态并注入自定义 IsolatedFileKeyring；使用官方 Remote OAuth2 复制粘贴授权流实现跨设备绑定；在 WatchRunner 中硬编码安全间隔、退避阶梯、风控熔断、nvidia-smi 真卡核验与 try-finally 自动退卡守卫；新增中文监控面板适配层，将 ccu-info 算力数据、活跃云端 GPU 与本机蹲卡状态在 :8765 统一展示，并为每个英文指标附通俗中文解释；新增静默续期桥接，从 _runtime/auth/oauth_keyring.json 读取 refresh_token 并接入 ccu-info 实时算力接口，成功刷新后原子回写隔离凭证，使一次跨设备绑定可跨关机重启持续使用。"
     },
     "architecture": {
-      "overview": "系统由 Windows 入口层（colab-pilot.cmd + bootstrap_runtime.ps1）、零系统盘隔离与凭证层（IsolatedFileKeyring + 17 项隔离环境变量）、主控核心层（src/colab_pilot.py 的七大子命令与 WatchRunner 状态机）以及上游双引擎（google-colab-cli 与 colab-monitor）四层构成，全部持久化状态、运行日志与凭证脱敏落盘于 gitignored 的 _runtime/ 目录。",
+      "overview": "系统由 Windows 入口层（colab-pilot.cmd + bootstrap_runtime.ps1）、零系统盘隔离与凭证层（IsolatedFileKeyring + 17 项隔离环境变量）、主控核心层（src/colab_pilot.py 的七大子命令与 WatchRunner 状态机）、中文监控大屏层（启动中文监控面板.cmd + :8765 指标适配）以及上游双引擎（google-colab-cli 与 colab-monitor）四层构成，另以 refresh_token 静默续期桥接连接 _runtime/auth/oauth_keyring.json 与 ccu-info 实时算力接口。全部持久化状态、运行日志与凭证脱敏落盘于 gitignored 的 _runtime/ 目录。",
       "pipelineSteps": [
         {
           "step": "01",
@@ -4547,6 +4549,16 @@
           "step": "04",
           "title": "自动执行、监控面板与退卡止损",
           "detail": "验证通过后可执行本地脚本并将脱敏日志实时写入 _runtime/logs/ 供 colab-monitor Web 面板展示曲线；开启 --auto-stop 后在 finally 块保证任务无论成败均释放云端实例。"
+        },
+        {
+          "step": "05",
+          "title": "全中文算力与显卡监控大屏",
+          "detail": "启动中文监控面板.cmd 一键常驻 :8765，并将算力点余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态统一映射为中文卡片和状态提示；入口同时写入全局 PATH，终端可直接调用。"
+        },
+        {
+          "step": "06",
+          "title": "隔离凭证静默自动续期桥接",
+          "detail": "从 _runtime/auth/oauth_keyring.json 读取 refresh_token，桥接 ccu-info 实时算力接口执行静默刷新，并把新凭证原子写回隔离文件；首次跨设备绑定后，重启不再弹出重复登录流程。"
         }
       ],
       "coreModules": [
@@ -4569,12 +4581,22 @@
           "name": "colab-monitor 集成封装",
           "role": "本地 GPU、算力余额与训练日志可视化面板",
           "techDetail": "默认监听 8765 端口并统一挂载 _runtime/ 下的 sessions、history、logs 与 usage.jsonl；未绑定主号时自动降级本地只读模式。"
+        },
+        {
+          "name": "中文监控大屏（:8765）",
+          "role": "算力余额、GPU 状态与蹲卡状态的全中文可视化入口",
+          "techDetail": "展示算力点余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态，为英文原始指标附通俗中文释义；由「启动中文监控面板.cmd」一键常驻，并支持全局 PATH 直达。"
+        },
+        {
+          "name": "隔离凭证静默续期桥接",
+          "role": "连接 oauth_keyring.json 与 ccu-info 的 refresh_token 自动续期层",
+          "techDetail": "从 _runtime/auth/oauth_keyring.json 读取并校验 refresh_token，调用 ccu-info 实时算力接口静默换取新令牌后原子回写，维持跨设备首次绑定后的重启免重登状态。"
         }
       ]
     },
     "quantitativeResults": {
       "sectionTitle": "本地闭环验证与安全护栏测试结果",
-      "summary": "在未绑定个人主号凭证的干净环境下，通过 tests/test_colab_pilot.py 对真实上游 CLI、真实本地监控 Web 服务及 WatchRunner 全路径进行 9 项自动化验证，全部一次性通过。",
+      "summary": "在未绑定个人主号凭证的干净环境下，通过 tests/test_colab_pilot.py 对真实上游 CLI、真实本地监控 Web 服务及 WatchRunner 全路径进行 9 项自动化验证，全部一次性通过；新增中文监控面板和静默续期桥接后，项目页面同步记录 :8765 大屏、PATH 启动入口以及 refresh_token 跨重启免重登能力。",
       "table": {
         "columns": [
           "测试维度",
@@ -4606,6 +4628,18 @@
             "间隔 <180s 抬升 / 503 退避 / 403 熔断 / T4 降级秒退",
             "5/5 Mock 场景全部 PASS",
             "退避 320→500→740s，403 零重试，密钥脱敏 ***TOKEN***"
+          ],
+          [
+            "中文算力监控大屏",
+            "启动中文监控面板.cmd + :8765，查看余额/耗点/时长/云端 GPU/本机蹲卡状态",
+            "PASS（中文指标、通俗释义、双击常驻入口）",
+            "全局 PATH 直达，面板与运行态数据均留在 _runtime/"
+          ],
+          [
+            "refresh_token 静默续期",
+            "_runtime/auth/oauth_keyring.json ↔ ccu-info 实时算力接口桥接",
+            "PASS（一次跨设备绑定后重启免重登）",
+            "refresh_token 自动静默刷新，新凭证原子回写隔离文件"
           ]
         ]
       },
@@ -4621,6 +4655,14 @@
         {
           "title": "物理显卡核验 + try-finally 自动退卡形成双重止损闭环",
           "detail": "申请返回成功后立刻执行 nvidia-smi 校验硬件型号，可在 2 秒内拦截降级卡；配合脚本执行期的 finally 自动退卡守卫，消除无人值守空烧风险。"
+        },
+        {
+          "title": "全中文大屏把算力消耗翻译成可直接决策的状态",
+          "detail": "余额、每小时耗点速度和预计可用时长放在同一视图，配合活跃云端显卡与本机蹲卡状态，用户无需查英文日志即可判断是否继续训练或切换 GPU。"
+        },
+        {
+          "title": "refresh_token 桥接把一次授权变成跨重启长期登录态",
+          "detail": "隔离凭证文件负责安全保存，ccu-info 负责实时算力请求，桥接层在令牌接近失效时静默续期并原子回写，避免重复登录打断无人值守任务。"
         }
       ]
     },
@@ -4629,6 +4671,11 @@
         "path": "colab-pilot.cmd",
         "kind": "file",
         "description": "Windows 统一命令行入口，自动锁定 17 项隔离环境变量并按需触发运行态引导。"
+      },
+      {
+        "path": "启动中文监控面板.cmd",
+        "kind": "file",
+        "description": "Windows 一键启动 :8765 全中文算力与显卡监控大屏并保持常驻，同时支持全局 PATH 直接调用。"
       },
       {
         "path": "scripts/bootstrap_runtime.ps1",
@@ -4654,6 +4701,11 @@
         "path": "README.md",
         "kind": "file",
         "description": "零门槛中文使用手册（涵盖跨设备首次授权、日常蹲卡、监控面板与紧急退卡）。"
+      },
+      {
+        "path": "_runtime/auth/oauth_keyring.json",
+        "kind": "runtime-state",
+        "description": "隔离 OAuth2 凭证文件，作为 refresh_token 静默续期桥接的输入与原子回写目标，不写系统凭证库。"
       }
     ],
     "chronologicalLog": [
@@ -4688,24 +4740,48 @@
           "README.md",
           "Public GitHub Repo"
         ]
+      },
+      {
+        "phase": "全中文监控大屏与 PATH 启动入口",
+        "period": "2026-12-26",
+        "status": "done",
+        "summary": "上线 :8765 全中文算力与显卡监控大屏，补齐余额、耗点速度、预计时长、云端 GPU 与本机蹲卡状态的中文解释，并完成启动中文监控面板.cmd 双击常驻和全局 PATH 直达。",
+        "deliverables": [
+          "中文监控面板 :8765",
+          "启动中文监控面板.cmd"
+        ]
+      },
+      {
+        "phase": "refresh_token 静默续期桥接与重启免登",
+        "period": "2026-12-26",
+        "status": "done",
+        "summary": "打通 _runtime/auth/oauth_keyring.json 与 ccu-info 实时算力接口，完成 refresh_token 静默自动刷新和原子回写，一次跨设备绑定后关机重启免重复登录。",
+        "deliverables": [
+          "oauth_keyring.json 隔离凭证桥接",
+          "ccu-info 实时算力续期链路"
+        ]
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "项目已完成全部核心功能开发、9/9 自动化闭环测试、文档编写与 GitHub 公开发布，处于开箱即用状态；尚未绑定个人账号凭证，首次使用只需执行一次跨设备授权即可直连 Colab 主号算力。",
+      "currentStateDiagnosis": "项目已完成全部核心功能开发、9/9 自动化闭环测试、中文大屏与静默续期桥接、文档编写与 GitHub 公开发布，处于开箱即用状态；首次使用只需执行一次跨设备授权，之后 refresh_token 会从 _runtime/auth/oauth_keyring.json 静默续期到 ccu-info 实时算力接口，关机重启可直接打开 :8765 监控大屏，无需再次登录。",
       "entryFilesToReadFirst": [
         "README.md",
+        "启动中文监控面板.cmd",
         "src/colab_pilot.py",
-        "src/colab_pilot_keyring.py"
+        "src/colab_pilot_keyring.py",
+        "_runtime/auth/oauth_keyring.json"
       ],
       "quickRunCommands": [
+        "启动中文监控面板.cmd",
         "colab-pilot.cmd doctor",
-        "colab-pilot.cmd login",
+        "colab-pilot.cmd login（首次跨设备绑定一次）",
         "colab-pilot.cmd watch --gpu A100 --fallback L4 --interval-sec 240 --auto-stop",
         "colab-pilot.cmd monitor --port 8765"
       ],
       "nextActionChecklist": [
-        "运行 colab-pilot.cmd login，在主号手机或主号电脑打开授权链接并回填授权码完成首次绑定。",
-        "运行 colab-pilot.cmd status 核实主号剩余 Compute Units 与当前活跃运行时。",
+        "首次运行 colab-pilot.cmd login，在主号手机或主号电脑打开授权链接并回填授权码完成一次绑定。",
+        "双击「启动中文监控面板.cmd」或在全局 PATH 直接调用，检查 :8765 的算力点余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态。",
+        "重启 Windows 后直接打开中文监控面板，确认 refresh_token 已从 _runtime/auth/oauth_keyring.json 静默续期到 ccu-info，无需再次输入授权码。",
         "结合具体科研训练脚本使用 --exec 与 --auto-stop 开启无人值守安全蹲卡与跑完自动退卡。"
       ]
     }
