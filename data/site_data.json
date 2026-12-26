@@ -499,22 +499,28 @@
     {
       "id": "colab-local-pilot",
       "title": "Colab Local Pilot",
-      "titleEn": "V3 Zero-Idle Colab Command Center with Offline Cloud Runs & Dual-Stream Artifact Sync",
-      "subtitle": "Windows 静默常驻、云端脱机续跑、指标与模型双分流归档的 8765 中文全能操作台",
+      "titleEn": "V4 Native Chrome Host Bridge & Orphan Runtime Auto-Adopt",
+      "subtitle": "主机原装 Chrome 内部代开卡、私有孤儿分支中继与 :8765 自动收编的双通道 Colab 控制台",
       "category": "agent-infra",
-      "status": "completed",
-      "statusText": "已完成",
+      "status": "milestone",
+      "statusText": "阶段里程碑",
       "progress": 100,
       "updatedAt": "2026-12-26",
       "featured": true,
       "accent": "sky",
       "priority": 95,
       "heroMetric": {
-        "value": "本地静默唤醒 · 云端独立跑完",
-        "label": "轻量指标到 GitHub · .pt 权重到共享 Google Drive"
+        "value": "主机原 IP 开卡 · 本机自动接管",
+        "label": "MV3 内部扩展 · ETag 304 中继 · 1 秒收编目标"
       },
-      "summary": "Colab Local Pilot V3 把 Windows 本机做成轻量任务入口，把训练和重型文件留在 Colab 云端。Windows 通过 pythonw 静默开机常驻，自动挂载 http://127.0.0.1:8765/；用户点书签即可打开中文操作台，关页且没有蹲卡任务时本机监控自动休眠，不持续轮询云端。任务提交后，源代码直接上传到云端工作区，由独立后台训练进程守护；本机断网或关机不影响已投递任务，训练可按策略自动刷盘保存、完成后安全释放显卡，重新联网后从云端续接实时日志。轻量训练指标和图表推送到 GitHub，体积较大的 .pt 权重与实验结果采用原子同步写入主号和家庭组子号共享的 Google Drive 目录；本机只保留必要代码和小型元数据，不下载大型权重占用磁盘。8765 全能中文操作台覆盖安全蹲卡与双端置顶到卡提醒、按需 GPU/显存探测、二次确认安全退卡、云端 /content 文件浏览与一键转存 Google Drive、多工作区 AI 排队借卡、持续零利用率告警与自动止损，以及算力余额预警。云端状态变化保存在任务运行时，不依赖本机网页持续在线。",
+      "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。本机 :8765 中文台显示主机在线心跳并提供一键远程开卡，指令和回执经 GitHub 私有孤儿分支中继，使用 ETag 条件请求降低空转读取开销，具备自动收编条件时按 1 秒周期接管主机新建的孤儿实例并续鲜 runtimeProxyInfo。扩展闲时对 Google 0 请求，采用多层 Shadow DOM 和三语界面适配，每轮重新随机等待 2～3 分钟，提供先连 T4 暖机再热切 A100、A100 高内存池优先策略，遇到登录页或验证码立即停止。接管后延续本机代码直传、云端后台脱机训练、GitHub 轻量指标与共享 Google Drive 重型权重原子归档，实现主机开卡、本机交任务、子号共享云盘保存结果的闭环。“零风控”描述原生浏览器与遇验证停机的设计目标，当前主机开卡成功率和端到端收编延迟留待实机验收。",
       "highlights": [
+        "V4 双通道开卡架构覆盖官方 CLI 与主机原装 Chrome 网页通道，问题背景关联 googlecolab/google-colab-cli 官方仓库 #273 / #282 / #292 的高端卡申请超时报告。",
+        "主机内部 MV3 扩展沿用真实 Chrome、原登录态与原 IP，Selenium / Playwright / CDP 自动化依赖为 0，代理端口配置项为 0，闲时对 Google 请求目标为 0。",
+        "扩展穿透多层 Shadow DOM 适配三语界面，每轮独立随机等待 120～180 秒，提供先连 T4 暖机再热切 A100、A100 高内存池优先选项，登录页和验证码触发立即停机护号。",
+        "GitHub 私有孤儿分支承载开卡指令、主机心跳与执行回执，ETag / If-None-Match 条件读取在正确鉴权且返回 304 时免计主速率额度，变更读写与限流按 GitHub 返回状态处理。",
+        ":8765 主机心跳指示灯和一键远程开卡入口连通 adopt_orphan_session，Orphan Runtime Auto-Adopt 以 1 秒收编周期为目标，接管前核对归属与实例身份并续鲜 runtimeProxyInfo。",
+        "colab-pilot host-bundle --build 生成主机扩展部署包，colab-pilot adopt 提供手动收编入口，运行参数与主机部署步骤以对应 --help 和项目 README 为准。",
         "Windows pythonw 静默开机常驻与按需唤醒：自动挂载 http://127.0.0.1:8765/，点书签即用；关页且没有蹲卡任务时本机无云端轮询、进入零流量休眠。",
         "全中文可视化算力与显卡监控大屏（:8765）：实时展示算力点余额、每小时耗点速度、预计可用时长、活跃云端显卡与本机蹲卡状态，所有英文指标附通俗中文释义；双击「启动中文监控面板.cmd」即可常驻运行，命令已接入全局 PATH 可直接启动。",
         "网页端一键选卡安全蹲卡控制台：在 :8765 的「云端显卡」与总览页支持图形化选择 A100 / H100 / L4 / T4 / G4、备选降级卡与高内存开关（H100 / L4 / G4 全链路防呆自动剥离 --high-mem 防 400 误报），每轮（含连续常规 503 缺卡、超时与网络闪断）严格在 2～3 分钟（120～180 秒）内重新随机抽取等待时间，仅明确 HTTP 429 限流启用 240～300 秒退避，彻底禁绝固定秒数、503 累加拉长至 5 分钟与隐藏连发重试（COLAB_CLI_ASSIGN_RETRIES=0），并内置超时/代理 SSL 断连服务端对账与物理显卡防降级秒退。",
@@ -528,7 +534,27 @@
       ],
       "metrics": [
         {
-          "label": "自动化闭环测试",
+          "label": "V4 开卡与接管通道",
+          "value": "官方 CLI + 主机原装 Chrome MV3 · :8765 统一控制"
+        },
+        {
+          "label": "主机扩展空闲目标",
+          "value": "对 Google 0 请求 · Selenium / Playwright / CDP 依赖为 0"
+        },
+        {
+          "label": "中继空转读取条件",
+          "value": "正确鉴权 + ETag 命中 + HTTP 304 时免计主速率额度"
+        },
+        {
+          "label": "孤儿实例收编目标",
+          "value": "1 秒检测周期 · runtimeProxyInfo 自动续鲜 · 端到端延迟待实测"
+        },
+        {
+          "label": "主机选卡安全策略",
+          "value": "每轮 120～180 秒真随机 · T4 暖机热切 A100 · A100 高内存优先"
+        },
+        {
+          "label": "V4 前历史自动化测试记录",
           "value": "36/36 PASS（含 Windows NTFS WinError 5 故障注入、非致命保护、80×4 多线程并发压测与 120~180s 真随机）"
         },
         {
@@ -577,6 +603,13 @@
         }
       ],
       "techStack": [
+        "Chrome Manifest V3 内部扩展",
+        "多层 Shadow DOM 三语适配",
+        "GitHub 私有孤儿分支中继",
+        "ETag / If-None-Match / HTTP 304",
+        "Orphan Runtime Auto-Adopt",
+        "adopt_orphan_session",
+        "runtimeProxyInfo 自动续鲜",
         "Python 3.12",
         "google-colab-cli",
         "colab-monitor",
@@ -623,7 +656,7 @@
           "date": "2026-12-26"
         },
         {
-          "title": "上线网页一键选卡安全蹲卡控制台，支持五种显卡、备选卡与高内存开关、实时进度、一键停止和前后端 >=180s 双重限速",
+          "title": "上线网页一键选卡安全蹲卡控制台，支持五种显卡、备选卡与高内存开关、实时进度、一键停止和前后端双重校验 120～180 秒随机等待区间",
           "done": true,
           "date": "2026-12-26"
         },
@@ -676,9 +709,29 @@
           "title": "落地全仓 Windows NTFS 跨进程文件锁防碰撞原子读写加固（colab_pilot_fs.py：唯一临时文件 + 15 次微退避 os.replace + 短句柄 read_bytes 重试 + WatchRunner 状态落盘非致命保护），36/36 pytest 全绿",
           "done": true,
           "date": "2026-12-26"
+        },
+        {
+          "title": "V4 双通道架构入档，补齐官方 #273 / #282 / #292 高端卡 30 秒超时背景与主机原装 Chrome 内部 MV3 代开卡方案",
+          "done": true,
+          "date": "2026-12-26"
+        },
+        {
+          "title": "记录私有孤儿分支 ETag 304 中继、三语 Shadow DOM 选卡、120～180 秒随机重试和遇验证停机策略",
+          "done": true,
+          "date": "2026-12-26"
+        },
+        {
+          "title": "补齐 :8765 主机心跳、一键远程开卡、1 秒自动收编、runtimeProxyInfo 续鲜及 host-bundle --build / adopt 操作说明",
+          "done": true,
+          "date": "2026-12-26"
+        },
+        {
+          "title": "主机实机联调验收，核对网页真卡、自动收编延迟、令牌续鲜、脱机训练和共享云盘归档回执",
+          "done": false,
+          "current": true
         }
       ],
-      "nextStepOrBlocker": "V3 的完整操作说明和架构已同步到深度档案。部署使用前需在 Windows 启用 pythonw 开机入口及本机 :8765 书签；首次登录完成一次跨设备 OAuth 绑定。蹲卡只在尚未取得显卡的等待阶段占用本机守护；投递成功后云端后台独立执行，不依赖本机网络，且通过云端日志状态续接。分别配置 GitHub 指标目标和主号/家庭组共享 Google Drive 归档目录，再从操作台测试模型转存、原子文件替换、零利用率止损和余额提醒。本站数据校验、类型检查和前端构建与 Colab 云端运行验收是不同范围；本次执行记录只代表本站闸门结果，云端离线存活、原子同步、跨账号共享和空烧保护应以项目运行日志与目标端校验为准。",
+      "nextStepOrBlocker": "V4 的双通道架构、内部 MV3 主机扩展、GitHub 私有孤儿分支 ETag 304 中继、:8765 心跳与自动收编说明已更新。项目源码由独立开发任务交付，当前待主机安装生成的扩展包、绑定中继配置并完成实机联调。先运行 colab-pilot host-bundle --build，主机加载扩展后在 :8765 检查心跳，再发起一次远程开卡并核对实例归属、nvidia-smi 物理型号、adopt_orphan_session 收编和 runtimeProxyInfo 续鲜。1 秒为收编检测周期目标，端到端延迟需保留真实测量。随后核对本机直传、云端脱机训练、GitHub 轻指标和子号共享 Drive 重文件的发布回执，实际账号风控状态以主机观察为准。",
       "repoUrl": "https://github.com/754717731/colab-local-pilot",
       "repoVisibility": "public",
       "suggestedRepoUrl": null,
