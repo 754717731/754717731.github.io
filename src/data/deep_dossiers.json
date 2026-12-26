@@ -4709,6 +4709,12 @@
             "CLI / WatchRunner 逐轮降级 (A100→L4) / POST /api/watch/start / job submit / :8765 弹窗联动",
             "26/26 pytest 全通过 + :8765 浏览器 0 报错实测",
             "仅 T4/A100 传 --high-mem，H100/L4/G4 自动剥离并置灰说明，杜绝 Google 400 误报"
+          ],
+          [
+            "超时对账、120~180s 真随机与实机全链路排雷",
+            "TimeoutExpired/SSL-EOF 服务端对账 + COLAB_CLI_ASSIGN_RETRIES=0 + :8765 实机 T4 抢卡/测显存/云端文件/安全退卡",
+            "32/32 pytest PASS + 实机 T4 全链路零报错通关（A100 识别 Google #292 30.8s 503 池满并平滑随机退避）",
+            "同步修复实时日志无缓冲刷新、旧日志归档、抢卡即刻触发列表刷新与 Toast 定位防遮挡 5 项实机细节"
           ]
         ]
       },
@@ -4860,6 +4866,17 @@
         "deliverables": [
           "真卡核验事件与四种提醒通道架构说明",
           "浏览器最小化后的桌面置顶提醒使用说明"
+        ]
+      },
+      {
+        "phase": "超时崩溃根治、每轮 120~180s 全随机间隔与实机全链路排雷",
+        "period": "2026-12-26",
+        "status": "done",
+        "summary": "显式注入 COLAB_CLI_ASSIGN_RETRIES=0 与 COLAB_CLI_REQUEST_TIMEOUT=75 消除 google-colab-cli 隐藏连发重试，安全捕获 TimeoutExpired 与代理 SSL EOF 并自动服务端对账；蹲卡间隔全面升级为 120~180s 逐轮真随机与随机 503 退避区间；通过 32/32 自动化测试，并在 :8765 实机完成真实 T4 抢卡、nvidia-smi 核验、庆祝弹窗、测显存/利用率、/content 嵌套目录浏览与二次确认安全退卡全闭环验证，同时定位 Google 官方 #292 A100 30.8s 503 池满并优化 5 项实机交互细节。",
+        "deliverables": [
+          "WatchRunner 超时安全捕获与服务端 assignments 对账闭环",
+          "每轮 120~180s 全随机间隔与随机 503 退避（含 :8765 双端区间配置 UI）",
+          "32/32 pytest 自动化回归 + :8765 实机抢卡/探测/文件/退卡全链路验证"
         ]
       }
     ],
