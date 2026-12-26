@@ -59,49 +59,49 @@
       "id": "wsp-arch-arena",
       "title": "WSP-Arch-Arena · Prism-EngramNet · NeumannNet",
       "titleEn": "Programmable-by-Design Neural Von Neumann Architecture & Closed-Form WSP Platform",
-      "subtitle": "从 18M 五强擂台、100M 双速、冻结 Qwen3-4B 闭式多跳，跃迁至原生可编程双轨神经冯·诺依曼架构 NeumannNet（三阶段经 Claude Opus 5.5 审稿过关 + Colab 100M/304M/1.15B 缩放包就绪）",
+      "subtitle": "从 18M 五强擂台、冻结 Qwen3-4B 闭式多跳，跃迁至原生可编程双轨神经冯·诺依曼架构 NeumannNet（21M 三轮 Opus 5.5 过关 + Colab A100 100M×2B 36/36 全精度满贯）",
       "category": "ai-research",
       "status": "milestone",
       "statusText": "阶段里程碑",
-      "progress": 98,
-      "updatedAt": "2026-12-25",
+      "progress": 99,
+      "updatedAt": "2026-12-26",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
-      "summary": "本项目围绕权重空间编程（WSP）的底层瓶颈完成五大阶段科研闭环：从 18M 五强擂台、100M 原生 EngramNet、冻结 Qwen3-4B 热插拔 EngramNet v2 与零反传闭式隐式多跳 Prism-EngramNet-4B（S2F-Test Free-Gen 41.0%，Opus 5.5 PASS），进一步正面回应“标准 Transformer 非原生可编程载体”的本质缺陷，提出原生可编程神经冯·诺依曼双轨架构 NeumannNet（软语义 GQA 主干 h_soft + 物理隔离定界数字寄存器总线 r_bus + 施密特触发 4-bit BCD 抗量化硬核指令槽，max|W|=4.0）。在本地 RTX 4060 Ti 21M 原型上，纯语言控变量赛跑与等参 StdTrans-21M 持平（WT103-Test 30.390 vs 30.381，+0.009 PPL 远低于 0.36 PPL 种子方差）；采用“纯 LM 预训练 + 400 步抗遗忘随机 ABI 标定”两阶段配方后，校准代价由 +5.58 PPL 压降 18 倍至 +0.310 PPL（30.700，方向上优于 StdTrans+LoRA+Replay 的 31.114）；随后 26.3ms 零反传并发编译 4 类数字程序（64 位精确加法、2/3/5 跳状态机、DNF 安全护栏、24 条动态事实），在真 FP32、BF16 与全机 W8 仅权重量化下 9/9 基准全部 100.0%，ΔWT103=0.0000、ΔBLiMP=0.00pp、闲置误触 1/359,168（0.0003%）、S→F→S 原位改边 8/8、策略热替换 0.998ms、20 题严格因果/批间独立/槽间串扰/卸载均 0.000000。全套 21M 实证与可断点续训的 Colab A100/H100 100M/304M/1.15B 缩放套件已通过 AGY Claude Opus 5.5 三轮独立对抗审计（Round-3 PASS WITH MINOR NOTES 且 5 项微调全部收口）。",
+      "summary": "本项目围绕权重空间编程（WSP）的底层硬件矛盾完成全栈科研闭环：从 18M 五强擂台、100M 原生 EngramNet、冻结 Qwen3-4B 零反传闭式隐式多跳 Prism-EngramNet-4B（S2F-Test 41.0%，Opus 5.5 PASS），进一步提出原生可编程神经冯·诺依曼双轨架构 NeumannNet（软语义 GQA 主干 h_soft + 物理隔离定界数字寄存器总线 r_bus + 施密特触发 4-bit BCD 抗量化硬核指令槽，max|W|=4.0）。在本地 21M 原型通过 AGY Claude Opus 5.5 三轮审稿后，最新通过全自动四端零落盘密钥控制总线在单卡 Colab A100-40GB 上完成 100M 参数 × 20 亿 FineWeb-Edu 真实语料等参正面对决（单会话 14.8 小时全自动完赛并远程优雅退卡）：纯语言预训练阶段，NeumannNet-100M（100.24M）与等参 StdTrans-100M（100.54M）几乎完全重合（Val PPL 18.8138 vs 18.8083，仅差 +0.0055 / +0.029%，29/39 检查点领先），吞吐差距从 21M 的 -10.0% 缩至 -0.50%（75.71k vs 76.09k tok/s）；经 5.75 分钟（400 步）防遗忘 ABI 标定与 61.2ms 零反传并发编译 4 类程序后，在真 FP32、BF16、全机 W8（1.003 亿元素量化）以及最严苛的 W8+BF16 双压缩下，含 128 位超长外推加法与 5 跳状态机在内的 4 精度×9 项任务全部 36/36 拿到 100.0%，且编译后零遗忘（ΔPPL=0.0000）、S→F→S 改边 8/8、策略热替换 64/64、0.84ms 卸载零残留（0.000000）。",
       "highlights": [
-        "原生可编程双轨神经冯·诺依曼架构 NeumannNet-21M（Phase 5）：软语义主干与物理隔离 64 维数字总线 r_bus 解耦，引入 3 级施密特触发 4-bit BCD（|W|<=4.0，±0.375 噪容）替代模拟线，128 位寄存器级加法在 ±0.35 噪声下仍 25/25（100%）",
-        "两阶段极低税配方 + 26.3ms 零反传 4 程序并发编译：纯 WT103 赛跑与 StdTrans 持平（30.390 vs 30.381），两阶段仅 +0.310 PPL（30.700 vs LoRA+Replay 31.114），编译后真 FP32 / BF16 / 全机 W8 均在 9/9 模板 ABI 基准全拿 100.0%（含 64 位加法 20/20 与 5 跳 24/24），ΔWT103=0.0000、ΔBLiMP=0.00pp、闲置 CE 误触仅 0.0003%",
-        "Colab A100/H100 100M→304M→1.15B 缩放套件与三轮 Opus 5.5 审稿通关：完全脱离平台依赖、支持 FineWeb-Edu sample-100BT 流式续训（修复 RNG/SkipExamplesIterable 断点恢复与 8×4 微批 Phase-B 显存防护）、自带 Phase A+B 显存与实时 HF 断点冒烟自检，经 Claude Opus 5.5 三轮对抗审计收口",
-        "前四阶段闭式外挂路线完整留档：18M 五强擂台 → EngramNet-100M（BLiMP 69.56% / MQuAKE 2/3 跳 91.3%/95.3%）→ 冻结 Qwen3-4B 零反传闭式 Prism-EngramNet-4B（S2F-Test 自由生成 0.5%→41.0%、3 种子 42.0%±3.1%、W8A16 41.5%、W0 五节点逐字节 SHA-256 锁定，双轮 Opus 5.5 PASS）"
+        "Colab A100 100M × 2.00B FineWeb-Edu 真实缩放满贯（Phase 5-2）：等参纯 LM 预训练与 StdTrans-100M 持平（18.8138 vs 18.8083，+0.0055 PPL / 29/39 检查点领先），双轨吞吐开销随尺度放大从 -10.0% 骤降至 -0.50%（75.71k vs 76.09k tok/s）",
+        "61.2ms 零反传 4 程序并发编译 36/36 全精度清场：在真 FP32、BF16、全机 W8（100.33M 元素量化）及 W8+BF16 双压缩下，8/32/64/128 位外推加法（20/20）、2/3/5 跳（24/24）、DNF 护栏（64/64）与 24-Fact（24/24）全部 100.0%（消除 21M 时 W8+BF16 5 跳唯一 1 题失误），且编译 ΔPPL=0.0000、卸载 0.843ms 残差 0.000000",
+        "全自动四端零落盘密钥 Colab 协同平台实战通关：零磁盘 PAT ExtraHeader 鉴权 + 每 3 分钟实时 GitHub 进度遥测 + 在线热修 PyArrow 退出死锁与 Drive FUSE fsync 兼容 + 完赛远程一键 STOP 优雅退卡，14.8 小时单会话零干预完赛",
+        "前序全链路经 Claude Opus 5.5 多轮对抗审稿认证：21M 本地两阶段原型三轮 Opus 5.5 过关、冻结 Qwen3-4B 闭式 Bank C（Prism-EngramNet-4B, S2F Free-Gen 41.0%, W0 SHA-256 逐字节冻结）双轮终审 PASS"
       ],
       "metrics": [
         {
-          "label": "NeumannNet-21M 两阶段 9 项全精度",
-          "value": "FP32 / BF16 / W8 全 100.0% (26.3ms 零反传)"
+          "label": "100M×2B 纯语言等参持平",
+          "value": "Val PPL 18.814 vs 18.808 (+0.0055 · 99.5% 速度)"
         },
         {
-          "label": "两阶段语言保持 & 闲置误触",
-          "value": "WT103 30.700 (Δ0.0000) · 闲置 CE 0.0003%"
+          "label": "100M 四精度×9 项全清场",
+          "value": "36/36 全 100.0% (含 128 位 OOD 与 W8+BF16)"
         },
         {
-          "label": "Qwen3-4B Prism Bank C (0 CoT)",
-          "value": "S2F Free-Gen 41.0% · 3种子 42.0%±3.1%"
+          "label": "100M 零反传编译 & 白盒控制",
+          "value": "61.2ms 编译 · ΔPPL 0.0000 · 0.84ms 零残余卸载"
         },
         {
-          "label": "Colab 缩放 & Opus 5.5 审计",
-          "value": "100M/304M/1.15B 就绪 · 累计 3 阶段 PASS"
+          "label": "Qwen3-4B Prism Bank C",
+          "value": "0-CoT S2F Free-Gen 41.0% · 3 阶段 Opus 5.5 PASS"
         }
       ],
       "techStack": [
         "PyTorch",
-        "NeumannNet Dual-Rail Arch",
+        "NeumannNet-100M Dual-Rail",
         "Schmitt-Trigger 4-Bit BCD",
         "Zero-Backprop WSP Compiler",
         "Two-Phase ABI Calibration",
-        "FineWeb-Edu A100/H100 Scaling",
-        "Prism-WSP (Qwen3-4B Bank C)",
-        "Claude Opus 5.5 Adversarial Audit"
+        "FineWeb-Edu 2B Colab A100",
+        "Zero-Disk-PAT 4-End Sync Bus",
+        "Prism-WSP (Qwen3-4B Bank C)"
       ],
       "milestones": [
         {
@@ -130,23 +130,28 @@
           "date": "2026-12-25"
         },
         {
-          "title": "原生可编程双轨神经冯·诺依曼架构 NeumannNet（Phase 0 物理审计 + Phase 1 21M 两阶段 9 项全 100% + Colab 100M/304M/1.15B 缩放套件 + Opus 5.5 三轮审稿收口）",
+          "title": "原生可编程双轨神经冯·诺依曼架构 NeumannNet（Phase 0 物理审计 + Phase 1 21M 两阶段 9 项全 100% + Opus 5.5 三轮审稿收口）",
           "done": true,
           "date": "2026-12-25"
         },
         {
-          "title": "Colab A100/H100 跑通 100M 先导（3B tok）→ 304M（10B tok）→ 1.15B（20B tok）规模缩放、自然语言自由句式 ABI 泛化与 3 种子顶会论文定稿",
+          "title": "Colab A100-40GB 100M × 2.00B FineWeb-Edu 真实等参缩放实证（NeumannNet 18.814 vs StdTrans 18.808、99.5% 吞吐持平、4 精度×9 项 36/36 全 100% 含 128 位 OOD 与 W8+BF16、四端零落盘闭环自动退卡）",
+          "done": true,
+          "date": "2026-12-26"
+        },
+        {
+          "title": "下调 Phase-B trunk LR 压低标定税 + 扩展自然语言自由句式 ABI 泛化 + 冲刺 304M（10B tok）/ 1.15B（20B tok）与顶会论文投稿定稿",
           "done": false,
           "current": true
         }
       ],
-      "nextStepOrBlocker": "NeumannNet Phase 0/1（21M 两阶段配方 + 9 项全精度 100% + 全套白盒审计 + Colab 100M/304M/1.15B 缩放代码与 Notebook）已通过 Claude Opus 5.5 三轮审稿收口并推送私有仓库；下一步直接在 Colab A100/H100 按顺序执行 100M（3B tok，约 1.5–3h 先导）→ 304M（10B tok）→ 1.15B（20B tok，多段 24h 自动断点续训）缩放实证，并将模板绑定 ABI 扩展至自然语言多句式泛化与 3 种子统计定稿。",
+      "nextStepOrBlocker": "NeumannNet-100M（2.00B FineWeb-Edu tokens）已在 Colab A100 上完成全自动等参对决并安全退卡（纯 LM 18.8138 vs StdTrans 18.8083、99.5% 速度持平、61.2ms 编译后 4 精度×9 项 36/36 全 100% 含 128 位 OOD 与 W8+BF16、ΔPPL=0.0000）；下一步优化 Phase-B 标定学习率压降 +0.71 PPL 标定代价，推进自然语言多句式 ABI 泛化，并向 304M（10B tok）/ 1.15B（20B tok）缩放冲刺顶会终稿。",
       "repoUrl": "https://github.com/754717731/wsp-arch-arena",
       "repoVisibility": "private",
       "suggestedRepoUrl": null,
       "heroMetric": {
-        "value": "100% / W8 · 26ms",
-        "label": "NeumannNet 原生双轨 9 项全精度零反传编译"
+        "value": "100M · 36/36 100%",
+        "label": "2B 语料等参持平 + 128 位 W8+BF16 全满贯"
       },
       "visibility": "private"
     },

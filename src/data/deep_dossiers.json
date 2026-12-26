@@ -4254,7 +4254,7 @@
     }
   },
   "wsp-arch-arena": {
-    "executiveSummary": "WSP-Arch-Arena 现已完成从外挂闭式记忆到原生可编程底座架构的完整五阶段演进：（1）18M 五强擂台锁定 Burner-FWP 路线；（2）EngramNet-100M 消除语法税并打通 MQuAKE 2/3 跳（91.3%/95.3%）；（3）冻结 Qwen3-0.6B/4B 热插拔 EngramNet v2（Opus 5.5 PASS）；（4）零反传闭式 Bank C Prism-EngramNet-4B 将单遍 0-CoT S2F 盲测自由生成从 0.5% 推升至 41.0%（Opus 5.5 PASS）；（5）Phase 5 正式提出从零设计的原生可编程神经冯·诺依曼双轨架构 NeumannNet：把语言软语义流（h_soft）与物理隔离的定界数字寄存器总线（r_bus ∈ [-4,+4]^64）分离，以 3 级施密特触发 4-bit BCD（max|W|=4.0）和硬件片选（CE）替代脆弱模拟线与 Softmax 尖峰。本地 21M 原型验证纯 LM 预训练与 StdTrans-21M 持平（WT103 30.390 vs 30.381），两阶段“纯预训练 + 400 步随机 ABI 标定”仅付 +0.310 PPL 代价（30.700），26.3ms 零反传编译 4 类并发程序后在真 FP32、BF16 与全机 W8 均达 9/9 基准 100.0%、零遗忘（ΔWT103=0.0000）、闲置误触 0.0003%、S→F→S 8/8、策略热替换 0.998ms、20 题严格因果与批间独立 0.000000；全套 Colab A100/H100 100M/304M/1.15B 断点续训套件经 AGY Claude Opus 5.5 三轮独立审计收口（Round-3 PASS WITH MINOR NOTES，R3-A1..A5 全部补齐）。",
+    "executiveSummary": "WSP-Arch-Arena 现已跑通从 21M 原型到 100M × 20 亿真实 FineWeb-Edu 语料的原生可编程双轨架构缩放全链：（1）前四阶段完成 18M 五强擂台、EngramNet-100M、冻结 Qwen3-4B 热插拔 EngramNet v2 与零反传闭式 Bank C Prism-EngramNet-4B（S2F 41.0% Free-Gen，Opus 5.5 PASS）；（2）Phase 5-1 确立原生可编程双轨神经冯·诺依曼架构 NeumannNet（h_soft 软语义 GQA + 物理隔离 64 维定界数字总线 r_bus + 施密特触发 4-bit BCD 硬核指令槽，max|W|=4.0），本地 21M 原型通过 AGY Claude Opus 5.5 三轮独立对抗审计；（3）Phase 5-2 借助自研零落盘 PAT 四端 GitHub/Drive/Colab 控制总线，在单卡 Colab A100-40GB 上 14.8 小时全自动跑通 100M × 2.00B FineWeb-Edu 等参正面对决：NeumannNet-100M（100.24M）纯语言验证集 PPL 达 18.8138，与等参 StdTrans-100M（100.54M）的 18.8083 仅差 +0.0055（+0.029%，29/39 检查点领先），双轨速度开销缩至仅 -0.50%（75.71k vs 76.09k tok/s）；5.75 分钟 Phase-B 标定（19.5254 PPL）+ 61.2ms 零反传 4 程序并发编译后，在真 FP32、BF16、全机 W8（100.33M 元素量化）及 W8+BF16 双压缩下，含 128 位超长外推加法（20/20）与 5 跳状态机（24/24）在内的 36/36 项评测全部 100.0%，编译后零遗忘（ΔPPL=0.0000）、S→F→S 8/8、策略热替换 64/64、0.843ms 零残余卸载（0.000000）。",
     "problemAndMotivation": "前人权重空间编程（WSP，如 Mini-Loch Ericht 与编译式 Transformer）揭示了标准 Transformer 的三大底层硬件矛盾：（1）单残差流叠加态严重串扰，把符号程序硬写进语义主干会立刻拖垮语言能力；（2）靠 10^4:1 Softmax 温度尖峰模拟精确寻址在 INT8/BF16 低精度下极易发生灾难性坍塌；（3）依赖微弱模拟电压（如 ±0.10 间隔）的多位进位会在神经网络软解析抖动下迅速失真。同时，外挂冻结大模型路线（EngramNet v2 / Prism-WSP）虽无需从零预训练，却无法赋予模型从底层支持任意精确符号电路（如 64–128 位精确加法、任意多跳状态机与毫秒级安全策略热插拔）的原生可编程硬件接口。NeumannNet 的核心科学问题正是：能否设计一种原生支持“软直觉 + 硬电路”物理双轨分离的语言模型架构，使其既不牺牲常规预训练语言能力，又能通过极低代价的固定接口（ABI）标定，在部署后无需任何梯度反传即可毫秒级编译、热改与零残余卸载多类抗量化白盒符号程序？",
     "architecture": {
       "overview": "NeumannNet 采用软硬物理双轨（Dual-Rail Neural Von Neumann）设计：（1）软轨 h_soft 为标准 Pre-Norm RoPE GQA + SwiGLU 语言主干（RoPE 频表采用在线 FP32 计算以免疫 model.to(bf16) 精度衰减），主导自然语言建模与 ABI 语境解析；（2）硬轨 r_bus ∈ [-4,+4]^64 为独立定界数字寄存器总线，通过软硬接口桥（SoftHardBridge：零初始化读出写回、按位门控读取）与软轨按标准 ABI 通信；（3）硬件指令槽（QuantSafeProgramSlot）具备片选线（Chip-Enable）、严格因果左移卷积、3 级级联硬饱和门 ALU（hard_step(x)=clamp(4x,0,1)）与按行冻结止动机制（保证 0.000000 跨样本独立性），所有编译权重严格满足 max|W|<=4.0；（4）闭式零反传 WSP 编译器将 64 维总线划分为 4 个互不重叠的数字切片：Slot 0 施密特触发 4-bit BCD 纹波进位加法器（±0.375 抗噪裕度）、Slot 1  Sylvester-Hadamard ±1.0 多跳状态机（支持 O(1) S→F→S 原位改边）、Slot 2 3-子句 DNF 安全护栏（<1ms 策略热替换）与 Slot 3 24 条关联动态事实库；（5）两阶段无泄漏训练协议：Phase A 100% 纯语料预训练 → Phase B 短时（400 步）抗遗忘回放 + 均匀随机输出目标 ABI 标定（训练期 0% 评测程序泄漏）→ Phase C 部署期 26.3ms 闭式并发编译。",
@@ -4322,45 +4322,39 @@
       ]
     },
     "quantitativeResults": {
-      "sectionTitle": "NeumannNet-21M 两阶段全精度实证（Phase 5）与 Prism-EngramNet-4B（Phase 4）双轨总览",
-      "summary": "Phase 5 全部 21M 实验在单卡 RTX 4060 Ti 上完成严格同会话控变量对照与全量化复测（所有 9 项评测使用模板绑定原始 token、r_bus_init=None 与全词表 argmax，真 FP32 关闭 TF32），连同 Phase 4 冻结 Qwen3-4B 成果均经 AGY Claude Opus 5.5 逐行代码与原始 JSON 独立核验；文中已诚实区分单种子统计边界与确定性架构性质。",
+      "sectionTitle": "NeumannNet-100M × 2.00B FineWeb-Edu Colab A100 等参缩放实证（Phase 5-2）与 21M/4B 全景总览",
+      "summary": "100M 缩放实测在单卡 NVIDIA A100-SXM4-40GB 上以完全相同的随机种子（2026）、词表（TinyLlama V=32,000）与 FineWeb-Edu sample-10BT 数据流串行完成 3,814 步（1,999,634,432 tokens），所有指标直接取自同步回传的原始 JSON 证据文件，并诚实界定单种子与模板绑定 ABI 范围。",
       "table": {
         "columns": [
-          "模型 / 配方（21M 同控变量, 29.49M WT103）",
-          "语言能力 & 训练吞吐 (WT103 / BLiMP)",
-          "编译/微调耗时 & 9 项全精度 (64d / 5H / DNF / Fact)",
-          "遗忘 ΔPPL · 白盒控制 · 审计要点"
+          "模型 / 阶段（同随机种子 & 同数据流）",
+          "纯语言验证集 PPL & 吞吐",
+          "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
+          "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
         ],
         "rows": [
           [
-            "StdTrans-21M 纯语言基线 (21.39M)",
-            "WT103-Test 30.381 · BLiMP 65.71% · 72.5k tok/s",
-            "未微调前 64d / 5H 均为 0%",
-            "纯语言性能锚点（同会话 seed 控变量）"
+            "StdTrans-100M 等参对照 (100.54M, 2.00B FineWeb-Edu)",
+            "Val PPL 18.8083 · 76.09k tok/s · 35.3 GB (7.31h)",
+            "纯传统基线（无法 61ms 零反传装入精确符号电路）",
+            "100M 尺度同数据流纯语言锚点"
           ],
           [
-            "NeumannNet-NoConv-21M 纯语言对照 (21.32M)",
-            "WT103-Test 30.390 (+0.009) · BLiMP 64.97% · 65.3k tok/s",
-            "Phase A 纯 LM 底座（0 驱动器）",
-            "证明双轨结构本身无显著语言税（低于 0.36 PPL 种子方差）"
+            "NeumannNet-100M 两阶段主方案 (100.24M, 2.00B FineWeb-Edu)",
+            "纯 LM 18.8138 (+0.0055) · 75.71k tok/s (99.5%) · 标定后 19.5254",
+            "61.2ms 零反传编译 · 真 FP32 / BF16 / W8(100.3M Q) / W8+BF16 全部 36/36=100.0%（含 128 位 20/20、5 跳 24/24、DNF 64/64、Fact 24/24）",
+            "编译后 ΔPPL=0.0000 · S→F→S 8/8 · 策略热换 64/64 · 串扰 0.000000 · 0.843ms 卸载 0.000000 · 29/39 检查点领先 StdTrans"
           ],
           [
-            "StdTrans-21M + LoRA (r=16, 7 投影) + 50% 回放",
-            "WT103-Test 31.114 (+0.733) · BLiMP 64.80% (-0.91pp)",
-            "171.4s 反向微调 · 8/16/32/64d: 95/95/90/80% (W8 85%) · P2/3/4 100%",
-            "改写模型权重 · 无法 O(1) S→F→S / 1ms 热替换 / 0 残余卸载"
+            "NeumannNet-21M 本地原型 (21.32M, WT103, Opus 5.5 3 轮过关)",
+            "纯 LM 30.390 (vs Std 30.381) · 标定后 30.700 (vs LoRA+Replay 31.114)",
+            "26.3ms 零反传编译 · FP32/BF16/W8 9 项全 100%（W8+BF16 5 跳 95.8% -> 100M 升至 100%）",
+            "验证双轨吞吐差从 21M 的 -10.0% 缩至 100M 的 -0.50%"
           ],
           [
-            "NeumannNet-NoConv-21M 两阶段主配方 (Phase A+B+C)",
-            "WT103-Test 30.700 (+0.310 校准) · BLiMP 64.43% (-0.54pp)",
-            "26.3ms 零反传编译 · 真 FP32 / BF16 / 全机 W8 全部 9/9=100.0% (W8+BF16 5H 95.8%)",
-            "编译后 ΔWT103=0.0000 / ΔBLiMP=0.00pp · 闲置 CE 0.0003% · S→F→S 8/8 · 热替换 0.998ms · 因果/卸载 0.000000"
-          ],
-          [
-            "消融：Abl-3 真实 Softmax-Spike (16384:1) & Abl-4 共享主干",
-            "Abl-4 仅限幅 +0.0000 PPL · 共享主干挂载 +1.359 PPL / -0.68pp",
-            "Softmax 3-Hop 全精度 100% · 抵消进位 W8 坍塌至 50% bit / 0% 精确",
-            "证明隔离总线与低动态范围数字电路（|W|<=4）的必要性"
+            "Abl-3 同卡对照：真实 PyTorch Softmax-Spike (16384:1)",
+            "A100-40GB 同精度框架评测",
+            "FP32 / BF16 100% · W8 抵消进位坍塌至 50.0% bit / 0.0% 精确",
+            "与 NeumannNet-100M W8 128 位 100.0% 形成鲜明物理反差"
           ],
           [
             "阶段 4 里程碑：冻结 Qwen3-4B Prism-EngramNet (Bank C)",
@@ -4370,68 +4364,62 @@
           ]
         ],
         "headers": [
-          "模型 / 配方（21M 同控变量, 29.49M WT103）",
-          "语言能力 & 训练吞吐 (WT103 / BLiMP)",
-          "编译/微调耗时 & 9 项全精度 (64d / 5H / DNF / Fact)",
-          "遗忘 ΔPPL · 白盒控制 · 审计要点"
+          "模型 / 阶段（同随机种子 & 同数据流）",
+          "纯语言验证集 PPL & 吞吐",
+          "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
+          "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
         ]
       },
       "keyFindings": [
         {
-          "title": "数字噪容发现：施密特触发 4-bit BCD 彻底终结模拟进位漂移",
-          "detail": "初版模拟 10 电平总线（±0.10 间隔）在神经软解析抖动下 64 位加法跌至 5%；改用 3 级施密特触发 4-bit BCD（w1=2.0, b1=-0.75，±0.375 噪容，max|W|=4.0）与 ±1.0 Hadamard 组后，128 位寄存器级加法在 ±0.35 噪声下仍 100% 且于 ±0.40 精准断崖，端到端 64 位加法与 2/3/5 跳在 FP32/BF16/W8 全跃升至 100.0%。"
+          "title": "100M × 2.00B 真实语料缩放定律：双轨架构速度税与语言税双双归零",
+          "detail": "从 21M 升维至 100M（参数 5×、训练 token 68×）后，因主干 GQA/SwiGLU 计算占比提升，64 维数字总线的吞吐开销从 -10.0% 骤降至 -0.50%（75.71k vs 76.09k tok/s）；纯语言收敛与等参 StdTrans-100M 几乎完全重合（18.8138 vs 18.8083，差 +0.0055 PPL / +0.029%，且 29/39 检查点领先）。"
         },
         {
-          "title": "两阶段配方把 ABI 校准语言税压降 18 倍，并保持 100% 编译精度",
-          "detail": "1 阶段混合驱动器导致 +5.58 PPL 语言税；拆分为 Phase A 100% 纯 LM 预训练（30.390，与 StdTrans 30.381 持平）与 Phase B 400 步抗遗忘随机 ABI 标定后，校准代价仅 +0.310 PPL / -0.54pp BLiMP（30.700），编译期 26.3ms 零反传零遗忘（ΔWT103=0.0000，闲置 CE 误触 1/359,168），且 NoConv 纯双轨 GQA 在速度、外推与量化稳定性上全面优于 Conv1D 变体。"
+          "title": "大尺度下 W8+BF16 双压缩稳定性反而进一步提升（36/36 全清场）",
+          "detail": "21M 原型在 W8+BF16 双压缩下 5 跳为 23/24（95.8%）；升至 100M 后，软语义主干对 ABI 边界的解析信噪比更高，推动全部 4 种精度（FP32 / BF16 / W8 / W8+BF16）× 9 项基准（含 128 位超长外推加法）36/36 全部 100.0%，且编译后 ΔPPL=0.0000、卸载 0.843ms 零残留。"
         },
         {
-          "title": "三轮独立对抗审稿闭环与诚实边界界定",
-          "detail": "经 AGY Claude Opus 5.5 三轮严格审计，逐一清除跨平台导入、前缀截断、RNG/HF 流式断点恢复、Phase-B 微批显存防护与可复现脚本缺口，获 Round-3 PASS WITH MINOR NOTES 且全部 R3-A1..A5 收口；同时诚实界定当前 Phase 1 属于模板绑定合成 ABI 协议与单种子原型（64d 20/20 vs LoRA 16/20 单样本 p=0.106），自然语言多句式解析与 100M→1.15B 大规模缩放交由已封装就绪的 Colab A100/H100 阶段验证。"
+          "title": "诚实披露 100M 标定代价（+0.71 PPL）与四端工程闭环实战经验",
+          "detail": "100M 达到更尖锐的 18.81 PPL 最优点后，沿用 21M 风格的 cal_trunk_lr=1e-4 带来 +0.7116 PPL 标定代价，下一步调低 trunk LR（2e-5~5e-5）或冻结浅层主干预计可将其压回 +0.2 PPL 以内；实战中通过四端遥测精准捕获并热修复了 PyArrow/HF-streaming Linux 退出死锁与 Drive FUSE fsync 报错，实现 14.8 小时无人值守完赛与一键远程退卡。"
         }
       ],
       "headers": [
-        "模型 / 配方（21M 同控变量, 29.49M WT103）",
-        "语言能力 & 训练吞吐 (WT103 / BLiMP)",
-        "编译/微调耗时 & 9 项全精度 (64d / 5H / DNF / Fact)",
-        "遗忘 ΔPPL · 白盒控制 · 审计要点"
+        "模型 / 阶段（同随机种子 & 同数据流）",
+        "纯语言验证集 PPL & 吞吐",
+        "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
+        "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
       ],
       "columns": [
-        "模型 / 配方（21M 同控变量, 29.49M WT103）",
-        "语言能力 & 训练吞吐 (WT103 / BLiMP)",
-        "编译/微调耗时 & 9 项全精度 (64d / 5H / DNF / Fact)",
-        "遗忘 ΔPPL · 白盒控制 · 审计要点"
+        "模型 / 阶段（同随机种子 & 同数据流）",
+        "纯语言验证集 PPL & 吞吐",
+        "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
+        "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
       ],
       "rows": [
         [
-          "StdTrans-21M 纯语言基线 (21.39M)",
-          "WT103-Test 30.381 · BLiMP 65.71% · 72.5k tok/s",
-          "未微调前 64d / 5H 均为 0%",
-          "纯语言性能锚点（同会话 seed 控变量）"
+          "StdTrans-100M 等参对照 (100.54M, 2.00B FineWeb-Edu)",
+          "Val PPL 18.8083 · 76.09k tok/s · 35.3 GB (7.31h)",
+          "纯传统基线（无法 61ms 零反传装入精确符号电路）",
+          "100M 尺度同数据流纯语言锚点"
         ],
         [
-          "NeumannNet-NoConv-21M 纯语言对照 (21.32M)",
-          "WT103-Test 30.390 (+0.009) · BLiMP 64.97% · 65.3k tok/s",
-          "Phase A 纯 LM 底座（0 驱动器）",
-          "证明双轨结构本身无显著语言税（低于 0.36 PPL 种子方差）"
+          "NeumannNet-100M 两阶段主方案 (100.24M, 2.00B FineWeb-Edu)",
+          "纯 LM 18.8138 (+0.0055) · 75.71k tok/s (99.5%) · 标定后 19.5254",
+          "61.2ms 零反传编译 · 真 FP32 / BF16 / W8(100.3M Q) / W8+BF16 全部 36/36=100.0%（含 128 位 20/20、5 跳 24/24、DNF 64/64、Fact 24/24）",
+          "编译后 ΔPPL=0.0000 · S→F→S 8/8 · 策略热换 64/64 · 串扰 0.000000 · 0.843ms 卸载 0.000000 · 29/39 检查点领先 StdTrans"
         ],
         [
-          "StdTrans-21M + LoRA (r=16, 7 投影) + 50% 回放",
-          "WT103-Test 31.114 (+0.733) · BLiMP 64.80% (-0.91pp)",
-          "171.4s 反向微调 · 8/16/32/64d: 95/95/90/80% (W8 85%) · P2/3/4 100%",
-          "改写模型权重 · 无法 O(1) S→F→S / 1ms 热替换 / 0 残余卸载"
+          "NeumannNet-21M 本地原型 (21.32M, WT103, Opus 5.5 3 轮过关)",
+          "纯 LM 30.390 (vs Std 30.381) · 标定后 30.700 (vs LoRA+Replay 31.114)",
+          "26.3ms 零反传编译 · FP32/BF16/W8 9 项全 100%（W8+BF16 5 跳 95.8% -> 100M 升至 100%）",
+          "验证双轨吞吐差从 21M 的 -10.0% 缩至 100M 的 -0.50%"
         ],
         [
-          "NeumannNet-NoConv-21M 两阶段主配方 (Phase A+B+C)",
-          "WT103-Test 30.700 (+0.310 校准) · BLiMP 64.43% (-0.54pp)",
-          "26.3ms 零反传编译 · 真 FP32 / BF16 / 全机 W8 全部 9/9=100.0% (W8+BF16 5H 95.8%)",
-          "编译后 ΔWT103=0.0000 / ΔBLiMP=0.00pp · 闲置 CE 0.0003% · S→F→S 8/8 · 热替换 0.998ms · 因果/卸载 0.000000"
-        ],
-        [
-          "消融：Abl-3 真实 Softmax-Spike (16384:1) & Abl-4 共享主干",
-          "Abl-4 仅限幅 +0.0000 PPL · 共享主干挂载 +1.359 PPL / -0.68pp",
-          "Softmax 3-Hop 全精度 100% · 抵消进位 W8 坍塌至 50% bit / 0% 精确",
-          "证明隔离总线与低动态范围数字电路（|W|<=4）的必要性"
+          "Abl-3 同卡对照：真实 PyTorch Softmax-Spike (16384:1)",
+          "A100-40GB 同精度框架评测",
+          "FP32 / BF16 100% · W8 抵消进位坍塌至 50.0% bit / 0.0% 精确",
+          "与 NeumannNet-100M W8 128 位 100.0% 形成鲜明物理反差"
         ],
         [
           "阶段 4 里程碑：冻结 Qwen3-4B Prism-EngramNet (Bank C)",
@@ -4443,32 +4431,24 @@
     },
     "codebaseMap": [
       {
+        "path": "neumann_net/NEUMANN_PHASE2_100M_COLAB_REPORT.md",
+        "description": "NeumannNet-100M × 2.00B FineWeb-Edu Colab A100 缩放实证完整技术报告（含 36/36 全精度矩阵与 21M→100M 缩放定律）。"
+      },
+      {
+        "path": "figures/fig10_neumann_phase2_100m_colab.png",
+        "description": "100M 缩放四联高清论文图（2B 验证集 PPL 曲线、36/36 全精度热力图、21M→100M 缩放演进、W8 存活对照）。"
+      },
+      {
+        "path": "results/colab_100m/",
+        "description": "Colab A100 100M 完整原始 JSON 证据包（NeumannNet/StdTrans 3814 步轨迹、wsp_eval_100m_neumann.json 与 Step-0 体检）。"
+      },
+      {
+        "path": "neumann_net/colab_a100/",
+        "description": "升级版零落盘 PAT 四端协同引擎（git_auth.py、local_sync_control.py、run_neumann_a100.py、colab_worker_loop.py、build_colab_bundle.py 与离线 bare-git 闭环测试）。"
+      },
+      {
         "path": "neumann_net/NEUMANN_PHASE1_21M_REPORT.md",
-        "description": "NeumannNet Phase 0/1（21M 两阶段原型、全量控变量消融、全精度量化与 Colab 缩放方案）完整硬核技术报告（v3.1 终稿）。"
-      },
-      {
-        "path": "neumann_net/arch.py",
-        "description": "NeumannNet 软硬物理双轨核心架构（Dual-Rail GQA + 定界 r_bus + 在线 FP32 RoPE + 片选硬核指令槽 + 按行冻结）。"
-      },
-      {
-        "path": "neumann_net/wsp_compiler.py",
-        "description": "零反传闭式 WSP 编译器（3 级施密特触发 4-bit BCD 加法器、±1.0 Hadamard 多跳状态机、DNF 安全护栏与 24-Fact 槽）。"
-      },
-      {
-        "path": "neumann_net/train_phase1_2phase_21m.py",
-        "description": "可完全复现本地 21M 冠军两阶段配方（Phase A 纯 LM → Phase B 400 步随机 ABI 标定 → Phase C 编译与全量评测）的独立脚本。"
-      },
-      {
-        "path": "neumann_net/train_colab_scale.py",
-        "description": "Colab A100/H100 100M / 304M / 1.15B 多会话断点续训引擎（FineWeb-Edu sample-100BT、8×4 微批 Phase-B 与 Phase A+B 显存探测）。"
-      },
-      {
-        "path": "neumann_net/NeumannNet_Colab_A100_H100.ipynb",
-        "description": "一键化 Colab A100/H100 运行手册（含环境安装、Drive 挂载、Phase A+B 显存与实时 HF Hub 续训冒烟自检及三档缩放命令）。"
-      },
-      {
-        "path": "neumann_net/OPUS55_NEUMANN_PHASE1_AUDIT.md",
-        "description": "AGY Claude Opus 5.5 针对 NeumannNet Phase 0/1 与 Colab 缩放套件的三轮独立对抗审稿完整档案（Round-3 PASS WITH MINOR NOTES）。"
+        "description": "NeumannNet Phase 0/1（21M 两阶段原型与全量消融）技术报告及 Claude Opus 5.5 三轮审稿档案。"
       },
       {
         "path": "PRISM_WSP_4B_REPORT.md",
@@ -4486,31 +4466,31 @@
       },
       {
         "date": "2026-12-25",
-        "event": "完成零反传闭式 Bank C（Prism-EngramNet-4B）一次性封存 MQuAKE S2F-Test 七大模块验证（41.0% Free-Gen / 3 种子 42.0%±3.1% / W8A16 41.5% / 四支柱审计），获 Opus 5.5 终审 PASS。"
+        "event": "完成冻结 Qwen3-4B 闭式 Bank C（Prism-EngramNet-4B）S2F-Test 41.0% 终审 PASS；并正式提出原生可编程双轨神经冯·诺依曼架构 NeumannNet，21M 两阶段原型通过 Opus 5.5 三轮审稿。"
       },
       {
-        "date": "2026-12-25",
-        "event": "正式确立原生可编程双轨神经冯·诺依曼架构 NeumannNet（Phase 5），在 RTX 4060 Ti 上通过 Phase 0 物理/噪容审计与 Phase 1 21M 两阶段原型（纯 LM 持平 30.390 vs 30.381、两阶段 +0.310 PPL、26.3ms 零反传编译后 FP32/BF16/W8 9 项全 100%、ΔPPL=0.0000），完成 Colab A100/H100 100M/304M/1.15B 续训套件并通过 Claude Opus 5.5 三轮对抗审计收口。"
+        "date": "2026-12-26",
+        "event": "上线零落盘 PAT 四端 GitHub/Drive/Colab 闭环总控，在单卡 A100-40GB 14.8 小时全自动跑通 NeumannNet-100M vs StdTrans-100M（2.00B FineWeb-Edu tokens）：纯 LM 18.8138 vs 18.8083（+0.0055 PPL / 99.5% 吞吐持平），61.2ms 编译后 4 精度×9 项 36/36 全部 100.0%（含 128 位 OOD 与 W8+BF16），ΔPPL=0.0000，完赛远程一键释放 A100。"
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "WSP-Arch-Arena 现已打通“冻结大模型闭式外挂（Prism-EngramNet-4B）”与“从零原生可编程双轨底座（NeumannNet）”两条全栈研究主线，累计三阶段均经 AGY Claude Opus 5.5 独立对抗审稿过关；NeumannNet 21M 全部实证、高清论文图 Fig 9 及可断点续训的 Colab A100/H100 100M/304M/1.15B 缩放包已全部推送至私有 GitHub 仓库，随时可在 Colab 开跑百亿 token 缩放。",
+      "currentStateDiagnosis": "WSP-Arch-Arena 已在真实 100M 参数 × 20 亿 FineWeb-Edu 语料尺度跑通 NeumannNet 等参零税缩放与 36/36 全精度满贯（含 128 位 OOD 与 W8+BF16），完整原始 JSON、Fig 10 高清论文图及四端零落盘协同代码已全部推送私有主仓。",
       "entryFilesToReadFirst": [
-        "neumann_net/NEUMANN_PHASE1_21M_REPORT.md",
-        "neumann_net/OPUS55_NEUMANN_PHASE1_AUDIT.md",
-        "neumann_net/NeumannNet_Colab_A100_H100.ipynb",
-        "neumann_net/train_colab_scale.py",
-        "PRISM_WSP_4B_REPORT.md"
+        "neumann_net/NEUMANN_PHASE2_100M_COLAB_REPORT.md",
+        "results/colab_100m/wsp_eval_100m_neumann.json",
+        "figures/fig10_neumann_phase2_100m_colab.png",
+        "neumann_net/colab_a100/USER_SETUP_GUIDE.md",
+        "neumann_net/NEUMANN_PHASE1_21M_REPORT.md"
       ],
       "quickRunCommands": [
-        "python neumann_net/test_phase0_physics.py",
-        "python neumann_net/train_phase1_2phase_21m.py",
-        "python neumann_net/train_colab_scale.py --preset 100m --arch neumann_noconv --target-tokens 3000000000 --save-dir /content/drive/MyDrive/neumann_runs/100m_pilot"
+        "python -B neumann_net/colab_a100/local_sync_control.py clear-stop",
+        "python -B neumann_net/colab_a100/local_sync_control.py status",
+        "python -B neumann_net/plot_phase2_100m_fig10.py"
       ],
       "nextActionChecklist": [
-        "在 Colab A100/H100 运行 Cell 3 显存与实时 HF Hub 续训冒烟自检，随后先跑 100M 先导（3B FineWeb-Edu tokens，约 1.5–3h，含等参 StdTrans-100M 同步对照）。",
-        "按 24h 单会话分段续训跑通 304M（10B tokens）与 1.15B（20B tokens，自动 --grad-ckpt + 8×4 微批 Phase-B）主实验与 25/50/75/100% 里程碑全精度评测。",
-        "在 100M+ 模型上扩展自然语言自由句式 ABI 解析泛化、补齐 3 种子置信区间，整理 NeumannNet 顶会论文投稿终稿。"
+        "在现有 100M Drive 断点上做 5 分钟低 trunk LR（2e-5~5e-5）Phase-B 消融，把 +0.71 PPL 标定代价进一步压至 +0.2 PPL 以内。",
+        "扩展自由自然语言句式（多模板/口语改写）ABI 解析泛化，验证非固定前缀触发下的 128 位加法与多跳编译精度。",
+        "使用已就绪的 clear-stop + 6-Cell Notebook 推进 304M（10B tokens）与 1.15B（20B tokens）跨尺度缩放并收口顶会论文。"
       ]
     }
   },
