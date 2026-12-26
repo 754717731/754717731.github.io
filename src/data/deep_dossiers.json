@@ -4715,6 +4715,12 @@
             "TimeoutExpired/SSL-EOF 服务端对账 + COLAB_CLI_ASSIGN_RETRIES=0 + :8765 实机 T4 抢卡/测显存/云端文件/安全退卡",
             "33/33 pytest PASS + 实机 T4 全链路零报错通关（常规 503 严格保持 120~180s 每轮真随机，仅 429 限流退避）",
             "同步修复实时日志无缓冲刷新、旧日志归档、抢卡即刻触发列表刷新与 Toast 定位防遮挡 5 项实机细节"
+          ],
+          [
+            "Windows NTFS 跨进程文件锁防碰撞加固",
+            "WinError 5 5次重试故障注入 / 持续20次锁死非致命蹲卡保护 / 1写80次×4读线程 NTFS 真实并发压测",
+            "36/36 pytest PASS（0 PermissionError / 0 JSONDecodeError / 0 .tmp 残留）",
+            "全仓原子读写收口至 colab_pilot_fs.py：PID+UUID 唯一临时文件 + 15 次微退避 os.replace + 短句柄 read_bytes 重试 + WatchRunner 落盘永不致命"
           ]
         ]
       },
@@ -4877,6 +4883,17 @@
           "WatchRunner 超时安全捕获与服务端 assignments 对账闭环",
           "每轮严格 2～3 分钟（120～180 秒）全随机间隔 + 仅 429 限流退避（含 :8765 双端区间配置 UI）",
           "33/33 pytest 自动化回归 + :8765 实机抢卡/探测/文件/退卡全链路验证"
+        ]
+      },
+      {
+        "phase": "Windows NTFS 跨进程文件锁防碰撞原子读写加固",
+        "period": "2026-12-26",
+        "status": "done",
+        "summary": "针对 :8765 监控轮询/杀软扫描与蹲卡进程并发读写 watch_status.json 触发 PermissionError: [WinError 5] 导致蹲卡异常中断的根因，新增统一原子 I/O 模块 src/colab_pilot_fs.py 并覆盖全仓状态、凭证、任务与队列读写：全面采用 PID+UUID 唯一临时文件与 finally 兜底清理、os.replace 15 次微退避重试（抗 WinError 5/32 读锁）、Path.read_bytes() 短句柄 5 次微重试，以及 WatchRunner 状态落盘非致命降级告警保护，新增故障注入与 Windows NTFS 1×80 写 / 4 读并发压测，36/36 pytest 全绿。",
+        "deliverables": [
+          "src/colab_pilot_fs.py 统一 Windows NTFS 安全原子读写原语并覆盖全仓 4 大模块",
+          "WatchRunner._update_status 非致命异常隔离与孤儿 .tmp 零残留保障",
+          "36/36 pytest 全绿（含 5 次重试、20 次持续锁死非致命与 NTFS 并发压测）"
         ]
       }
     ],

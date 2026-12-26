@@ -521,7 +521,7 @@
         "抢到真卡后提供多端即时提醒。nvidia-smi 物理显卡核验通过后，同时触发网页庆祝弹窗、清脆提示音、浏览器通知与 Windows 系统桌面置顶弹窗，浏览器最小化时也能及时感知。",
         "隔离凭证静默自动续期桥接：打通 _runtime\\auth\\oauth_keyring.json 与 ccu-info 实时算力接口，使用 refresh_token 自动静默刷新 OAuth2 凭证。完成一次跨设备绑定后，关机重启仍可持续免重登。",
         "跨设备免串号授权（Remote OAuth2 Flow）：绝不触发本机默认浏览器，打印官方授权链接供主号手机或主号电脑扫码/打开授权后回填授权码",
-        "防封号真随机蹲卡、零超时崩溃与服务端对账：显式注入 COLAB_CLI_ASSIGN_RETRIES=0 与 75s 单次请求上限，安全捕获 subprocess.TimeoutExpired 与代理 SSL EOF 抖动并自动核验服务端 assignments 防漏领/孤儿卡，每轮在 120~180s 重新均匀随机抽取小数秒数，403/DENYLISTED 即刻熔断，降级卡 2 秒内自动退卡。",
+        "防封号真随机蹲卡、零超时崩溃、Windows NTFS 并发锁抗冲突与服务端对账：显式注入 COLAB_CLI_ASSIGN_RETRIES=0 与 75s 单次请求上限，安全捕获 subprocess.TimeoutExpired 与代理 SSL EOF 抖动并自动核验服务端 assignments 防漏领/孤儿卡，每轮在 120~180s 重新均匀随机抽取小数秒数，403/DENYLISTED 即刻熔断，降级卡 2 秒内自动退卡；全仓 JSON/状态读写统一采用 PID+UUID 唯一临时文件、os.replace 15 次微退避重试、finally 残余清理、短句柄 read_bytes 重试与蹲卡状态落盘永不致命保护，彻底根治 Windows [WinError 5]/[WinError 32] 并发碰撞。",
         "本机代码直传、云端脱机守护：任务投递后训练与自动刷盘退卡独立运行；本机断网或关机不影响云端任务，联网回来继续看实时日志。",
         "指标和重文件双路归档：轻量指标/图表推送 GitHub；.pt 权重和结果原子同步到主号与家庭组子号共享 Google Drive，本机不缓存大模型文件。",
         "8765 中文全能台与空烧断电保护：安全蹲卡和真卡双端置顶提醒、按需 GPU/显存探测、二次确认退卡、/content 浏览转存、多工作区 AI 排队借卡、零利用率告警与自动止损、余额预警集中管理。"
@@ -529,7 +529,7 @@
       "metrics": [
         {
           "label": "自动化闭环测试",
-          "value": "33/33 PASS（含连续 503 严格 120~180s 随机、429 限流退避、403 熔断与高内存防呆）"
+          "value": "36/36 PASS（含 Windows NTFS WinError 5 故障注入、非致命保护、80×4 多线程并发压测与 120~180s 真随机）"
         },
         {
           "label": "零系统盘隔离项",
@@ -669,6 +669,11 @@
         },
         {
           "title": "移除常规 503 缺卡 5 分钟阶梯拉长，锁定每轮严格在 2～3 分钟（120～180 秒）内重新随机抽取，仅 HTTP 429 触发限流退避（33/33 pytest 全绿）",
+          "done": true,
+          "date": "2026-12-26"
+        },
+        {
+          "title": "落地全仓 Windows NTFS 跨进程文件锁防碰撞原子读写加固（colab_pilot_fs.py：唯一临时文件 + 15 次微退避 os.replace + 短句柄 read_bytes 重试 + WatchRunner 状态落盘非致命保护），36/36 pytest 全绿",
           "done": true,
           "date": "2026-12-26"
         }
