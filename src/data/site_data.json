@@ -499,7 +499,7 @@
     {
       "id": "colab-local-pilot",
       "title": "Colab Local Pilot",
-      "titleEn": "V4.1 Live-Verified Chrome Host Bridge & Remote DOM Hot-Tuning",
+      "titleEn": "V4.2 Live-Verified MWC Radio Selection & Anti-Downgrade Auto-Unassign Loop",
       "subtitle": "主机原装 Chrome 内部代开卡、私有孤儿分支中继与 :8765 自动收编的双通道 Colab 控制台",
       "category": "agent-infra",
       "status": "milestone",
@@ -510,11 +510,12 @@
       "accent": "sky",
       "priority": 95,
       "heroMetric": {
-        "value": "V4.1 实测通闭 · 49/49 测试全绿",
-        "label": "隐形徽章零误报 · Closure 真人点击 · dom_config 远程热调"
+        "value": "V4.2 实测通闭 · 53/53 测试全绿",
+        "label": "MWC 穿透选卡强核验 · 误开 CPU 秒退自动重试 · X-Ray 诊断"
       },
       "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。本机 :8765 中文台显示主机在线心跳并提供一键远程开卡，指令和回执经 GitHub 私有孤儿分支中继，使用 ETag 条件请求降低空转读取开销，具备自动收编条件时按 1 秒周期接管主机新建的孤儿实例并续鲜 runtimeProxyInfo。扩展闲时对 Google 0 请求，采用多层 Shadow DOM 和三语界面适配，每轮重新随机等待 2～3 分钟，提供先连 T4 暖机再热切 A100、A100 高内存池优先策略，遇到登录页或验证码立即停止。接管后延续本机代码直传、云端后台脱机训练、GitHub 轻量指标与共享 Google Drive 重型权重原子归档，实现主机开卡、本机交任务、子号共享云盘保存结果的闭环。“零风控”描述原生浏览器与遇验证停机的设计目标，当前主机开卡成功率和端到端收编延迟留待实机验收。",
       "highlights": [
+        "V4.2 实机双 Bug 根治与线上 Colab 真实切换实测：穿透 2026 Colab `<mwc-radio>` / `<md-radio>` Shadow DOM 精准点击原生 `<input type=\"radio\">` 并在点击 Save 前强制回读验证 `targetRadio.checked === true && cpuRadio.checked === false`（已在真实 Colab 实测从默认 CPU 切换 T4 保存并重开弹窗持久化确认）；不可选中时绝不点保存误开 CPU，立即取消并回传弹窗真实硬件选项 X-Ray 快照；缺卡降级弹窗彻底禁绝误点主按钮/OK；本机 :8765 `HostRelayController` 新增任务前 `baseline_endpoints` 保护 + 权威 `/tun/m/assignments` 核验，若云端误开出 CPU/降级卡立即自动 `unassign` 秒退止损并在 120～180s 随机等待后自动重派下一轮（含 >30s 假连接兜底），绝不卡死在「正在自动收编」。",
         "V4.1 线上 Colab 真实 DOM 实测加固：彻底根治 Colab 默认隐形 .grecaptcha-badge / anchor 误报停机（仅对真正视口可见 >=220x220 的 bframe 挑战框或登录/sorry 跳转停机护号）；采用 Google Closure 完整 pointerdown→mousedown→mouseup→pointerup→click 序列与祖先链可见性校验稳定打开 #runtime-menu → Change runtime type（兼容 2026 新版 mwc-radio[value=GPU,A100] 与 30s 工具栏就绪等待）；新增纯 JSON 远程选择器热调优（dom_config，零 eval 100% 符合 MV3 CSP）与 5 秒覆盖式「一键热更新已装插件.cmd」。",
         "V4 双通道开卡架构覆盖官方 CLI 与主机原装 Chrome 网页通道，问题背景关联 googlecolab/google-colab-cli 官方仓库 #273 / #282 / #292 的高端卡申请超时报告。",
         "主机内部 MV3 扩展沿用真实 Chrome、原登录态与原 IP，Selenium / Playwright / CDP 自动化依赖为 0，代理端口配置项为 0，闲时对 Google 请求目标为 0。",
@@ -555,8 +556,8 @@
           "value": "每轮 120～180 秒真随机 · T4 暖机热切 A100 · A100 高内存优先"
         },
         {
-          "label": "V4.1 自动化测试套件",
-          "value": "40/40 pytest + 9/9 Node V4.1（Shadow DOM / Closure / 隐形徽章零误报 / 可见 bframe 熔断 / dom_config）"
+          "label": "V4.2 自动化测试套件",
+          "value": "41/41 pytest + 12/12 Node V4.2（MWC Shadow 输入穿透 / 不可选拒开 CPU / 误开 CPU 秒退不碰基线 / 假连接兜底）"
         },
         {
           "label": "零系统盘隔离项",
@@ -728,6 +729,11 @@
         },
         {
           "title": "V4.1 主机扩展实机排雷与线上 Colab 真实 DOM 验证：消除隐形 reCAPTCHA 徽章误报、修复 Closure 菜单点击与 30s 工具栏等待、落地 dom_config 远程热调优与一键热更新脚本（40/40 pytest + 9/9 Node 全绿）",
+          "done": true,
+          "date": "2026-12-27"
+        },
+        {
+          "title": "V4.2 根治 MWC 单选框未切离 CPU 与 :8765 验出 CPU 卡死自动收编双 Bug：实机 Colab 验证 Shadow DOM 原生 input 选卡保存持久化 + 保存前强校验拒开 CPU + 硬件 X-Ray 快照 + 本机误开 CPU 秒退与 120~180s 自动重派闭环（41/41 pytest + 12/12 Node 全绿）",
           "done": true,
           "date": "2026-12-27"
         },
