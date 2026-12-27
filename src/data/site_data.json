@@ -499,8 +499,8 @@
     {
       "id": "colab-local-pilot",
       "title": "Colab Local Pilot",
-      "titleEn": "V4.4 Dual-Layer Anti-45m Keepalive, Hard Drive FUSE Gate, 5m Incremental Sync & Host Chrome OTA",
-      "subtitle": "双层防 45 分钟误踢心跳、Drive FUSE 硬门禁 5 分钟增量存盘、主机 Chrome 代开卡与 :8765 WMI 常驻全能控制台",
+      "titleEn": "V4.5 Stale-Tab Phantom-Connect Fix, Same-Origin Backend Verification & Dual-Layer Anti-45m Keepalive",
+      "subtitle": "陈旧标签页假连接根治（远程 close_tab 自愈 + 同源 /tun/m/assignments 验真）、双层防 45 分钟误踢心跳与主机 Chrome 全自动 OTA 控制台",
       "category": "agent-infra",
       "status": "milestone",
       "statusText": "阶段里程碑",
@@ -510,11 +510,12 @@
       "accent": "sky",
       "priority": 95,
       "heroMetric": {
-        "value": "V4.4.0 闭环交付 · 62/62 测试全绿",
-        "label": "8m/10m 双层防踢心跳（退即停） · Drive FUSE 硬门禁 + 5m 增量存盘 · 僵尸态自动对账"
+        "value": "V4.5.0 闭环交付 · 65/65 测试全绿",
+        "label": "远程 close_tab 自愈 + 同源 /tun/m/assignments 零假报 + 主机自动 OTA 热重载至 v4.5.0"
       },
       "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。本机 :8765 中文台显示主机在线心跳并提供一键远程开卡，指令和回执经 GitHub 私有孤儿分支中继，使用 ETag 条件请求降低空转读取开销，具备自动收编条件时按 1 秒周期接管主机新建的孤儿实例并续鲜 runtimeProxyInfo。扩展闲时对 Google 0 请求，采用多层 Shadow DOM 和三语界面适配，每轮重新随机等待 2～3 分钟，提供先连 T4 暖机再热切 A100、A100 高内存池优先策略，遇到登录页或验证码立即停止。接管后延续本机代码直传、云端后台脱机训练、GitHub 轻量指标与共享 Google Drive 重型权重原子归档，实现主机开卡、本机交任务、子号共享云盘保存结果的闭环。“零风控”描述原生浏览器与遇验证停机的设计目标，当前主机开卡成功率和端到端收编延迟留待实机验收。",
       "highlights": [
+        "V4.5.0 根治陈旧 Colab 标签页“10 秒假连接”循环 + 同源后端真实例验真 + 主机零接触 OTA 自动升级闭环：针对先前被回收的旧标签页残留 `colab-usage-bar` DOM 与 `Reconnect` 按钮导致扩展 10 秒误报已连接的生产故障，在两端实施双管齐下根治——（1）本机 `:8765` `HostRelayController` 在触发 `[假连接兜底]` 或 `[防降级止损]` 退卡时立即先下发签名 `close_tab` 远程关闭主机脏标签页并等待 `idle` 确认/35s 宽限后再以 `fresh_tab=true` 重派下一轮（兼容旧版主机扩展免手动干预）；（2）主机扩展升级至 `V4.5.0` 并自动云端 OTA 无感热重载生效，上报 `connected` 前强制请求同源 `/tun/m/assignments?authuser=0`（剥离 `)]}'` 前缀）校验存在真实后端 VM 实例，完整识别 `Reconnect / 重新连接 / 再接続` 与可见节点文本，且每次新 `cmd_id` 或失败重试先开干净新标签页再关旧页（48/48 pytest + 17/17 Node 全绿，主机已实机自动热重载至 `v4.5.0`）。",
         "V4.4.0 脱机长跑防 45 分钟误踢双层心跳 + Google Drive FUSE 硬门禁增量镜像 + 分词器零误杀打包器：针对 100M 模型实机脱机训练 46 分钟触发 Colab 45 分钟闲置回收（Idle Reaper）与权重未落盘的真实生产痛点，构建云端 8 分钟（480s）本机回环 Jupyter 内核自保活（仅在 child_proc.poll() is None 存活期间运行，退出立刻停心跳绝不空烧，本机关机断网照扛 24 小时）与本机 :8765 10 分钟（600s）外部隧道内核探针 + runtimeProxyInfo 续鲜 + 连续 2 次云端对账缺失自动将僵尸 running 作业修正为 reclaimed 的双层防护；job submit 开跑前自动执行 colab drivemount 并强校验 os.path.ismount(\"/content/drive\") + 原子写入 _mount_verified.json 硬门禁（除非显式 --no-drive，严禁无真云盘裸跑或假本地建目录），训练中途每 5 分钟（可配 --sync-interval-sec）自动增量原子镜像新增/变更权重与指标至共享云盘 Colab_Shared；彻底移除宽泛 *token* 排除规则，精准保留 tokenizer*.py / tokenizer*.json / token_*.py 等分词源码与词表同时 100% 拦截 .env / oauth_keyring / 真实密钥内容（47/47 pytest + 15/15 Node 全绿）。",
         "V4.3 WMI 脱离 Job Object 永久常驻 + 主机扩展全自动云端 OTA 闭环：修复 `monitor --daemon` 在受管终端/子代理退出时被 Windows Job Object 连带终止的问题，改为优先调用 WMI `Win32_Process.Create` 由系统 `WmiPrvSE.exe` 独立拉起无窗口 `pythonw.exe`（失败平滑回退 `CREATE_BREAKAWAY_FROM_JOB`）；同时建成三段式全自动云端热更新闭环——本机 `colab-pilot host-bundle --publish` 将脱敏扩展源码（绝不含 `relay_config.json`）经 HMAC-SHA256 签名推送至私有 `pilot-host-relay` 分支 `extension_release.json`，主机零依赖无黑框守护 `ColabPilotHostOTA`（`wscript.exe` + PowerShell 5.1）每 90 秒带 ETag(304 零额度) 验签原子写盘并保留本地 `relay_config.json`，Chrome 扩展 `background.js` 在空闲态比对磁盘 `manifest.json` 版本号自动触发 `chrome.runtime.reload()` 免点刷新生效（选卡忙碌态自动延迟至空闲）。",
         "V4.2 实机双 Bug 根治与线上 Colab 真实切换实测：穿透 2026 Colab `<mwc-radio>` / `<md-radio>` Shadow DOM 精准点击原生 `<input type=\"radio\">` 并在点击 Save 前强制回读验证 `targetRadio.checked === true && cpuRadio.checked === false`（已在真实 Colab 实测从默认 CPU 切换 T4 保存并重开弹窗持久化确认）；不可选中时绝不点保存误开 CPU，立即取消并回传弹窗真实硬件选项 X-Ray 快照；缺卡降级弹窗彻底禁绝误点主按钮/OK；本机 :8765 `HostRelayController` 新增任务前 `baseline_endpoints` 保护 + 权威 `/tun/m/assignments` 核验，若云端误开出 CPU/降级卡立即自动 `unassign` 秒退止损并在 120～180s 随机等待后自动重派下一轮（含 >30s 假连接兜底），绝不卡死在「正在自动收编」。",
@@ -558,8 +559,8 @@
           "value": "每轮 120～180 秒真随机 · T4 暖机热切 A100 · A100 高内存优先"
         },
         {
-          "label": "V4.3 自动化与实网测试",
-          "value": "43/43 pytest + 15/15 Node (12 Content + 3 Background OTA) + PowerShell 5.1 真网 OTA 验签与 WMI 父进程实测全绿"
+          "label": "V4.5 自动化与实机 OTA 验证",
+          "value": "48/48 pytest + 17/17 Node (13 Content + 4 Background) + 主机实机全自动 OTA 热重载 v4.3.0→v4.5.0 全绿"
         },
         {
           "label": "零系统盘隔离项",
@@ -750,12 +751,12 @@
           "date": "2026-12-27"
         },
         {
-          "title": "主机实机激活一次「一键开启主机全自动云端更新.cmd」升级至 v4.3.0，此后全链路免传文件、免点刷新自动迭代",
-          "done": false,
-          "current": true
+          "title": "V4.5.0 根治主机陈旧 Colab 标签页 10 秒假连接循环：本机 :8765 假连接/降级止损自动先发 close_tab 清理脏页再重派 + 扩展升级 v4.5.0（同源 /tun/m/assignments 权威验真、Reconnect 三语识别与新轮次干净标签页隔离），主机已通过云端 OTA 无感自动热重载至 v4.5.0（48/48 pytest + 17/17 Node 全绿）",
+          "done": true,
+          "date": "2026-12-27"
         }
       ],
-      "nextStepOrBlocker": "V4.4.0 已完成双层 8min/10min 内核心跳防 45 分钟闲置回收、Drive FUSE 自动挂载硬门禁、每 5 分钟增量原子存盘、僵尸态自动对账 reclaimed 与分词器零误杀打包器上线，:8765 已 WMI 无掉线热重启并自动清零历史僵尸态。主机端仅需按需激活一次「一键开启主机全自动云端更新.cmd」升至 v4.3.0+ 即可全链路免传文件、免点刷新迭代。",
+      "nextStepOrBlocker": "V4.5.0 全链路已上线并通过实机验证：主机 Chrome 扩展已通过云端签名 OTA 无感自动热重载至 v4.5.0，本机 :8765 已 WMI 脱离常驻热重启并远程清理陈旧标签页重启干净的 A100 蹲卡任务。",
       "repoUrl": "https://github.com/754717731/colab-local-pilot",
       "repoVisibility": "public",
       "suggestedRepoUrl": null,
