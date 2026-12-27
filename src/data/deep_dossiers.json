@@ -5036,6 +5036,11 @@
           "同一命令、实例与任务的收编和令牌续鲜回执",
           "云端脱机训练及子号共享云盘发布与可见性记录"
         ]
+      },
+      {
+        "date": "2026-12-27",
+        "title": "V4.1 主机 Chrome 扩展实机问题根治与远程选择器热调优上线",
+        "detail": "基于首次实机回传日志与未登录线上 2026 Colab 真实 DOM 验证，修复两大核心问题：(1) checkSafetyGate 精确区分 Colab 默认隐形 .grecaptcha-badge / anchor 与视口可见 >=220x220 bframe 图形挑战，彻底消除误报停机；(2) simulateRealMouseClick 派发完整 pointerdown/mousedown/mouseup/pointerup/click 事件序列并校验祖先链可见性与 30s 工具栏就绪等待，稳定打开 #runtime-menu → Change runtime type 与 mwc-radio[value=GPU,A100]；(3) command.json → background.js → colab_content.js 全链路透传纯 JSON dom_config，并在主机部署包新增一键热更新已装插件.cmd（40/40 pytest + 9/9 Node 全绿）。"
       }
     ],
     "restartAndNextPlaybook": {
