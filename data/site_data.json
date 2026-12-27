@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-27",
+  "generatedAt": "2026-12-28",
   "profile": {
     "handle": "flyingcx",
     "displayName": "flyingcx",
@@ -26,7 +26,7 @@
         "kind": "github"
       }
     ],
-    "snapshotDate": "2026-12-27"
+    "snapshotDate": "2026-12-28"
   },
   "categories": [
     {
@@ -55,6 +55,98 @@
     }
   ],
   "projects": [
+    {
+      "id": "douyin-naiwa-interest-cards",
+      "title": "抖音兴趣卡创意工坊（奶蛙宇宙 × 4399 × 爆款互动）",
+      "titleEn": "Douyin Interest Card Studio: 11 Interactive Feed Games, Authentic Meme Sprite Pipeline & 1-Click Cloud Deployer",
+      "subtitle": "首卡《奶家人类鉴定闯关》全场景过审，新增 4 款云端旗舰卡 100% 预检就绪 + 6 款 4399 经典奶蛙离线部署包与 6 合 1 可玩网页街机",
+      "category": "fullstack-hardware",
+      "status": "milestone",
+      "statusText": "阶段里程碑",
+      "progress": 85,
+      "updatedAt": "2026-12-28",
+      "featured": true,
+      "accent": "amber",
+      "priority": 90,
+      "summary": "面向抖音推荐流原生交互场景打造的创意互动小游戏工坊。通过开源真品图库采集与 OpenCV GrabCut / 外轮廓泛洪去背构建 23+ 枚高清透明底奶蛙家族与反派热梗（牛来、肥嘟嘟）素材库，杜绝 AI 畸变魔改；打通抖音兴趣卡 CLI 全链路开发、浏览器渲染截屏质检、1080×1920 安全区封面合成与一键提审预检。首张作品《奶家人类鉴定闯关》已全场景通过抖音官方审核（V1.0.0）；针对新号 5 个云端项目配额上限，完成剩余 4 个云端坑位旗舰大作（《奶蛙版愤怒的小鸟》《奶蛙版滑雪大冒险》《大脑过载模拟器》《反人类操作大赛》）100% 发布就绪，同时将 6 款 4399 经典奶蛙复刻游戏打包为严格类型检查 0 报错的离线即插即用工程包、一键自动推云脚本及单文件 6 合 1 HTML5 浏览器街机。",
+      "highlights": [
+        "首张作品《奶家人类鉴定闯关》已完成 3 轮视觉审计与一键提审，正式通过抖音全场景审核（V1.0.0，推荐流/搜索/侧边栏/个人页作品全绿可分享）。",
+        "构建零畸变真品素材资产库：从公开社区归档（2,744 条目）精准提取并经白/黑底外轮廓泛洪 + OpenCV GrabCut 抠出 23+ 枚高清透明底角色立绘，配合 10 套 3D 黏土/赛博/工业风 16:9 场景底图与自动化 9:16 封面安全区合成管线。",
+        "云端新增 4 款差异化旗舰卡（2 款奶蛙 IP 旗舰 + 2 款海外高传播基因非奶蛙爆款），全部实现卡面即玩、落地页深度关卡与战绩晒图证书，均通过 verify 0 报错、0 控制台错误、真实浏览器截屏验收、9:16 封面云端同步及 precheck + publish check 全绿。",
+        "面向抖音新号 5 项目配额限制（发满 3 个升级至 9 个），将剩余 6 款 4399 经典 × 奶蛙复刻游戏（黄金矿工、下100层、保卫奶蛋塔防、见缝插针、暴打牛来与肥嘟嘟、弹珠大作战）构建为 60 份严格类型检查 0 报错的完整离线工程包、一键推云部署器与 1.07 MB 零外链单文件 6 合 1 HTML5 试玩街机。"
+      ],
+      "metrics": [
+        {
+          "label": "总计游戏产出",
+          "value": "11 款（1 款已过审 + 4 款云端待提审 + 6 款 4399 离线包）"
+        },
+        {
+          "label": "首卡审核状态",
+          "value": "V1.0.0 全场景审核通过（推荐流/搜索/个人页全绿）"
+        },
+        {
+          "label": "云端新卡预检率",
+          "value": "4 / 4 100% 通过 verify(0 errors)、封面安全区与 publish check"
+        },
+        {
+          "label": "真品透明素材库",
+          "value": "23+ 枚高清 RGBA 抠图（奶蛙家族 + 牛来 + 肥嘟嘟）"
+        },
+        {
+          "label": "离线 4399 工程包",
+          "value": "6 套完整源码（60 份 TS/TSX/JSON 严格编译 0 报错）"
+        },
+        {
+          "label": "单文件 6 合 1 试玩街机",
+          "value": "1.07 MB 零外链 HTML5，内嵌 25 枚真品透明图与战报海报导出"
+        }
+      ],
+      "techStack": [
+        "Douyin Interest Card CLI",
+        "React / TypeScript",
+        "Tailwind CSS v4",
+        "HTML5 Canvas 2D",
+        "Python 3 / Pillow / OpenCV GrabCut",
+        "自动化 9:16 安全区封面合成器",
+        "Playwright / 浏览器实机渲染质检",
+        "一键云端配额解锁部署脚本"
+      ],
+      "milestones": [
+        {
+          "title": "完成抖音兴趣卡 CLI 隔离环境部署、创作者账号授权与首张作品《奶家人类鉴定闯关》3 轮视觉打磨及全场景过审（V1.0.0）",
+          "done": true,
+          "date": "2026-12-27"
+        },
+        {
+          "title": "建成 23+ 枚奶蛙家族与牛来/肥嘟嘟高清真品透明素材库及 1080×1920 封面安全区自动合成工具链",
+          "done": true,
+          "date": "2026-12-28"
+        },
+        {
+          "title": "完成 4 款云端旗舰新卡（奶蛙愤怒的小鸟、奶蛙滑雪大冒险、大脑过载模拟器、反人类操作大赛）开发、验图、封面同步与发布前全绿预检",
+          "done": true,
+          "date": "2026-12-28"
+        },
+        {
+          "title": "完成 6 款 4399 经典 × 奶蛙魔改离线完整工程包、一键云端部署脚本与 6 合 1 浏览器试玩街机",
+          "done": true,
+          "date": "2026-12-28"
+        },
+        {
+          "title": "用户在创作者中心一键提审 2+ 款云端新卡，将账号项目配额由 5 个解锁至 9 个并批量部署剩余 4399 奶蛙系列",
+          "done": false
+        }
+      ],
+      "nextStepOrBlocker": "新号云端项目数受抖音官方 5 个配额上限约束（已满 5/5，其中 1 个已过审、4 个 100% 就绪待人工一键确认发布）。用户在浏览器一键发布任意 2 款新卡即可自动解锁至 9 个项目配额，随后运行 deploy_offline_card.py 将 6 款 4399 奶蛙离线包批量上线。",
+      "repoUrl": "https://github.com/754717731/douyin-naiwa-interest-cards",
+      "repoVisibility": "private",
+      "suggestedRepoUrl": null,
+      "heroMetric": {
+        "value": "11 款互动游戏 · 1 过审 + 4 云端就绪 + 6 离线包",
+        "label": "5/5 账号云端项目额度满载且全部 0 报错通过预检，6 款 4399 经典奶蛙包支持 1 键部署与浏览器即点即玩"
+      },
+      "visibility": "private"
+    },
     {
       "id": "wsp-arch-arena",
       "title": "WSP-Arch-Arena · Prism-EngramNet · NeumannNet",
