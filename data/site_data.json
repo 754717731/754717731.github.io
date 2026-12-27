@@ -1,6 +1,6 @@
 {
   "schemaVersion": "2.0.0",
-  "generatedAt": "2026-12-26",
+  "generatedAt": "2026-12-27",
   "profile": {
     "handle": "flyingcx",
     "displayName": "flyingcx",
@@ -26,7 +26,7 @@
         "kind": "github"
       }
     ],
-    "snapshotDate": "2026-12-26"
+    "snapshotDate": "2026-12-27"
   },
   "categories": [
     {
@@ -499,8 +499,8 @@
     {
       "id": "colab-local-pilot",
       "title": "Colab Local Pilot",
-      "titleEn": "V4.3 WMI Breakaway Daemon & Zero-Touch Cloud OTA Host Extension Auto-Update",
-      "subtitle": "主机原装 Chrome 内部代开卡、全自动云端热更新与 :8765 WMI 永久常驻的双通道 Colab 控制台",
+      "titleEn": "V4.4 Dual-Layer Anti-45m Keepalive, Hard Drive FUSE Gate, 5m Incremental Sync & Host Chrome OTA",
+      "subtitle": "双层防 45 分钟误踢心跳、Drive FUSE 硬门禁 5 分钟增量存盘、主机 Chrome 代开卡与 :8765 WMI 常驻全能控制台",
       "category": "agent-infra",
       "status": "milestone",
       "statusText": "阶段里程碑",
@@ -510,11 +510,12 @@
       "accent": "sky",
       "priority": 95,
       "heroMetric": {
-        "value": "V4.3 闭环交付 · 58/58 测试全绿",
-        "label": "WMI 独立常驻不掉线 · HMAC 云端签名 OTA 自动写盘 + Chrome 免点刷新热重载"
+        "value": "V4.4.0 闭环交付 · 62/62 测试全绿",
+        "label": "8m/10m 双层防踢心跳（退即停） · Drive FUSE 硬门禁 + 5m 增量存盘 · 僵尸态自动对账"
       },
       "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。本机 :8765 中文台显示主机在线心跳并提供一键远程开卡，指令和回执经 GitHub 私有孤儿分支中继，使用 ETag 条件请求降低空转读取开销，具备自动收编条件时按 1 秒周期接管主机新建的孤儿实例并续鲜 runtimeProxyInfo。扩展闲时对 Google 0 请求，采用多层 Shadow DOM 和三语界面适配，每轮重新随机等待 2～3 分钟，提供先连 T4 暖机再热切 A100、A100 高内存池优先策略，遇到登录页或验证码立即停止。接管后延续本机代码直传、云端后台脱机训练、GitHub 轻量指标与共享 Google Drive 重型权重原子归档，实现主机开卡、本机交任务、子号共享云盘保存结果的闭环。“零风控”描述原生浏览器与遇验证停机的设计目标，当前主机开卡成功率和端到端收编延迟留待实机验收。",
       "highlights": [
+        "V4.4.0 脱机长跑防 45 分钟误踢双层心跳 + Google Drive FUSE 硬门禁增量镜像 + 分词器零误杀打包器：针对 100M 模型实机脱机训练 46 分钟触发 Colab 45 分钟闲置回收（Idle Reaper）与权重未落盘的真实生产痛点，构建云端 8 分钟（480s）本机回环 Jupyter 内核自保活（仅在 child_proc.poll() is None 存活期间运行，退出立刻停心跳绝不空烧，本机关机断网照扛 24 小时）与本机 :8765 10 分钟（600s）外部隧道内核探针 + runtimeProxyInfo 续鲜 + 连续 2 次云端对账缺失自动将僵尸 running 作业修正为 reclaimed 的双层防护；job submit 开跑前自动执行 colab drivemount 并强校验 os.path.ismount(\"/content/drive\") + 原子写入 _mount_verified.json 硬门禁（除非显式 --no-drive，严禁无真云盘裸跑或假本地建目录），训练中途每 5 分钟（可配 --sync-interval-sec）自动增量原子镜像新增/变更权重与指标至共享云盘 Colab_Shared；彻底移除宽泛 *token* 排除规则，精准保留 tokenizer*.py / tokenizer*.json / token_*.py 等分词源码与词表同时 100% 拦截 .env / oauth_keyring / 真实密钥内容（47/47 pytest + 15/15 Node 全绿）。",
         "V4.3 WMI 脱离 Job Object 永久常驻 + 主机扩展全自动云端 OTA 闭环：修复 `monitor --daemon` 在受管终端/子代理退出时被 Windows Job Object 连带终止的问题，改为优先调用 WMI `Win32_Process.Create` 由系统 `WmiPrvSE.exe` 独立拉起无窗口 `pythonw.exe`（失败平滑回退 `CREATE_BREAKAWAY_FROM_JOB`）；同时建成三段式全自动云端热更新闭环——本机 `colab-pilot host-bundle --publish` 将脱敏扩展源码（绝不含 `relay_config.json`）经 HMAC-SHA256 签名推送至私有 `pilot-host-relay` 分支 `extension_release.json`，主机零依赖无黑框守护 `ColabPilotHostOTA`（`wscript.exe` + PowerShell 5.1）每 90 秒带 ETag(304 零额度) 验签原子写盘并保留本地 `relay_config.json`，Chrome 扩展 `background.js` 在空闲态比对磁盘 `manifest.json` 版本号自动触发 `chrome.runtime.reload()` 免点刷新生效（选卡忙碌态自动延迟至空闲）。",
         "V4.2 实机双 Bug 根治与线上 Colab 真实切换实测：穿透 2026 Colab `<mwc-radio>` / `<md-radio>` Shadow DOM 精准点击原生 `<input type=\"radio\">` 并在点击 Save 前强制回读验证 `targetRadio.checked === true && cpuRadio.checked === false`（已在真实 Colab 实测从默认 CPU 切换 T4 保存并重开弹窗持久化确认）；不可选中时绝不点保存误开 CPU，立即取消并回传弹窗真实硬件选项 X-Ray 快照；缺卡降级弹窗彻底禁绝误点主按钮/OK；本机 :8765 `HostRelayController` 新增任务前 `baseline_endpoints` 保护 + 权威 `/tun/m/assignments` 核验，若云端误开出 CPU/降级卡立即自动 `unassign` 秒退止损并在 120～180s 随机等待后自动重派下一轮（含 >30s 假连接兜底），绝不卡死在「正在自动收编」。",
         "V4.1 线上 Colab 真实 DOM 实测加固：彻底根治 Colab 默认隐形 .grecaptcha-badge / anchor 误报停机（仅对真正视口可见 >=220x220 的 bframe 挑战框或登录/sorry 跳转停机护号）；采用 Google Closure 完整 pointerdown→mousedown→mouseup→pointerup→click 序列与祖先链可见性校验稳定打开 #runtime-menu → Change runtime type（兼容 2026 新版 mwc-radio[value=GPU,A100] 与 30s 工具栏就绪等待）；新增纯 JSON 远程选择器热调优（dom_config，零 eval 100% 符合 MV3 CSP）与 5 秒覆盖式「一键热更新已装插件.cmd」。",
@@ -744,12 +745,17 @@
           "date": "2026-12-27"
         },
         {
+          "title": "V4.4.0 根治脱机训练 45 分钟闲置回收、Drive FUSE 未挂载与分词器误排除三大生产 Bug：双层 8min/10min 内核心跳（退即停）、僵尸态自动对账 reclaimed、开跑前 drivemount+ismount 硬门禁与每 5 分钟增量原子存云盘（47/47 pytest + 15/15 Node 全绿）",
+          "done": true,
+          "date": "2026-12-27"
+        },
+        {
           "title": "主机实机激活一次「一键开启主机全自动云端更新.cmd」升级至 v4.3.0，此后全链路免传文件、免点刷新自动迭代",
           "done": false,
           "current": true
         }
       ],
-      "nextStepOrBlocker": "V4.3.0 已在云端私有分支 pilot-host-relay 发布 HMAC-SHA256 签名的 extension_release.json 并生成新版安装包（含「一键开启主机全自动云端更新.cmd」）。当前仅需在主机最后一次运行该一键脚本并点一次 Chrome 扩展刷新升至 v4.3.0，此后本机运行 colab-pilot host-bundle --publish 即可在 1~2 分钟内实现主机自动验签写盘与 Chrome 空闲态无感热重载。",
+      "nextStepOrBlocker": "V4.4.0 已完成双层 8min/10min 内核心跳防 45 分钟闲置回收、Drive FUSE 自动挂载硬门禁、每 5 分钟增量原子存盘、僵尸态自动对账 reclaimed 与分词器零误杀打包器上线，:8765 已 WMI 无掉线热重启并自动清零历史僵尸态。主机端仅需按需激活一次「一键开启主机全自动云端更新.cmd」升至 v4.3.0+ 即可全链路免传文件、免点刷新迭代。",
       "repoUrl": "https://github.com/754717731/colab-local-pilot",
       "repoVisibility": "public",
       "suggestedRepoUrl": null,
