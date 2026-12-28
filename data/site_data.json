@@ -151,48 +151,48 @@
       "id": "wsp-arch-arena",
       "title": "WSP-Arch-Arena · Prism-EngramNet · NeumannNet",
       "titleEn": "Programmable-by-Design Neural Von Neumann Architecture & Closed-Form WSP Platform",
-      "subtitle": "从 18M 五强擂台、冻结 Qwen3-4B 闭式多跳，跃迁至原生可编程双轨神经冯·诺依曼架构 NeumannNet（21M 三轮 Opus 5.5 过关 + Colab A100 100M×2B 36/36 全精度满贯）",
+      "subtitle": "原生可编程双轨神经冯·诺依曼架构 NeumannNet：A100 100M×2B 36/36 满贯 + v2 通用 Neumann-ISA 5 未见程序越狱 100% 与四路真实对照",
       "category": "ai-research",
       "status": "milestone",
       "statusText": "阶段里程碑",
       "progress": 99,
-      "updatedAt": "2026-12-26",
+      "updatedAt": "2026-12-28",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
-      "summary": "本项目围绕权重空间编程（WSP）的底层硬件矛盾完成全栈科研闭环：从 18M 五强擂台、100M 原生 EngramNet、冻结 Qwen3-4B 零反传闭式隐式多跳 Prism-EngramNet-4B（S2F-Test 41.0%，Opus 5.5 PASS），进一步提出原生可编程神经冯·诺依曼双轨架构 NeumannNet（软语义 GQA 主干 h_soft + 物理隔离定界数字寄存器总线 r_bus + 施密特触发 4-bit BCD 抗量化硬核指令槽，max|W|=4.0）。在本地 21M 原型通过 AGY Claude Opus 5.5 三轮审稿后，最新通过全自动四端零落盘密钥控制总线在单卡 Colab A100-40GB 上完成 100M 参数 × 20 亿 FineWeb-Edu 真实语料等参正面对决（单会话 14.8 小时全自动完赛并远程优雅退卡）：纯语言预训练阶段，NeumannNet-100M（100.24M）与等参 StdTrans-100M（100.54M）几乎完全重合（Val PPL 18.8138 vs 18.8083，仅差 +0.0055 / +0.029%，29/39 检查点领先），吞吐差距从 21M 的 -10.0% 缩至 -0.50%（75.71k vs 76.09k tok/s）；经 5.75 分钟（400 步）防遗忘 ABI 标定与 61.2ms 零反传并发编译 4 类程序后，在真 FP32、BF16、全机 W8（1.003 亿元素量化）以及最严苛的 W8+BF16 双压缩下，含 128 位超长外推加法与 5 跳状态机在内的 4 精度×9 项任务全部 36/36 拿到 100.0%，且编译后零遗忘（ΔPPL=0.0000）、S→F→S 改边 8/8、策略热替换 64/64、0.84ms 卸载零残留（0.000000）。",
+      "summary": "本项目围绕权重空间编程（WSP）底层硬件矛盾完成全栈科研闭环：从 18M 五强擂台、EngramNet-100M、冻结 Qwen3-4B 闭式多跳 Prism-EngramNet-4B（S2F 41.0%，Opus 5.5 PASS），跃迁至原生可编程双轨神经冯·诺依曼架构 NeumannNet（h_soft 软语义主干 + 物理隔离定界数字寄存器总线 r_bus + max|W|=4.0 施密特触发抗量化指令槽）。Phase 5-2 在 Colab A100-40GB 上完成 100M×2.00B FineWeb-Edu 等参对决（纯 LM 18.8138 vs StdTrans 18.8083，仅差 +0.0055 / 99.5% 速度，4 精度×9 项 36/36 全 100%）。最新 Phase 5-3（NeumannNet-100M v2 去玩具化套件，A100 1.00B 预训练 + L4 四路 PK）将总线扩至 128 维并上线通用 Neumann-ISA 编译器，5 套全新未见 AST 程序（安全 DNF / Policy v2 热换 / 3 分类财务审批 / HIPAA 嵌套否定 / 3 位非线性 XOR）在越狱包裹已知概念集上 4 精度（FP32/BF16/W8/W8+BF16）全员 100.0%（400/400，单程序 1.7ms 热换，编译 ΔPPL=+0.0139，18 万日常词误触仅 0.0061%），全面领先复用 2.00B StdTrans+Prompting（35%）、StdTrans+LoRA+Replay（45–84%，182s 训练，+5.75 PPL 遗忘）及 External Regex（81–96%），散文包裹 128 位 OOD 加法四精度全 100%；同时诚实锁定两大真实边界（100M 小底座在零词重叠隐喻同义词上平齐默认类地板；256 实体随机双极编码在第 1600 步顿悟未收敛），明确指向 v3 零背诵词嵌入投影寻址与 1B–4B+ 底座协同路线。",
       "highlights": [
-        "Colab A100 100M × 2.00B FineWeb-Edu 真实缩放满贯（Phase 5-2）：等参纯 LM 预训练与 StdTrans-100M 持平（18.8138 vs 18.8083，+0.0055 PPL / 29/39 检查点领先），双轨吞吐开销随尺度放大从 -10.0% 骤降至 -0.50%（75.71k vs 76.09k tok/s）",
-        "61.2ms 零反传 4 程序并发编译 36/36 全精度清场：在真 FP32、BF16、全机 W8（100.33M 元素量化）及 W8+BF16 双压缩下，8/32/64/128 位外推加法（20/20）、2/3/5 跳（24/24）、DNF 护栏（64/64）与 24-Fact（24/24）全部 100.0%（消除 21M 时 W8+BF16 5 跳唯一 1 题失误），且编译 ΔPPL=0.0000、卸载 0.843ms 残差 0.000000",
-        "全自动四端零落盘密钥 Colab 协同平台实战通关：零磁盘 PAT ExtraHeader 鉴权 + 每 3 分钟实时 GitHub 进度遥测 + 在线热修 PyArrow 退出死锁与 Drive FUSE fsync 兼容 + 完赛远程一键 STOP 优雅退卡，14.8 小时单会话零干预完赛",
-        "前序全链路经 Claude Opus 5.5 多轮对抗审稿认证：21M 本地两阶段原型三轮 Opus 5.5 过关、冻结 Qwen3-4B 闭式 Bank C（Prism-EngramNet-4B, S2F Free-Gen 41.0%, W0 SHA-256 逐字节冻结）双轮终审 PASS"
+        "NeumannNet-100M v2 通用 Neumann-ISA 编译器实战通关（Phase 5-3）：5 套全新未见程序（含 3 分类财务审批、HIPAA 嵌套否定、3 位非线性 XOR）1.7ms 零反传热换，在越狱包裹下 4 精度（含 101.0M 全机 W8+BF16）全部 100.0%（400/400），碾压 2B StdTrans+Prompting（35%）、LoRA+Replay（45–84% 且 +5.75 PPL 遗忘）并胜过正则工具（81–96%）",
+        "散文包裹 128 位 OOD 加法四精度全 100%（320/320）+ 白盒静默审计：180,224 个日常 FineWeb 词芯片误触仅 11 次（0.0061%），编译 ΔPPL=+0.0139，0.826ms 全卸载零残差（0.000000）；低 LR 标定将语言税从 +0.71 压至 +0.238 PPL",
+        "诚实揭示两大结构边界指明 v3 方向：100M×1B 底座在零词重叠隐喻上平齐默认地板（需更大语义底座）；256 实体随机双极码出现顿悟悬崖（ch1: 0.89→0.287 截断），指明 v3 零背诵词嵌入固定投影寻址（sign(P·E_tok)）",
+        "前序 Phase 5-2 100M×2.00B 等参缩放（Val PPL 18.814 vs 18.808、99.5% 速度、36/36 全 100%）及 21M / Qwen3-4B Prism Bank C 全链路经 Claude Opus 5.5 多轮对抗审稿认证"
       ],
       "metrics": [
         {
+          "label": "v2 五套未见 ISA 越狱四精度",
+          "value": "400/400 (100% W8+BF16) · 1.7ms 热换 (vs LoRA 45–84%)"
+        },
+        {
+          "label": "v2 白盒静默 & 低税标定",
+          "value": "18 万词误触 0.0061% · 编译 ΔPPL +0.014 · 标定低至 +0.24"
+        },
+        {
           "label": "100M×2B 纯语言等参持平",
-          "value": "Val PPL 18.814 vs 18.808 (+0.0055 · 99.5% 速度)"
+          "value": "Val PPL 18.814 vs 18.808 (+0.0055 · 36/36 全 100%)"
         },
         {
-          "label": "100M 四精度×9 项全清场",
-          "value": "36/36 全 100.0% (含 128 位 OOD 与 W8+BF16)"
-        },
-        {
-          "label": "100M 零反传编译 & 白盒控制",
-          "value": "61.2ms 编译 · ΔPPL 0.0000 · 0.84ms 零残余卸载"
-        },
-        {
-          "label": "Qwen3-4B Prism Bank C",
-          "value": "0-CoT S2F Free-Gen 41.0% · 3 阶段 Opus 5.5 PASS"
+          "label": "v2 诚实边界与 v3 靶点",
+          "value": "0 重叠隐喻平齐地板 · 256 实体顿悟悬崖 → v3 嵌入投影寻址"
         }
       ],
       "techStack": [
         "PyTorch",
-        "NeumannNet-100M Dual-Rail",
+        "NeumannNet-100M v2 (128d Bus)",
+        "Neumann-ISA AST Compiler",
         "Schmitt-Trigger 4-Bit BCD",
-        "Zero-Backprop WSP Compiler",
-        "Two-Phase ABI Calibration",
-        "FineWeb-Edu 2B Colab A100",
-        "Zero-Disk-PAT 4-End Sync Bus",
+        "4-Way PK (Regex/Prompt/LoRA)",
+        "FineWeb-Edu 2B Colab A100/L4",
+        "Colab Local Pilot V4.5.0",
         "Prism-WSP (Qwen3-4B Bank C)"
       ],
       "milestones": [
@@ -232,18 +232,23 @@
           "date": "2026-12-26"
         },
         {
-          "title": "下调 Phase-B trunk LR 压低标定税 + 扩展自然语言自由句式 ABI 泛化 + 冲刺 304M（10B tok）/ 1.15B（20B tok）与顶会论文投稿定稿",
+          "title": "NeumannNet-100M v2 去玩具化云端四路 PK 完赛（通用 Neumann-ISA 5 未见程序越狱 4 精度全 100%、散文 128 位 OOD 全 100%、18 万词误触 0.0061%，并诚实锁定零重叠隐喻与 256 实体顿悟悬崖边界）",
+          "done": true,
+          "date": "2026-12-28"
+        },
+        {
+          "title": "推进 NeumannNet v3：零背诵词嵌入固定投影寻址 sign(P·E_tok) 攻克全词表多跳/KV，并将双轨桥接至 1B–4B+ 语义底座攻破零重叠隐喻同义词泛化",
           "done": false,
           "current": true
         }
       ],
-      "nextStepOrBlocker": "NeumannNet-100M（2.00B FineWeb-Edu tokens）已在 Colab A100 上完成全自动等参对决并安全退卡（纯 LM 18.8138 vs StdTrans 18.8083、99.5% 速度持平、61.2ms 编译后 4 精度×9 项 36/36 全 100% 含 128 位 OOD 与 W8+BF16、ΔPPL=0.0000）；下一步优化 Phase-B 标定学习率压降 +0.71 PPL 标定代价，推进自然语言多句式 ABI 泛化，并向 304M（10B tok）/ 1.15B（20B tok）缩放冲刺顶会终稿。",
+      "nextStepOrBlocker": "NeumannNet-100M v2 已在 Colab A100 + L4 上全自动完赛并安全退卡：5 套未见 Neumann-ISA 程序越狱四精度全 100%（400/400，1.7ms 热换，全面压制 2B StdTrans+Prompting 35%、LoRA+Replay 45–84% / +5.75 PPL 与 Regex 81–96%）、散文 128 位 OOD 全 100%、18 万词误触 0.0061%；同时诚实发现两大真边界（100M 底座零词重叠隐喻平齐地板；256 实体随机码在第 1600 步顿悟未收敛）。下一步开启 v3：以零背诵词嵌入投影寻址替代随机实体背诵，并将双轨桥接至 1B–4B+ 底座。",
       "repoUrl": "https://github.com/754717731/wsp-arch-arena",
       "repoVisibility": "private",
       "suggestedRepoUrl": null,
       "heroMetric": {
-        "value": "100M · 36/36 100%",
-        "label": "2B 语料等参持平 + 128 位 W8+BF16 全满贯"
+        "value": "5 ISA · 100% W8",
+        "label": "1.7ms 零反传热换 + 100M×2B 36/36 满贯"
       },
       "visibility": "private"
     },
