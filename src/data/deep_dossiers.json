@@ -4883,6 +4883,12 @@
             "同步修复实时日志无缓冲刷新、旧日志归档、抢卡即刻触发列表刷新与 Toast 定位防遮挡 5 项实机细节"
           ],
           [
+            "V4.8.1 防空烧守卫三重物理验真与温和提醒节流",
+            "活跃/刚结束 pilot.jobs 强关联 / 弹窗前 nvidia-smi 显存(>=350 MiB)+利用率(>=3%)+compute PID 物理门禁 / 真闲置单次桌面弹窗节流与周期重置",
+            "61/61 pytest + 26/26 Node (87/87 全绿) + :8765 V4.8.1 WMI 无损热重启在线真卡 host-l4-nhaki1 实测 status=running 零误报",
+            "彻底根治脱机后台守护进程导致上游 status=idle 被误判闲置并每 15 分钟连环弹窗打扰，同时覆盖网页 Notebook 与裸 colab exec 场景"
+          ],
+          [
             "V4.8.0 工作窗口 AI 全自动一条龙与多窗口 PID 排队锁",
             "HostRelayController fallback/Lazy Sleep 刷新 / LocalMonitorBridge CSRF / AcquireLockManager 僵尸锁自愈 / acquire & job submit 闭环",
             "58/58 pytest + 26/26 Node (84/84 全绿) + :8765 V4.8.0 WMI 热重启实测 HTTP 200",
@@ -5127,6 +5133,17 @@
           "HostRelayController fallback_gpu/fallback_after + Lazy Sleep 即时刷新 + watch_status.json 同步",
           "LocalMonitorBridge (WMI 自启 + X-Colab-Pilot-CSRF) 与 AcquireLockManager 跨窗口 PID 排队锁",
           "colab-pilot acquire / watch (--channel auto --json) / job submit 无 -s 全自动一条龙与 84/84 全绿验证"
+        ]
+      },
+      {
+        "phase": "V4.8.1 防空烧守卫（idle_guard）三重物理验真防误报与温和提醒节流",
+        "period": "2026-12-28",
+        "status": "done",
+        "summary": "针对脱机后台守护进程训练期间上游 Jupyter 内核恒报 status=idle 且缓存开卡初始 0 MiB/0% 快照，导致 idle_guard 从开卡时间一路累加并在每 15 分钟弹 Windows 置顶弹窗轰炸的生产 Bug，落地四层根治方案：(1) pilot.jobs 活跃与刚结束作业强关联——/api/state 与 idle_guard 巡检发现绑定会话的活跃作业即刻直标 running（附带 active_job_id / active_job_entry 并更新前端卡片样式）且清零闲置计时与告警计数，作业结束后闲置起算时刻严禁早于最近作业结束时间；(2) 弹窗/退卡前强制过 nvidia-smi 物理实测门禁（>=5 分钟冷却节流，联合查询显存、GPU 利用率与 --query-compute-apps 计算进程 PID），满足利用率 >=3% 或显存 >=350 MiB 或存在活跃 GPU 进程即判物理在用、复位计时并同步刷成 running；(3) 真闲置温和提醒节流——仅当无活跃作业且实测确认空转满阈值时才触发提醒，同一轮连续真闲置周期内 Windows 桌面弹窗最多弹 1 次（网页端实时刷新闲置分钟数，新任务跑过后周期自动重置）；(4) 新增 3 项专项单测（61/61 pytest + 26/26 Node，87/87 全绿）并无损 WMI 热重启 :8765，在真实在跑实验卡 host-l4-nhaki1（job-pilot_stage_v4-5d2f15）上实测确认 status=running 且 0 误报弹窗。",
+        "deliverables": [
+          "src/colab_pilot_monitor.py: IdleGuardManager 三重物理验真（pilot.jobs 强关联 + nvidia-smi 显存/利用率/PID 门禁 + 单次弹窗节流）与 PilotDashboard._enrich_sessions_with_jobs_and_probes",
+          "src/monitor_ui/app.js & app.css: running 状态徽章、脱机作业信息展示与筛选联动",
+          "tests/test_colab_pilot.py: V4.8.1 三项专项防误报与节流单测（87/87 全绿）+ :8765 无损热重启在线实测"
         ]
       }
     ],

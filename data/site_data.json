@@ -618,11 +618,12 @@
       "accent": "sky",
       "priority": 95,
       "heroMetric": {
-        "value": "V4.8.0 全链路一条龙 · 84/84 测试全绿",
-        "label": "job submit / acquire 默认 host_chrome 零风控抢卡 + 备选降级 + 跨窗口 PID 排队锁 + :8765 CSRF 令牌防护"
+        "value": "V4.8.1 全链路一条龙 · 87/87 测试全绿",
+        "label": "防空烧守卫三重物理验真（零误报）+ host_chrome 零风控抢卡 + 备选降级 + 跨窗口 PID 排队锁 + CSRF 令牌防护"
       },
-      "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。V4.8.0 进一步将全链路打通至任意 AI 工作窗口命令行：调用 colab-pilot job submit（省略 -s）或 colab-pilot acquire 默认走 --channel auto，自动经 WMI 无窗口拉起 :8765 并即时刷新 host_status.json（根治 180s Lazy Sleep 假离线），通过跨窗口 PID 自愈排队锁防多窗口撞车，优先走主机真 Chrome 通道（支持主卡连续缺卡 N 次自动切备选卡并防呆剥离 L4/H100/G4 的 --high-mem）→ 衔接 V4.7.1 页内自动挂网盘 → 脱机守护训练 → 跑完自动退卡一条龙。",
+      "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。V4.8.0 将全链路打通至任意 AI 工作窗口命令行：调用 colab-pilot job submit（省略 -s）或 colab-pilot acquire 默认走 --channel auto，经 WMI 无窗口拉起 :8765 并即时刷新 host_status.json，通过跨窗口 PID 自愈排队锁防多窗口撞车，优先走主机真 Chrome 通道并衔接自动挂盘、脱机训练与自动退卡。V4.8.1 进一步为防空烧守卫（idle_guard）升级三重物理验真与温和提醒节流：强关联活跃与刚结束的 pilot.jobs（活跃脱机作业直标 running 清零闲置计时，结束后从作业结束时刻起算）、弹窗/退卡前强制执行 nvidia-smi 显存/利用率/计算进程 PID 实测门禁（显存 >=350 MiB 或利用率 >=3% 或存在活跃 GPU 进程即判物理在用并自动复位）、真闲置周期内桌面弹窗最多提醒 1 次，彻底根治脱机训练期间每 15 分钟误报弹窗打扰。",
       "highlights": [
+        "V4.8.1 防空烧守卫（idle_guard）三重物理验真防误报 + 温和提醒节流（87/87 测试全绿）：(1) 第一层 pilot.jobs 强关联——/api/state 与 idle_guard 巡检时只要存在绑定到该显卡会话的活跃脱机作业（running/starting/uploading/mounting_drive/syncing/acquiring 等），立刻将该卡状态修正为 running（透传 active_job_id / active_job_entry 并在前端卡片正常展示运行态），清零闲置计时与告警计数；作业结束后闲置起算时刻绝不早于最近作业的结束时间，彻底杜绝从开卡时间一路累加；(2) 第二层 nvidia-smi 物理显卡实测门禁——无活跃 pilot.jobs 且疑似闲置满阈值时，在触发任何告警或自动退卡前强制调用冷却节流（>=5 分钟）的 nvidia-smi 探针（同步查询 GPU 利用率、显存占用与 --query-compute-apps 计算进程 PID），只要满足利用率 >=3% 或显存 >=350 MiB 或存在至少 1 个活跃 GPU 进程即判定物理真正在用，立刻重置闲置计时、更新 probes 与 running 状态且 0 误报（覆盖网页 Notebook / 裸 colab exec 等一切场景）；(3) 第三层真闲置温和提醒节流——仅当无活跃作业且 nvidia-smi 实测确认空转满阈值时才触发提醒，同一轮连续真闲置周期内 Windows 桌面置顶弹窗最多只弹 1 次（网页端/告警记录持续刷新闲置分钟数，不再每 15 分钟无限夺命连环弹；一旦显卡重新跑任务周期自动重置）；已通过 61/61 pytest + 26/26 Node 全绿验收，并无损 WMI 热重启 :8765 在真实在跑实验卡 host-l4-nhaki1（job-pilot_stage_v4-5d2f15）上实测立即转绿为 running 且 0 误报。",
         "V4.8.0 工作窗口 AI 全自动抢卡→挂盘→脱机训练→跑完退卡一条龙 + 多窗口 PID 自愈排队锁（84/84 测试全绿）：(1) 升级 :8765 HostRelayController 新增 POST /api/host/refresh 与 refresh_if_stale(25s) 根治 180s Lazy Sleep 唤醒假离线，完整支持 fallback_gpu + fallback_after（含容量缺卡、降级秒退与假连接超时的连续缺卡自动切备选卡，切到 L4/H100/G4 自动剥离 --high-mem 防呆），并将 acquired_session / acquired_gpu / acquired_endpoint / drive_mounted 写入 /api/state 与 watch_status.json；(2) :8765 升级每实例随机 csrf_token（仅回环 GET /api/state 下发，0 跨域 CORS，严格校验 Origin + X-Colab-Pilot-Request + X-Colab-Pilot-CSRF 防 403 CSRF），新增 LocalMonitorBridge 自动经 WMI 拉起 :8765 并合规调用；(3) 新增跨窗口 PID 级自愈抢卡锁（_runtime/queue/acquire_lock.json，基于 Windows QueryFullProcessImageNameW 核验活进程并自动清理僵尸锁、默认 --wait-queue 优雅排队防撞车、Ctrl-C 自动停当前 watch_run_id 并释放锁）；(4) colab-pilot watch 默认 --channel auto 优先走 host_chrome，新增 AI 专用快捷命令 colab-pilot acquire --gpu A100 --fallback L4 --json；(5) colab-pilot job submit 先 0.5s 本地打包预检再自动抢卡、衔接 V4.7.1 挂盘门禁与脱机守护启动（58/58 pytest + 26/26 Node 全绿）。",
         "V4.7.1 主机页内全自动挂云盘 + 自动保存笔记 + 远程按需补挂（mount_drive）实机通关：在未登录真实 2026 Colab DOM 精确校准左侧文件栏（md-icon-button[command=\"show-files\"]）、挂盘按钮（.mount-drive-button）、页内授权弹窗（Connect to Google Drive）与保存菜单（#file-menu-button -> #file-menu [command=\"save\"]）基础上，在 colab_content.js 实现 ensureDriveMountedInPage() 并修复 Material Web 3 toggle 按钮点击瞬间乐观置位 selected=true 的真机竞态（强依赖 title 变为 Unmount Drive 或文件树出现 drive 才判挂盘成功，已挂状态绝不误点取消挂载，严格仅在 colab.research.google.com 页内操作、绝不触碰 accounts.google.com 外部弹窗）；在 background.js 打通“开卡连上自动挂盘”与“远程独立 action=mount_drive 零打扰在现有标签页补挂”双时机；本机新增 colab-pilot mount-drive / POST /api/host/mount-drive，并在 job submit 挂盘门禁中优先遥控在线主机自动补挂并最多轮询 55 秒（每 4 秒验 os.path.ismount('/content/drive')），挂好直接跳过 colab drivemount 无缝开跑；已通过云端 OTA 热升主机至 v4.7.1 并在在线真卡 host-l4-vklxhj 上实机 0 人工点击成功挂载 /content/drive/MyDrive 且自动完成 File -> Save 永久固化标记（52/52 pytest + 26/26 Node 全绿）。",
         "V4.6.0 主机固定自动挂盘启动本（pinned_notebook_url）+ 0 人工点击原生挂载 /content/drive + 20 秒自动挂盘等待探针：利用 Google Colab 官方原生单笔记本永久记住自动挂载云盘机制，主机扩展在启动/热重载/心跳时以严格只读方式扫描已打开的 /drive/<ID> 标签页（绝不关闭、刷新或激活当前在跑显卡标签页），自动锁定规范化固定启动本 URL（https://colab.research.google.com/drive/<ID>?hl=en）并在未来每次开卡（含 fresh_tab=true）复用该本替代 #create=true；支持远程 dom_config 覆盖/重置与 404/Notebook not found 自动清空回退 #create=true 自愈；Popup 与 :8765 顶栏/设置页同步透传展示绑定状态；本机 job submit 开跑前增加最多 20 秒（每 3 秒一次）os.path.ismount(/content/drive) 原生自动挂载等待探针，挂好直接秒过无需调 colab drivemount，超时未挂才回退（50/50 pytest + 21/21 Node 全绿，已发布 v4.6.0 云端 OTA）。",
@@ -670,7 +671,11 @@
           "value": "每轮 120～180 秒真随机 · T4 暖机热切 A100 · A100 高内存优先"
         },
         {
-          "label": "V4.8 全自动一条龙与测试验证",
+          "label": "V4.8.1 防空烧三重物理验真与测试验证",
+          "value": "61/61 pytest + 26/26 Node (87/87 全绿) · pilot.jobs 强关联 + nvidia-smi 显存/利用率/PID 物理门禁 + 真闲置单次温和桌面提醒"
+        },
+        {
+          "label": "V4.8.0 全自动一条龙与测试验证",
           "value": "58/58 pytest + 26/26 Node (84/84 全绿) · job submit / acquire 默认 host_chrome + 备选降级 + 跨窗口 PID 排队锁 + CSRF Token 防护"
         },
         {
@@ -879,9 +884,19 @@
           "title": "V4.7.1 上线 Colab 页内全自动挂云盘（Files -> Mount Drive -> Connect to Google Drive -> File -> Save）、远程按需 action=mount_drive、job submit 55 秒自动遥控主机补挂及 Material Web 3 toggle 乐观 selected 竞态根治，主机云端 OTA 热升 v4.7.1 并在在线真卡 host-l4-vklxhj 上 0 点击实机挂载 /content/drive/MyDrive 成功（52/52 pytest + 26/26 Node 全绿）",
           "done": true,
           "date": "2026-12-28"
+        },
+        {
+          "title": "V4.8.0 打通工作窗口 AI 全自动一条龙（acquire / job submit 默认 host_chrome、备选降级、180s Lazy Sleep 即时刷新、跨窗口 PID 自愈排队锁与回环 CSRF Token 防护，84/84 测试全绿）",
+          "done": true,
+          "date": "2026-12-28"
+        },
+        {
+          "title": "V4.8.1 根治脱机训练期间防空烧守卫（idle_guard）误判闲置并每 15 分钟弹 Windows 弹窗 Bug：落地 pilot.jobs 强关联（活跃直标 running + 结束重算闲置）、弹窗前 nvidia-smi 显存/利用率/计算进程 PID 物理门禁与真闲置单次温和提醒节流，61/61 pytest + 26/26 Node (87/87) 全绿并无损 WMI 热更新 :8765 在在线真卡 host-l4-nhaki1 上实测通过",
+          "done": true,
+          "date": "2026-12-28"
         }
       ],
-      "nextStepOrBlocker": "主机已通过云端 OTA 无感热升至 v4.7.1，并在在线真卡 host-l4-vklxhj 上实机 0 人工点击完成 /content/drive/MyDrive 自动挂载与 File -> Save 持久化标记；后续开卡与 job submit 均已具备全自动挂盘闭环。",
+      "nextStepOrBlocker": "V4.8.1 已完成 :8765 无损 WMI 热重启上线并在真实在跑实验卡 host-l4-nhaki1（job-pilot_stage_v4-5d2f15）上实测通过（卡片准确显示 running，0 误报闲置弹窗）；全链路已具备零风控自动抢卡、页内自动挂盘、脱机训练守护与三重物理验真防空烧闭环。",
       "repoUrl": "https://github.com/754717731/colab-local-pilot",
       "repoVisibility": "public",
       "suggestedRepoUrl": null,
