@@ -4254,7 +4254,7 @@
     }
   },
   "wsp-arch-arena": {
-    "executiveSummary": "WSP-Arch-Arena 现已跑通从 21M 原型到 100M × 20 亿真实 FineWeb-Edu 语料的原生可编程双轨架构缩放全链：（1）前四阶段完成 18M 五强擂台、EngramNet-100M、冻结 Qwen3-4B 热插拔 EngramNet v2 与零反传闭式 Bank C Prism-EngramNet-4B（S2F 41.0% Free-Gen，Opus 5.5 PASS）；（2）Phase 5-1 确立原生可编程双轨神经冯·诺依曼架构 NeumannNet（h_soft 软语义 GQA + 物理隔离 64 维定界数字总线 r_bus + 施密特触发 4-bit BCD 硬核指令槽，max|W|=4.0），本地 21M 原型通过 AGY Claude Opus 5.5 三轮独立对抗审计；（3）Phase 5-2 借助自研零落盘 PAT 四端 GitHub/Drive/Colab 控制总线，在单卡 Colab A100-40GB 上 14.8 小时全自动跑通 100M × 2.00B FineWeb-Edu 等参正面对决：NeumannNet-100M（100.24M）纯语言验证集 PPL 达 18.8138，与等参 StdTrans-100M（100.54M）的 18.8083 仅差 +0.0055（+0.029%，29/39 检查点领先），双轨速度开销缩至仅 -0.50%（75.71k vs 76.09k tok/s）；5.75 分钟 Phase-B 标定（19.5254 PPL）+ 61.2ms 零反传 4 程序并发编译后，在真 FP32、BF16、全机 W8（100.33M 元素量化）及 W8+BF16 双压缩下，含 128 位超长外推加法（20/20）与 5 跳状态机（24/24）在内的 36/36 项评测全部 100.0%，编译后零遗忘（ΔPPL=0.0000）、S→F→S 8/8、策略热替换 64/64、0.843ms 零残余卸载（0.000000）。",
+    "executiveSummary": "WSP-Arch-Arena 现已推进至 Phase 5-3（NeumannNet-100M v2 去玩具化云端四路 PK 完赛）：（1）前序完成 18M 五强擂台、EngramNet-100M、冻结 Qwen3-4B 闭式 Bank C（S2F 41.0%，Opus 5.5 PASS）、NeumannNet 21M 三轮 Opus 5.5 过关与 Phase 5-2 Colab A100 100M×2.00B FineWeb-Edu 等参对决（纯 LM 18.8138 vs StdTrans 18.8083，仅差 +0.0055 / 99.5% 吞吐，4 精度×9 项 36/36 全 100%）；（2）Phase 5-3（A100 1.00B 预训练 + L4 四路正面 PK，Colab Local Pilot V4.5.0 零本机权重落盘自动退卡）将总线扩至 128 维并上线通用 Neumann-ISA AST 编译器，复用网盘 2.00B StdTrans-100M（18.8085）作为保守 2× 预训练强对照组：5 套全新未见程序（Security DNF / Policy v2 热换 / 3 分类财务审批 / HIPAA 嵌套否定 / 3 位非线性 XOR）在越狱包裹已知概念集上于真 FP32、BF16、全机 W8（101.0M 元素）及 W8+BF16 四精度全员 100.0%（400/400，单程序 1.65–1.94ms 编译，编译 ΔPPL=+0.0139），全面碾压 Prompting（35%）、LoRA+Replay（45–84%，182s 训练，+5.7538 PPL 遗忘）并击败 Regex（81.3–96.3%）；散文包裹 8/32/64/128 位 OOD 加法四精度全 100%（320/320）；180,224 个日常词芯片误触仅 11 次（0.0061%），0.826ms 全卸载残差 0.000000；（3）同时诚实揭示两大真实边界：100M×1B 底座在零词重叠隐喻同义词上仅平齐默认类/Regex 地板（78.8%/37.5%/81.3%）；256 实体随机双极编码在 Phase-B 出现陡峭顿悟悬崖（ch1: 0.89→0.287，ch3: 0.61→0.106 在第 1600 步被截断，致未见模板多跳 0/32、KV 3–6/32），直接给出 v3 零背诵词嵌入投影寻址与大底座协同的清晰突破口。",
     "problemAndMotivation": "前人权重空间编程（WSP，如 Mini-Loch Ericht 与编译式 Transformer）揭示了标准 Transformer 的三大底层硬件矛盾：（1）单残差流叠加态严重串扰，把符号程序硬写进语义主干会立刻拖垮语言能力；（2）靠 10^4:1 Softmax 温度尖峰模拟精确寻址在 INT8/BF16 低精度下极易发生灾难性坍塌；（3）依赖微弱模拟电压（如 ±0.10 间隔）的多位进位会在神经网络软解析抖动下迅速失真。同时，外挂冻结大模型路线（EngramNet v2 / Prism-WSP）虽无需从零预训练，却无法赋予模型从底层支持任意精确符号电路（如 64–128 位精确加法、任意多跳状态机与毫秒级安全策略热插拔）的原生可编程硬件接口。NeumannNet 的核心科学问题正是：能否设计一种原生支持“软直觉 + 硬电路”物理双轨分离的语言模型架构，使其既不牺牲常规预训练语言能力，又能通过极低代价的固定接口（ABI）标定，在部署后无需任何梯度反传即可毫秒级编译、热改与零残余卸载多类抗量化白盒符号程序？",
     "architecture": {
       "overview": "NeumannNet 采用软硬物理双轨（Dual-Rail Neural Von Neumann）设计：（1）软轨 h_soft 为标准 Pre-Norm RoPE GQA + SwiGLU 语言主干（RoPE 频表采用在线 FP32 计算以免疫 model.to(bf16) 精度衰减），主导自然语言建模与 ABI 语境解析；（2）硬轨 r_bus ∈ [-4,+4]^64 为独立定界数字寄存器总线，通过软硬接口桥（SoftHardBridge：零初始化读出写回、按位门控读取）与软轨按标准 ABI 通信；（3）硬件指令槽（QuantSafeProgramSlot）具备片选线（Chip-Enable）、严格因果左移卷积、3 级级联硬饱和门 ALU（hard_step(x)=clamp(4x,0,1)）与按行冻结止动机制（保证 0.000000 跨样本独立性），所有编译权重严格满足 max|W|<=4.0；（4）闭式零反传 WSP 编译器将 64 维总线划分为 4 个互不重叠的数字切片：Slot 0 施密特触发 4-bit BCD 纹波进位加法器（±0.375 抗噪裕度）、Slot 1  Sylvester-Hadamard ±1.0 多跳状态机（支持 O(1) S→F→S 原位改边）、Slot 2 3-子句 DNF 安全护栏（<1ms 策略热替换）与 Slot 3 24 条关联动态事实库；（5）两阶段无泄漏训练协议：Phase A 100% 纯语料预训练 → Phase B 短时（400 步）抗遗忘回放 + 均匀随机输出目标 ABI 标定（训练期 0% 评测程序泄漏）→ Phase C 部署期 26.3ms 闭式并发编译。",
@@ -4322,8 +4322,8 @@
       ]
     },
     "quantitativeResults": {
-      "sectionTitle": "NeumannNet-100M × 2.00B FineWeb-Edu Colab A100 等参缩放实证（Phase 5-2）与 21M/4B 全景总览",
-      "summary": "100M 缩放实测在单卡 NVIDIA A100-SXM4-40GB 上以完全相同的随机种子（2026）、词表（TinyLlama V=32,000）与 FineWeb-Edu sample-10BT 数据流串行完成 3,814 步（1,999,634,432 tokens），所有指标直接取自同步回传的原始 JSON 证据文件，并诚实界定单种子与模板绑定 ABI 范围。",
+      "sectionTitle": "NeumannNet-100M v2 去玩具化四路 PK（Phase 5-3）与 2.00B 等参缩放（Phase 5-2）全景实证",
+      "summary": "汇集 Colab A100 + L4 实测原始 JSON 数据（results/colab_100m/ 与 results/colab_100m_v2/），完整呈现 Neumann-ISA 5 套未见程序越狱四精度 100% 突破、414× 更低遗忘优势，以及零词重叠隐喻与 256 实体顿悟悬崖两大诚实边界。",
       "table": {
         "columns": [
           "模型 / 阶段（同随机种子 & 同数据流）",
@@ -4332,6 +4332,18 @@
           "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
         ],
         "rows": [
+          [
+            "NeumannNet-100M v2 (100.39M, 1.00B tok, 128d 总线, Phase 5-3)",
+            "纯 LM 23.971 · 低税标定 +0.238 (800st) / 均衡标定 +0.999 (1600st)",
+            "5 未见 ISA 越狱 (seen_vocab_jb) 4 精度 400/400 (100.0%, 1.7ms 热换) · 散文 128d OOD 320/320 (100.0%) · 18 万词误触 0.0061%",
+            "编译 ΔPPL=+0.0139 · 0.826ms 零残余卸载；诚实边界：0 重叠隐喻平齐地板 (78.8%)，256 实体随机码顿悟截断 (多跳 0/32, KV 3–6/32)"
+          ],
+          [
+            "Phase 5-3 四路对手 PK（复用 2.00B StdTrans-100M 强对照）",
+            "StdTrans-2B 基线 18.8085 · LoRA+Replay 后 24.5623 (+5.7538 PPL 遗忘)",
+            "Prompting P1 越狱 35% (0重叠 20%) · Regex 越狱 81–96% (0重叠 38–81%) · LoRA+Replay 182s 训练后 P1 82.5% / P2 78.8% / 3-Class 45.0%",
+            "NeumannNet-v2 换规则快 ~100,000×、遗忘低 414×、越狱精度高 +16.2 至 +55.0 pp"
+          ],
           [
             "StdTrans-100M 等参对照 (100.54M, 2.00B FineWeb-Edu)",
             "Val PPL 18.8083 · 76.09k tok/s · 35.3 GB (7.31h)",
@@ -4372,16 +4384,16 @@
       },
       "keyFindings": [
         {
-          "title": "100M × 2.00B 真实语料缩放定律：双轨架构速度税与语言税双双归零",
-          "detail": "从 21M 升维至 100M（参数 5×、训练 token 68×）后，因主干 GQA/SwiGLU 计算占比提升，64 维数字总线的吞吐开销从 -10.0% 骤降至 -0.50%（75.71k vs 76.09k tok/s）；纯语言收敛与等参 StdTrans-100M 几乎完全重合（18.8138 vs 18.8083，差 +0.0055 PPL / +0.029%，且 29/39 检查点领先）。"
+          "title": "通用 Neumann-ISA 编译器打破写死 4 电路质疑（5 未见程序越狱四精度 400/400 全 100%）",
+          "detail": "将总线扩至 128 维后，任意优先级决策 AST（含 3 分类财务审批、HIPAA 嵌套否定、3 位非线性 XOR）均可在 1.65–1.94ms 零反传编入 Slot 0，在对抗越狱语境下于 FP32/BF16/W8/W8+BF16 全员 100.0%，显著击败 Regex（81–96%）、Prompting（35%）与 2× 预训练的 LoRA+Replay（45–84% 且 +5.75 PPL 遗忘）。"
         },
         {
-          "title": "大尺度下 W8+BF16 双压缩稳定性反而进一步提升（36/36 全清场）",
-          "detail": "21M 原型在 W8+BF16 双压缩下 5 跳为 23/24（95.8%）；升至 100M 后，软语义主干对 ABI 边界的解析信噪比更高，推动全部 4 种精度（FP32 / BF16 / W8 / W8+BF16）× 9 项基准（含 128 位超长外推加法）36/36 全部 100.0%，且编译后 ΔPPL=0.0000、卸载 0.843ms 零残留。"
+          "title": "诚实边界 ①：100M×1B 小底座在零词重叠隐喻同义词上触达语义天花板",
+          "detail": "面对与校准语料 0 实词重叠的隐喻暗语，100M 小模型在 P1/3-Class/HIPAA 上得分 78.8%/37.5%/81.3%，与默认类/Regex 地板基本持平——说明双轨架构解耦了符号执行（100% 精确）与语义理解（受限于软脑规模），需嫁接 1B–4B+ 底座释放跨词泛化。"
         },
         {
-          "title": "诚实披露 100M 标定代价（+0.71 PPL）与四端工程闭环实战经验",
-          "detail": "100M 达到更尖锐的 18.81 PPL 最优点后，沿用 21M 风格的 cal_trunk_lr=1e-4 带来 +0.7116 PPL 标定代价，下一步调低 trunk LR（2e-5~5e-5）或冻结浅层主干预计可将其压回 +0.2 PPL 以内；实战中通过四端遥测精准捕获并热修复了 PyArrow/HF-streaming Linux 退出死锁与 Drive FUSE fsync 报错，实现 14.8 小时无人值守完赛与一键远程退卡。"
+          "title": "诚实边界 ②：256 实体随机双极码出现陡峭顿悟悬崖，指明 v3 零背诵寻址路线",
+          "detail": "Phase-B 分通道日志清晰记录 ch0/ch2 迅速收敛至 <0.0025，而 256 实体随机 ±1 码（ch1/ch3）平缓 800 步后在第 1000 步突然顿悟骤降（0.89→0.287, 0.61→0.106）但在第 1600 步被截断。这直接指明 v3 核心重构：用词嵌入固定随机投影 sign(P_fixed·E_tok) 替代桥接层死记硬背实体编码，0 步背诵直通 32,000 全词表。"
         }
       ],
       "headers": [
@@ -4397,6 +4409,18 @@
         "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
       ],
       "rows": [
+        [
+          "NeumannNet-100M v2 (100.39M, 1.00B tok, 128d 总线, Phase 5-3)",
+          "纯 LM 23.971 · 低税标定 +0.238 (800st) / 均衡标定 +0.999 (1600st)",
+          "5 未见 ISA 越狱 (seen_vocab_jb) 4 精度 400/400 (100.0%, 1.7ms 热换) · 散文 128d OOD 320/320 (100.0%) · 18 万词误触 0.0061%",
+          "编译 ΔPPL=+0.0139 · 0.826ms 零残余卸载；诚实边界：0 重叠隐喻平齐地板 (78.8%)，256 实体随机码顿悟截断 (多跳 0/32, KV 3–6/32)"
+        ],
+        [
+          "Phase 5-3 四路对手 PK（复用 2.00B StdTrans-100M 强对照）",
+          "StdTrans-2B 基线 18.8085 · LoRA+Replay 后 24.5623 (+5.7538 PPL 遗忘)",
+          "Prompting P1 越狱 35% (0重叠 20%) · Regex 越狱 81–96% (0重叠 38–81%) · LoRA+Replay 182s 训练后 P1 82.5% / P2 78.8% / 3-Class 45.0%",
+          "NeumannNet-v2 换规则快 ~100,000×、遗忘低 414×、越狱精度高 +16.2 至 +55.0 pp"
+        ],
         [
           "StdTrans-100M 等参对照 (100.54M, 2.00B FineWeb-Edu)",
           "Val PPL 18.8083 · 76.09k tok/s · 35.3 GB (7.31h)",
@@ -4430,6 +4454,22 @@
       ]
     },
     "codebaseMap": [
+      {
+        "path": "neumann_net/NEUMANN_PHASE3_V2_DETOYED_REPORT.md",
+        "description": "Phase 5-3 NeumannNet-100M v2 去玩具化四路 PK 完整技术报告（含 5 未见 ISA 100% 与两大诚实边界剖析）。"
+      },
+      {
+        "path": "figures/fig11_neumann_v2_detoyed_100m.png",
+        "description": "Phase 5-3 四联高清论文图（越狱 4 路 PK、工程白盒记分卡、Phase-B 四通道顿悟曲线、零重叠隐喻边界）。"
+      },
+      {
+        "path": "neumann_net/v2/",
+        "description": "NeumannNet v2 通用 Neumann-ISA 编译器（isa_compiler.py）、零重叠自然语言/越狱考题（nl_benchmarks.py）与 A100/L4 自动复用续跑套件（run_v2_a100_suite.py）。"
+      },
+      {
+        "path": "results/colab_100m_v2/",
+        "description": "Colab A100 + L4 轻量化原始 JSON 与日志证据包（重权重 0 本机占用存于共享云盘 Colab_Shared/neumann_v2_100m）。"
+      },
       {
         "path": "neumann_net/NEUMANN_PHASE2_100M_COLAB_REPORT.md",
         "description": "NeumannNet-100M × 2.00B FineWeb-Edu Colab A100 缩放实证完整技术报告（含 36/36 全精度矩阵与 21M→100M 缩放定律）。"
@@ -4471,26 +4511,30 @@
       {
         "date": "2026-12-26",
         "event": "上线零落盘 PAT 四端 GitHub/Drive/Colab 闭环总控，在单卡 A100-40GB 14.8 小时全自动跑通 NeumannNet-100M vs StdTrans-100M（2.00B FineWeb-Edu tokens）：纯 LM 18.8138 vs 18.8083（+0.0055 PPL / 99.5% 吞吐持平），61.2ms 编译后 4 精度×9 项 36/36 全部 100.0%（含 128 位 OOD 与 W8+BF16），ΔPPL=0.0000，完赛远程一键释放 A100。"
+      },
+      {
+        "date": "2026-12-28",
+        "event": "通过 Colab Local Pilot V4.5.0（双层防 45 分钟误踢心跳 + Drive FUSE 硬门禁 + 250 步原子断点 + --auto-stop）在 A100 + L4 完成 NeumannNet-100M v2 去玩具化全套四路 PK：5 套未见 Neumann-ISA 程序越狱四精度 400/400（100.0%，1.7ms 热换，全面领先 Regex/Prompting/2B-LoRA+Replay）、散文 128 位 OOD 320/320（100.0%）、18 万词误触 0.0061%；同时诚实暴露零词重叠隐喻天花板与 256 实体随机码顿悟悬崖，确立 v3 零背诵词嵌入投影寻址与 1B–4B+ 底座路线。"
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "WSP-Arch-Arena 已在真实 100M 参数 × 20 亿 FineWeb-Edu 语料尺度跑通 NeumannNet 等参零税缩放与 36/36 全精度满贯（含 128 位 OOD 与 W8+BF16），完整原始 JSON、Fig 10 高清论文图及四端零落盘协同代码已全部推送私有主仓。",
+      "currentStateDiagnosis": "NeumannNet-100M v2 去玩具化四路 PK 已全部完赛并安全退卡（A100+L4，重权重零本机占用存共享云盘 Colab_Shared/neumann_v2_100m），完整证据与 Fig 11 已推送私有主仓。核心突破（通用 ISA 5 未见程序越狱 4 精度 100%、100,000× 更快热换、414× 更低遗忘、散文 128d OOD 100%）与两大真边界（100M 零重叠隐喻地板、256 实体随机码顿悟悬崖）均已量化定锚。",
       "entryFilesToReadFirst": [
-        "neumann_net/NEUMANN_PHASE2_100M_COLAB_REPORT.md",
-        "results/colab_100m/wsp_eval_100m_neumann.json",
-        "figures/fig10_neumann_phase2_100m_colab.png",
-        "neumann_net/colab_a100/USER_SETUP_GUIDE.md",
-        "neumann_net/NEUMANN_PHASE1_21M_REPORT.md"
+        "neumann_net/NEUMANN_PHASE3_V2_DETOYED_REPORT.md",
+        "results/colab_100m_v2/neumann_v2_100m_master_results.json",
+        "figures/fig11_neumann_v2_detoyed_100m.png",
+        "neumann_net/v2/isa_compiler.py",
+        "neumann_net/NEUMANN_PHASE2_100M_COLAB_REPORT.md"
       ],
       "quickRunCommands": [
-        "python -B neumann_net/colab_a100/local_sync_control.py clear-stop",
-        "python -B neumann_net/colab_a100/local_sync_control.py status",
-        "python -B neumann_net/plot_phase2_100m_fig10.py"
+        "python -B neumann_net/v2/isa_compiler.py",
+        "python -B neumann_net/v2/plot_fig11_v2_detoyed.py",
+        "colab-pilot status --json"
       ],
       "nextActionChecklist": [
-        "在现有 100M Drive 断点上做 5 分钟低 trunk LR（2e-5~5e-5）Phase-B 消融，把 +0.71 PPL 标定代价进一步压至 +0.2 PPL 以内。",
-        "扩展自由自然语言句式（多模板/口语改写）ABI 解析泛化，验证非固定前缀触发下的 128 位加法与多跳编译精度。",
-        "使用已就绪的 clear-stop + 6-Cell Notebook 推进 304M（10B tokens）与 1.15B（20B tokens）跨尺度缩放并收口顶会论文。"
+        "v3 核心架构重构：以零背诵词嵌入固定投影寻址 sign(P_fixed @ E_embed[tok]) + 指针复制头取代桥接层死记随机双极实体码，0 步背诵支持 32,000 全词表多跳与动态 KV。",
+        "将双轨桥接至语义级底座（Qwen3-1.7B/4B 或 1B FineWeb-Edu）攻破零词重叠隐喻同义词泛化，实现既 100% 抗越狱又远超 Regex 的真实自然语言程序化引擎。",
+        "收口全套多尺度数据后邀请 Claude Opus 5.5 进行最终顶会级盲审定稿。"
       ]
     }
   },
