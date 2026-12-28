@@ -4857,6 +4857,12 @@
             "同步修复实时日志无缓冲刷新、旧日志归档、抢卡即刻触发列表刷新与 Toast 定位防遮挡 5 项实机细节"
           ],
           [
+            "V4.8.0 工作窗口 AI 全自动一条龙与多窗口 PID 排队锁",
+            "HostRelayController fallback/Lazy Sleep 刷新 / LocalMonitorBridge CSRF / AcquireLockManager 僵尸锁自愈 / acquire & job submit 闭环",
+            "58/58 pytest + 26/26 Node (84/84 全绿) + :8765 V4.8.0 WMI 热重启实测 HTTP 200",
+            "未传 -s 时先 0.5s 本地打包预检，再自动走 host_chrome 零风控抢卡→自动挂盘→脱机守护→跑完退卡，严守 0 跨域 CORS 与 403 CSRF 拦截"
+          ],
+          [
             "Windows NTFS 跨进程文件锁防碰撞加固",
             "WinError 5 5次重试故障注入 / 持续20次锁死非致命蹲卡保护 / 1写80次×4读线程 NTFS 真实并发压测",
             "36/36 pytest PASS（0 PermissionError / 0 JSONDecodeError / 0 .tmp 残留）",
@@ -5085,6 +5091,17 @@
         "date": "2026-12-27",
         "title": "V4.1 主机 Chrome 扩展实机问题根治与远程选择器热调优上线",
         "detail": "基于首次实机回传日志与未登录线上 2026 Colab 真实 DOM 验证，修复两大核心问题：(1) checkSafetyGate 精确区分 Colab 默认隐形 .grecaptcha-badge / anchor 与视口可见 >=220x220 bframe 图形挑战，彻底消除误报停机；(2) simulateRealMouseClick 派发完整 pointerdown/mousedown/mouseup/pointerup/click 事件序列并校验祖先链可见性与 30s 工具栏就绪等待，稳定打开 #runtime-menu → Change runtime type 与 mwc-radio[value=GPU,A100]；(3) command.json → background.js → colab_content.js 全链路透传纯 JSON dom_config，并在主机部署包新增一键热更新已装插件.cmd（40/40 pytest + 9/9 Node 全绿）。"
+      },
+      {
+        "phase": "V4.8.0 AI 工作窗口全自动抢卡+挂盘+训练一条龙与多窗口 PID 排队锁",
+        "period": "2026-12-28",
+        "status": "done",
+        "summary": "彻底打通跨工作区 AI 命令行从 0 抢卡到训练退卡的全链路闭环：(1) :8765 HostRelayController 新增 POST /api/host/refresh 与 >25s 即时拉取 host_status.json 根治 180s Lazy Sleep 假离线，完整支持 fallback_gpu + fallback_after（主卡连续缺卡/降级/假连接满 N 次自动切备选卡并防呆剥离 L4/H100/G4 的 --high-mem）及 acquired_session/gpu/endpoint/drive_mounted 落盘；(2) :8765 强化回环 CSRF Token（X-Colab-Pilot-CSRF + 0 跨域 CORS），新增 LocalMonitorBridge 自动经 WMI 拉起 :8765 并合规调用；(3) 新增跨窗口 PID 自愈排队锁（_runtime/queue/acquire_lock.json，死进程自动清理、并发优雅排队、Ctrl-C 自动停当前 watch_run_id 并释锁）；(4) colab-pilot watch 默认 --channel auto 优先走 host_chrome，新增 AI 快捷命令 colab-pilot acquire，升级 colab-pilot job submit 先本地预检再走全自动抢卡+挂盘+脱机守护一条龙（58/58 pytest + 26/26 Node 全绿）。",
+        "deliverables": [
+          "HostRelayController fallback_gpu/fallback_after + Lazy Sleep 即时刷新 + watch_status.json 同步",
+          "LocalMonitorBridge (WMI 自启 + X-Colab-Pilot-CSRF) 与 AcquireLockManager 跨窗口 PID 排队锁",
+          "colab-pilot acquire / watch (--channel auto --json) / job submit 无 -s 全自动一条龙与 84/84 全绿验证"
+        ]
       }
     ],
     "restartAndNextPlaybook": {

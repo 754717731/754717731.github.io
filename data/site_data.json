@@ -596,8 +596,8 @@
     {
       "id": "colab-local-pilot",
       "title": "Colab Local Pilot",
-      "titleEn": "V4.7 In-Page Auto Drive Mount, Auto-Save Notebook & Remote mount_drive Closure",
-      "subtitle": "主机开卡后及远程按需（mount_drive）Colab 页内全自动挂载云端硬盘 + 自动保存笔记固化标记 + job submit 55 秒自动遥控补挂 + 全自动云端 OTA 控制台",
+      "titleEn": "V4.8 Full-Auto AI One-Stop GPU Acquire, Drive Mount, Detached Training & PID Queue Lock",
+      "subtitle": "任意工作窗口 AI 一键全自动抢卡（默认走主机真 Chrome 零风控通道 + 备选降级 + 休眠唤醒刷新）→ 页内自动挂网盘 → 脱机训练 → 跑完退卡一条龙 + 多窗口 PID 自愈排队锁",
       "category": "agent-infra",
       "status": "milestone",
       "statusText": "阶段里程碑",
@@ -607,11 +607,12 @@
       "accent": "sky",
       "priority": 95,
       "heroMetric": {
-        "value": "V4.7.1 实机通关 · 78/78 测试全绿",
-        "label": "实机远程一键挂好在线 L4 (/content/drive/MyDrive) + File->Save 固化标记 + 云端 OTA v4.7.1"
+        "value": "V4.8.0 全链路一条龙 · 84/84 测试全绿",
+        "label": "job submit / acquire 默认 host_chrome 零风控抢卡 + 备选降级 + 跨窗口 PID 排队锁 + :8765 CSRF 令牌防护"
       },
-      "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。本机 :8765 中文台显示主机在线心跳并提供一键远程开卡，指令和回执经 GitHub 私有孤儿分支中继，使用 ETag 条件请求降低空转读取开销，具备自动收编条件时按 1 秒周期接管主机新建的孤儿实例并续鲜 runtimeProxyInfo。扩展闲时对 Google 0 请求，采用多层 Shadow DOM 和三语界面适配，每轮重新随机等待 2～3 分钟，提供先连 T4 暖机再热切 A100、A100 高内存池优先策略，遇到登录页或验证码立即停止。接管后延续本机代码直传、云端后台脱机训练、GitHub 轻量指标与共享 Google Drive 重型权重原子归档，实现主机开卡、本机交任务、子号共享云盘保存结果的闭环。“零风控”描述原生浏览器与遇验证停机的设计目标，当前主机开卡成功率和端到端收编延迟留待实机验收。",
+      "summary": "Colab Local Pilot V4 在原有命令行通道上加入主机原装 Chrome 网页代开卡通道。针对官方 google-colab-cli 在 A100 / H100 / L4 等付费高端卡申请中约 30 秒出现网关 503 超时的上游报告（#273 / #282 / #292），以及主号跨设备登录带来的额外验证风险，主机保留原有 Chrome 登录态与原 IP，由内部 Manifest V3（MV3）扩展完成网页选卡。V4.8.0 进一步将全链路打通至任意 AI 工作窗口命令行：调用 colab-pilot job submit（省略 -s）或 colab-pilot acquire 默认走 --channel auto，自动经 WMI 无窗口拉起 :8765 并即时刷新 host_status.json（根治 180s Lazy Sleep 假离线），通过跨窗口 PID 自愈排队锁防多窗口撞车，优先走主机真 Chrome 通道（支持主卡连续缺卡 N 次自动切备选卡并防呆剥离 L4/H100/G4 的 --high-mem）→ 衔接 V4.7.1 页内自动挂网盘 → 脱机守护训练 → 跑完自动退卡一条龙。",
       "highlights": [
+        "V4.8.0 工作窗口 AI 全自动抢卡→挂盘→脱机训练→跑完退卡一条龙 + 多窗口 PID 自愈排队锁（84/84 测试全绿）：(1) 升级 :8765 HostRelayController 新增 POST /api/host/refresh 与 refresh_if_stale(25s) 根治 180s Lazy Sleep 唤醒假离线，完整支持 fallback_gpu + fallback_after（含容量缺卡、降级秒退与假连接超时的连续缺卡自动切备选卡，切到 L4/H100/G4 自动剥离 --high-mem 防呆），并将 acquired_session / acquired_gpu / acquired_endpoint / drive_mounted 写入 /api/state 与 watch_status.json；(2) :8765 升级每实例随机 csrf_token（仅回环 GET /api/state 下发，0 跨域 CORS，严格校验 Origin + X-Colab-Pilot-Request + X-Colab-Pilot-CSRF 防 403 CSRF），新增 LocalMonitorBridge 自动经 WMI 拉起 :8765 并合规调用；(3) 新增跨窗口 PID 级自愈抢卡锁（_runtime/queue/acquire_lock.json，基于 Windows QueryFullProcessImageNameW 核验活进程并自动清理僵尸锁、默认 --wait-queue 优雅排队防撞车、Ctrl-C 自动停当前 watch_run_id 并释放锁）；(4) colab-pilot watch 默认 --channel auto 优先走 host_chrome，新增 AI 专用快捷命令 colab-pilot acquire --gpu A100 --fallback L4 --json；(5) colab-pilot job submit 先 0.5s 本地打包预检再自动抢卡、衔接 V4.7.1 挂盘门禁与脱机守护启动（58/58 pytest + 26/26 Node 全绿）。",
         "V4.7.1 主机页内全自动挂云盘 + 自动保存笔记 + 远程按需补挂（mount_drive）实机通关：在未登录真实 2026 Colab DOM 精确校准左侧文件栏（md-icon-button[command=\"show-files\"]）、挂盘按钮（.mount-drive-button）、页内授权弹窗（Connect to Google Drive）与保存菜单（#file-menu-button -> #file-menu [command=\"save\"]）基础上，在 colab_content.js 实现 ensureDriveMountedInPage() 并修复 Material Web 3 toggle 按钮点击瞬间乐观置位 selected=true 的真机竞态（强依赖 title 变为 Unmount Drive 或文件树出现 drive 才判挂盘成功，已挂状态绝不误点取消挂载，严格仅在 colab.research.google.com 页内操作、绝不触碰 accounts.google.com 外部弹窗）；在 background.js 打通“开卡连上自动挂盘”与“远程独立 action=mount_drive 零打扰在现有标签页补挂”双时机；本机新增 colab-pilot mount-drive / POST /api/host/mount-drive，并在 job submit 挂盘门禁中优先遥控在线主机自动补挂并最多轮询 55 秒（每 4 秒验 os.path.ismount('/content/drive')），挂好直接跳过 colab drivemount 无缝开跑；已通过云端 OTA 热升主机至 v4.7.1 并在在线真卡 host-l4-vklxhj 上实机 0 人工点击成功挂载 /content/drive/MyDrive 且自动完成 File -> Save 永久固化标记（52/52 pytest + 26/26 Node 全绿）。",
         "V4.6.0 主机固定自动挂盘启动本（pinned_notebook_url）+ 0 人工点击原生挂载 /content/drive + 20 秒自动挂盘等待探针：利用 Google Colab 官方原生单笔记本永久记住自动挂载云盘机制，主机扩展在启动/热重载/心跳时以严格只读方式扫描已打开的 /drive/<ID> 标签页（绝不关闭、刷新或激活当前在跑显卡标签页），自动锁定规范化固定启动本 URL（https://colab.research.google.com/drive/<ID>?hl=en）并在未来每次开卡（含 fresh_tab=true）复用该本替代 #create=true；支持远程 dom_config 覆盖/重置与 404/Notebook not found 自动清空回退 #create=true 自愈；Popup 与 :8765 顶栏/设置页同步透传展示绑定状态；本机 job submit 开跑前增加最多 20 秒（每 3 秒一次）os.path.ismount(/content/drive) 原生自动挂载等待探针，挂好直接秒过无需调 colab drivemount，超时未挂才回退（50/50 pytest + 21/21 Node 全绿，已发布 v4.6.0 云端 OTA）。",
         "V4.5.0 根治陈旧 Colab 标签页“10 秒假连接”循环 + 同源后端真实例验真 + 主机零接触 OTA 自动升级闭环：针对先前被回收的旧标签页残留 `colab-usage-bar` DOM 与 `Reconnect` 按钮导致扩展 10 秒误报已连接的生产故障，在两端实施双管齐下根治——（1）本机 `:8765` `HostRelayController` 在触发 `[假连接兜底]` 或 `[防降级止损]` 退卡时立即先下发签名 `close_tab` 远程关闭主机脏标签页并等待 `idle` 确认/35s 宽限后再以 `fresh_tab=true` 重派下一轮（兼容旧版主机扩展免手动干预）；（2）主机扩展升级至 `V4.5.0` 并自动云端 OTA 无感热重载生效，上报 `connected` 前强制请求同源 `/tun/m/assignments?authuser=0`（剥离 `)]}'` 前缀）校验存在真实后端 VM 实例，完整识别 `Reconnect / 重新连接 / 再接続` 与可见节点文本，且每次新 `cmd_id` 或失败重试先开干净新标签页再关旧页（48/48 pytest + 17/17 Node 全绿，主机已实机自动热重载至 `v4.5.0`）。",
@@ -656,6 +657,10 @@
         {
           "label": "主机选卡安全策略",
           "value": "每轮 120～180 秒真随机 · T4 暖机热切 A100 · A100 高内存优先"
+        },
+        {
+          "label": "V4.8 全自动一条龙与测试验证",
+          "value": "58/58 pytest + 26/26 Node (84/84 全绿) · job submit / acquire 默认 host_chrome + 备选降级 + 跨窗口 PID 排队锁 + CSRF Token 防护"
         },
         {
           "label": "V4.7 自动化与实机远程挂盘验证",
