@@ -256,9 +256,14 @@
           "title": "Night-2 进阶验证：潜态回写 h_soft 打通 MQuAKE B/C、自然未对齐加法指针循环、BeaverTails/JBB/XSTest 安全护栏（对比 Llama-Guard/Qwen3Guard）、vLLM Thinking-16k 大样本与 MEMIT/GRACE/WISE 对照",
           "done": false,
           "current": true
+        },
+        {
+          "title": "v6 三大数学创新探针 L4 云端全测收官（倍增半群 L=1024 满分 / 哈达玛寻址 M=2000 零撞车 / 中层正交回写 MQuAKE 2跳试金石）",
+          "done": true,
+          "date": "2026-12-29"
         }
       ],
-      "nextStepOrBlocker": "Night-1（Phase 5-5 NeumannNet v5.4）已完成支柱 A 同代理盲写对决与支柱 B 活体冻结 Qwen3-4B 真实公开基准（Chomsky-4000 / 对齐 128d / CounterFact-500）封存实证，并通过 Claude Opus 5.5 Gate-2 双轮审稿（PASS WITH MINOR NOTES，全部 4 项微注已关闭）。Night-2 明确延后项与攻关重点：（1）给 Slot 3 增加潜态回写 h_soft 通路以攻克 MQuAKE B/C（60.4% 需潜态实体组合）；（2）引入指针驱动对齐循环攻破自然未对齐加法（当前 CE_ARITH=0/20）；（3）开启语义桥接评测 BeaverTails/JBB/XSTest（对照 Qwen3Guard）并补齐 MEMIT/GRACE/WISE、vLLM 大样本 Thinking-16k 及 2048-tok PAL 基线。",
+      "nextStepOrBlocker": "v5.4 基线已打标永久锁定（v5.4-gate2-pass-baseline）；v6 分支探针 1（倍增半群扫描，L=1024 100%、核心提速 35.9x）与探针 2（规范哈达玛绑定寻址，M=2000 零撞车省 31.1% 行）均 100% 过关，准备合入 v6.0 主线；探针 3（中层正交潜态回写）在 MQuAKE 2 跳上 4.5x 胜过残差加法（9/40 vs 2/40），但零训练单跳 top-1 不足，下一步演进为全跨度擦除 + 65k 共享子空间对齐的 v6.1 多跳桥接。",
       "repoUrl": "https://github.com/754717731/wsp-arch-arena",
       "repoVisibility": "private",
       "suggestedRepoUrl": null,
