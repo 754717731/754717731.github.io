@@ -157,49 +157,49 @@
       "id": "wsp-arch-arena",
       "title": "WSP-Arch-Arena · Prism-EngramNet · NeumannNet",
       "titleEn": "Programmable-by-Design Neural Von Neumann Architecture & Closed-Form WSP Platform",
-      "subtitle": "原生可编程双轨神经冯·诺依曼架构 NeumannNet v3.1：零背诵 32k 词表指针总线 + 未见实体 M=512 W8 100% + 10 项 Spec-to-Weights 99.5%",
+      "subtitle": "原生可编程双轨神经冯·诺依曼架构 NeumannNet v5.4（Opus 5.5 终审 PASS）：同代理盲写 W8A8 100% vs StdTrans 79.7%（p=4.88e-4）+ 活体冻结 Qwen3-4B Chomsky-4000 全满分 & 1.5ms CounterFact-500 S=87.4%",
       "category": "ai-research",
       "status": "milestone",
       "statusText": "阶段里程碑",
       "progress": 99,
-      "updatedAt": "2026-12-28",
+      "updatedAt": "2026-12-29",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
-      "summary": "本项目围绕权重空间编程（WSP）底层硬件矛盾完成全栈科研闭环：从 18M 五强擂台、EngramNet-100M、冻结 Qwen3-4B 闭式多跳 Prism-EngramNet-4B（S2F 41.0%，Opus 5.5 PASS），跃迁至原生可编程双轨神经冯·诺依曼架构 NeumannNet（h_soft 软语义主干 + 物理隔离定界数字寄存器总线 r_bus + max|W|=4.0 施密特触发抗量化指令槽）。Phase 5-2 完成 100M×2.00B FineWeb-Edu 等参对决（纯 LM 18.8138 vs StdTrans 18.8083，+0.0055 / 99.5% 速度，36/36 全 100%）；Phase 5-3（v2）上线通用 Neumann-ISA 编译器实现 5 套未见程序越狱四精度 400/400（100%）。最新 Phase 5-4（NeumannNet-100M v3.1，单卡 L4 1.25 CU 自动退卡，复用 1.00B 底座 0 秒重预训练，仅增 198.1k = 0.197% 指针参数）彻底攻破 v2 的 256 实体背诵悬崖：引入均值居中 80 维双极内存地址寄存器 MAR（锚定全 32,000 词表）+ 1 头因果指针拷贝桥 ZeroMemPointerBridge + 硬件只读状态位，Phase-0 32k 全词表随机 1,000 词零背诵直接解码 1000/1000（100%）；在 384 个全新未见实体 + 32 个全新未见值 0% 校准暴露下，端到端全 4 精度（FP32/BF16/全机 W8 101.3M 元素/W8+BF16）实现 2/3/5 跳 100%（32/32）、S→F→S 42μs 在线热改 16/16（100%）、动态 KV 从 M=32 扩至 M=512 全程 100%（32/32，彻底粉碎 v2 在 M=256 的 9.4% 悬崖）、散文 128 位 OOD 加法 100%（80/80）、5 套 ISA 越狱 99.0%（396/400），以及 10 条全新企业政策“自然语言→权重”闭环 W8+BF16 均值 99.5%（398/400，单条编译 1.48–1.62ms，编译 ΔPPL=0.0000，18 万日常词误触仅 0.0006%，0.816ms 零残差卸载）；同时 6 阶段 X 光因果审计证实指针桥在“未见实体+未见模板”双未见测试上仍达 96.9%（31/32），将剩余语义泛化瓶颈精准锁定在 100M 底座的 CE 门控，正式封板 Step A 主板并开启 Step B（Qwen3-1.7B/4B 双轨嫁接）。",
+      "summary": "本项目围绕权重空间编程（WSP）底层硬件矛盾完成五阶段全栈科研闭环，最新 Phase 5-5（NeumannNet v5.4，提交 c73d16a7）在脱离玩具题的真实公开基准上完成两大核心支柱验证，并通过独立对抗审稿人 Claude Opus 5.5（effort=high）Gate-1 预审与 Gate-2 双轮终审（PASS WITH MINOR NOTES，4 项文字/归档微注已全关闭）。【支柱 A · 同代理盲写权重控变量对决（零编译器，n=5×7 题，含防偏心 T7）】：在 SHA-256 锁定、长度对齐的规格卡与完全相同评估契约下，同一前端代理（Gemini Neon XHigh）在 FP32 上三路均达 35/35=100%（零稻草人），但进入真 W8A8 量化后：固定层 StdTrans（A2）骤降至 79.66%（-20.34 pp，max|W|=156，max|attn_beta|=1.105e8），循环层 StdTrans（A3，Giannou+23）降至 91.15%（-8.85 pp，T4 128d=44.1%，T6 k=8=80%），而手写原始权重 NeumannNet（B1，零编译器）全线守住 100.00%（175/175，B1 vs A2 精确配对 McNemar p=4.88e-4，Holm 校正 p=9.77e-4；B1 vs A3 在 n=5 下 p=0.125 不显著）；离线 Qwen3.5-9B 放行 import torch/math 白名单复评后仍为 0/35 Pass@1（最高 ID 19%）；同卡 RTX 4060 Ti 60 块精确嫁接对照表明，将定界数字核（B0）硬塞进 Qwen3-4B 第 24 层共享残差流会致 WT103 PPL 暴涨 +10.7246（A1 仅 +0.0067），强力指向物理双轨隔离（ΔWT103=+0.0010）的必要性。【支柱 B · 活体冻结 Qwen3-4B（4.02B 逐字节 SHA-256 锁定 + 5.64M 实训 / 5.77M 总主板 = 0.1434%）真实公开基准封存测试】：仅用短随机符号（L<=20，M20 零泄漏防火墙）标定 3 种子主板后，① DeepMind ICLR 2023 官方 Chomsky 正则语言（n=4,000，含官方乘法优先 MOD_ARITH_5，L<=256）在 Native BF16 与主板 W8A8/底座 W8A16（MB-W8A8/BB-W8A16）下 3 种子 12,000/12,000（100.00%±0.00%，零重训换程序 3×50 全 100% vs 拔槽跌至 56% p=4.77e-7），同卡 L4 延迟较 Qwen3-4B Thinking-16k（非截断严格上界 ≤37.5%，653s）提速 8,507×（BF16）/ 5,659×（MB-W8A8）；② 对齐 128 位 OOD 加法 3 种子 1,500/1,500（100%），并诚实记录自然未对齐格式槽未触发边界（CE 0/20）；③ 真实主体去重且与 MQuAKE 无交集的维基百科 CounterFact-500（M=500，1.535ms 一次编译 997 行，M9 W8 嵌入位翻转仅 0.3311%）：3 种子 MB-W8A8/BB-W8A16 调和分 S=87.36%±0.28%（ES 92.00% / PS 87.10% / NS 83.40%，NS 误触 0.10%，较 FP32 仅降 0.38 pp），领先 RAG-Prepend（64.78%）+22.6 pp 与 LoRA+50%回放（53.48%，336s）+33.9 pp 且快 218,892×，500 行中单行精准删除剩余 499/499 误差 0.000000；④ 三槽并发挂载下完整保留底座能力（WT103 Δ=+0.0010，每 token CE 上界 ≤0.114%；ARC/BoolQ/MMLU n=500 实测 Δ=0.00 pp；1.141ms 零残差全卸载）。（注 M8 勘误：Phase 1–4 早期 BF16 实为 BF16 存储/FP32 计算，v5 首次实现全链路真原生 BF16。）",
       "highlights": [
-        "NeumannNet-100M v3.1 零背诵 32k 词表指针总线（Phase 5-4）：仅增 198.1k（0.197%）参数引入均值居中 80 维 MAR，32k 全词表随机 1k 词直接解码 1000/1000；384 个全新未见实体 & 32 个未见值 0% 暴露下，全 4 精度（含 101.3M 全机 W8+BF16）2/3/5 跳全 100%、S→F→S 42μs 热改 16/16、可扩展 KV 从 M=32→512 全程 100% 零衰减（粉碎 v2 M=256 9.4% 悬崖）",
-        "10 套全新企业政策 Spec-to-Weights 闭环实战（W8+BF16）：每条规章 1.48–1.62ms 零反传编译为 [-4,+4] 槽权重，越狱实测 8/10 满分、均值 99.5%（398/400）；散文 128 位 OOD 加法四精度全 100%；标定税仅 +0.2535 PPL，编译 ΔPPL=0.0000，18 万日常 FineWeb 词误触仅 1 次（0.0006%），0.816ms 零残差卸载",
-        "6 阶段 X 光因果审计精准定锚 Step B：在双未见（未见实体+未见模板 Marker/Badge/Category）测试中指针拷贝仍精准指向 96.9%（31/32），确证剩余瓶颈纯属 100M 小底座语义门控 CE（0% 触发），正式封板 v3.1 主板并直通 Step B（Qwen3-1.7B/4B 双轨嫁接）",
-        "前序 Phase 5-2 100M×2.00B 等参缩放（Val PPL 18.814 vs 18.808、99.5% 速度、36/36 全 100%）、Phase 5-3 v2 通用 ISA 四路 PK 与 21M / Qwen3-4B Prism Bank C 均已全量归档并经 Claude Opus 5.5 审计"
+        "支柱 A 同代理盲写权重对决（Gemini Neon XHigh，零编译器，n=5×7 题）：FP32 三路全 100%（零稻草人），真 W8A8 下固定 StdTrans 跌至 79.66%（p=4.88e-4，max|attn_beta|=1.105e8）、循环 StdTrans 跌至 91.15%（p=0.125 NS），唯独原始手写 NeumannNet 守住 100.00%（含防偏心 T7）；同卡 60 块共享残差嫁接 B0 暴涨 +10.72 PPL 强力印证双轨隔离必要性",
+        "支柱 B 活体冻结 Qwen3-4B（4.02B SHA 锁定 + 5.64M 实训主板）Chomsky-4000（ICLR 2023 含乘法优先 MOD_ARITH_5）3 种子 Native BF16 与 MB-W8A8/BB-W8A16 全 12,000/12,000（100%），零重训换 3 程序全 100% vs 拔槽 56%（p=4.77e-7），同 L4 提速 Thinking-16k 8,507×/5,659×；对齐 128 位加法 1,500/1,500（100%）",
+        "真实主体去重 Wikipedia CounterFact-500（1.535ms 零反传烧录 997 行，M2 整数海明门 257/257 精确 {0,1}）：3 种子 MB-W8A8/BB-W8A16 调和分 S=87.36%±0.28%（ES 92.0/PS 87.1/NS 83.4%，-0.38 pp 量化差），胜过 RAG-Prepend（64.78%）与 LoRA+回放（53.48%）；500 行单行删除余 499/499 误差 0.000000，全卸载 1.141ms",
+        "通过 Claude Opus 5.5（effort=high）Gate-1 预审与 Gate-2 双轮终审（PASS WITH MINOR NOTES，全部 B1–B8、F9–F25 及 4 项文字/归档微注关闭），全部云卡自动释放（0 卡空烧）并完成 M8 历史报告勘误"
       ],
       "metrics": [
         {
-          "label": "v3.1 未见实体 M=512 KV & 5 跳 (W8)",
-          "value": "100% 全线零衰减 (32/32 · S→F→S 16/16 @ 42μs)"
+          "label": "支柱 A 同代理盲写 W8A8 (零编译器)",
+          "value": "Neumann 100.0% vs A2 79.7% (p=4.88e-4) / A3 91.2%"
         },
         {
-          "label": "10 项企业 Spec-to-Weights 闭环 (W8+BF16)",
-          "value": "99.5% 均值 (398/400 · 1.5ms/条 · ΔPPL 0.0000)"
+          "label": "支柱 B Chomsky-4000 & 128d (3 种子)",
+          "value": "100.00%±0.00% (MB-W8A8) · 同 L4 提速 8,507×/5,659×"
         },
         {
-          "label": "32k 词表零背诵解码 & 白盒静默",
-          "value": "1000/1000 解码 · 18 万词误触 0.0006% · +0.25 PPL 标定税"
+          "label": "真实 Wikipedia CounterFact-500 (3 种子)",
+          "value": "S=87.36±0.28% (1.535ms) vs RAG 64.8% / LoRA 53.5%"
         },
         {
-          "label": "X 光双未见定位 → Step B 入口",
-          "value": "指针泛化 96.9% · 锁定 100M 语义 CE → Qwen3-1.7B/4B 嫁接"
+          "label": "Qwen3-4B 保留 & Opus 5.5 终审",
+          "value": "ΔWT103 +0.0010 · ΔQA 0.00pp · Gate-2 PASS (4 微注已关)"
         }
       ],
       "techStack": [
-        "PyTorch",
-        "NeumannNet v3.1 (80d MAR Pointer Bus)",
-        "Zero-Memorization 32k Bipolar Addressing",
-        "Neumann-ISA & Spec-to-Weights Compiler",
-        "Schmitt-Trigger 4-Bit BCD (128d OOD)",
-        "FineWeb-Edu 2B Colab A100/L4",
-        "Colab Local Pilot V4.7.1",
-        "Prism-WSP (Qwen3-4B Bank C)"
+        "PyTorch (Native BF16 / W8A8)",
+        "NeumannNet v5.4 (Dual-Rail 352d Bus)",
+        "Frozen Qwen3-4B (4.02B SHA-Locked + 5.64M Motherboard)",
+        "Integer-Hamming Bipolar Gate (257/257 Exact)",
+        "Causal Conv1d Shift + Sigmoid cummax Latch",
+        "3-Stage Schmitt-Trigger ALU",
+        "Span-MAR + Relation XOR Binding",
+        "Colab Local Pilot V4.7.1 (A100 / L4)"
       ],
       "milestones": [
         {
@@ -243,23 +243,28 @@
           "date": "2026-12-28"
         },
         {
-          "title": "推进 NeumannNet v3：零背诵词嵌入固定投影寻址 sign(P·E_tok) 攻克全词表多跳/KV，并将双轨桥接至 1B–4B+ 语义底座攻破零重叠隐喻同义词泛化",
-          "done": false,
-          "current": true
-        },
-        {
           "title": "NeumannNet-100M v3.1 零背诵 32k 词表指针总线（未见实体 M=512 W8 100% + 10 项 Spec-to-Weights 99.5%）",
           "done": true,
           "date": "2026-12-28"
+        },
+        {
+          "title": "Phase 5-5 NeumannNet v5.4 脱离玩具化双支柱封存实证（支柱 A 同代理盲写 W8A8 100% vs StdTrans 79.7% + 支柱 B 活体冻结 Qwen3-4B Chomsky-4000/128d/CounterFact-500 + Opus 5.5 Gate-2 双轮终审 PASS WITH MINOR NOTES）",
+          "done": true,
+          "date": "2026-12-29"
+        },
+        {
+          "title": "Night-2 进阶验证：潜态回写 h_soft 打通 MQuAKE B/C、自然未对齐加法指针循环、BeaverTails/JBB/XSTest 安全护栏（对比 Llama-Guard/Qwen3Guard）、vLLM Thinking-16k 大样本与 MEMIT/GRACE/WISE 对照",
+          "done": false,
+          "current": true
         }
       ],
-      "nextStepOrBlocker": "NeumannNet-100M v2 已在 Colab A100 + L4 上全自动完赛并安全退卡：5 套未见 Neumann-ISA 程序越狱四精度全 100%（400/400，1.7ms 热换，全面压制 2B StdTrans+Prompting 35%、LoRA+Replay 45–84% / +5.75 PPL 与 Regex 81–96%）、散文 128 位 OOD 全 100%、18 万词误触 0.0061%；同时诚实发现两大真边界（100M 底座零词重叠隐喻平齐地板；256 实体随机码在第 1600 步顿悟未收敛）。下一步开启 v3：以零背诵词嵌入投影寻址替代随机实体背诵，并将双轨桥接至 1B–4B+ 底座。",
+      "nextStepOrBlocker": "Night-1（Phase 5-5 NeumannNet v5.4）已完成支柱 A 同代理盲写对决与支柱 B 活体冻结 Qwen3-4B 真实公开基准（Chomsky-4000 / 对齐 128d / CounterFact-500）封存实证，并通过 Claude Opus 5.5 Gate-2 双轮审稿（PASS WITH MINOR NOTES，全部 4 项微注已关闭）。Night-2 明确延后项与攻关重点：（1）给 Slot 3 增加潜态回写 h_soft 通路以攻克 MQuAKE B/C（60.4% 需潜态实体组合）；（2）引入指针驱动对齐循环攻破自然未对齐加法（当前 CE_ARITH=0/20）；（3）开启语义桥接评测 BeaverTails/JBB/XSTest（对照 Qwen3Guard）并补齐 MEMIT/GRACE/WISE、vLLM 大样本 Thinking-16k 及 2048-tok PAL 基线。",
       "repoUrl": "https://github.com/754717731/wsp-arch-arena",
       "repoVisibility": "private",
       "suggestedRepoUrl": null,
       "heroMetric": {
-        "value": "M=512 · 100% W8",
-        "label": "零背诵未见实体全满贯 + 10 项 Spec-to-Weights 99.5%"
+        "value": "W8A8 100% · CF 87.4%",
+        "label": "同代理盲写 + 活体 Qwen3-4B 真基准（Opus 5.5 PASS）"
       },
       "visibility": "private"
     },
