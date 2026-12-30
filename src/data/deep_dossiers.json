@@ -4254,332 +4254,242 @@
     }
   },
   "wsp-arch-arena": {
-    "executiveSummary": "WSP-Arch-Arena 现已完成 Phase 5-5（NeumannNet v5.4，Night-1 封存真基准，Git 提交 c73d16a7），并通过独立对抗审稿人 Claude Opus 5.5（effort=high）Gate-1 预审与 Gate-2 双轮终审（PASS WITH MINOR NOTES，且 6.4 节 4 项微注已全关闭）。【支柱 A · 同代理盲写权重控变量对决（零编译器，n=5×7 题，含防偏心 T7）】：同一模型 Gemini Neon XHigh 在 FP32 上三路全达 100%（零稻草人），但真 W8A8 下固定 StdTrans（A2）骤降至 79.66%（-20.34 pp，max|attn_beta|=1.105e8，p=4.88e-4），循环 StdTrans（A3）降至 91.15%（-8.85 pp，p=0.125 NS），唯独原始手写 NeumannNet（B1）守住 100.00%（175/175）；Qwen3.5-9B 放行 import torch/math 复评仍为 0/35 Pass@1（仅 6/105 可执行，最高 ID 19%）；同卡 RTX 4060 Ti 60 块共享残差嫁接显示 B0 致 WT103 暴涨 +10.7246 PPL（A1 仅 +0.0067），强力指向双轨物理隔离必要性。【支柱 B · 活体冻结 Qwen3-4B（4.02B 逐字节 SHA 锁定 + 5.64M 实训 / 5.77M 总主板）封存实测】：M20 防火墙严格隔离（仅 L<=20 随机符号与均匀随机读出目标），① DeepMind ICLR 2023 官方 Chomsky-4000（含乘法优先 MOD_ARITH_5，提交 2b8eb4be）3 种子 Native BF16 与 MB-W8A8/BB-W8A16 全达 12,000/12,000（100%），零重训换 3 程序全 100% vs 拔槽 56%（p=4.77e-7），同卡 L4 较 Thinking-16k（非截断上界 ≤37.5%，653s）提速 8,507×/5,659×；② 对齐 128 位 OOD 加法 3 种子 1,500/1,500（100%），诚实记录自然未对齐加法槽未触发（CE 0/20）；③ 真实去重 Wikipedia CounterFact-500（1.535ms 一次烧录 997 行，M2 整数海明门 257/257 精确 {0,1}，M9 位翻转 0.3311%）：3 种子 MB-W8A8/BB-W8A16 调和分 S=87.36%±0.28%（ES 92.00/PS 87.10/NS 83.40%，-0.38 pp 量化差），大幅领先 RAG-Prepend（64.78%）与 LoRA+回放（53.48%，336s），500 行单行删除余 499/499 误差 0.0；④ 三槽全挂保留底座（WT103 Δ=+0.0010，每 token CE 上界 ≤0.114%；ARC/BoolQ/MMLU n=500 实测 Δ=0.00 pp；1.141ms 零残差卸载）。全部 Phase 1–4 报告已同步追加 M8 精度勘误。 完整可复现独立公开仓库已发布至 https://github.com/754717731/NeumannNet-WSP（MIT 协议，4.4 秒 CPU 一键自检 verify_repro.py 全部 7 项通过）。",
-    "problemAndMotivation": "前人权重空间编程（WSP，如 Mini-Loch Ericht 与编译式 Transformer）揭示了标准 Transformer 的三大底层硬件矛盾：（1）单残差流叠加态严重串扰，把符号程序硬写进语义主干会立刻拖垮语言能力；（2）靠 10^4:1 Softmax 温度尖峰模拟精确寻址在 INT8/BF16 低精度下极易发生灾难性坍塌；（3）依赖微弱模拟电压（如 ±0.10 间隔）的多位进位会在神经网络软解析抖动下迅速失真。同时，外挂冻结大模型路线（EngramNet v2 / Prism-WSP）虽无需从零预训练，却无法赋予模型从底层支持任意精确符号电路（如 64–128 位精确加法、任意多跳状态机与毫秒级安全策略热插拔）的原生可编程硬件接口。NeumannNet 的核心科学问题正是：能否设计一种原生支持“软直觉 + 硬电路”物理双轨分离的语言模型架构，使其既不牺牲常规预训练语言能力，又能通过极低代价的固定接口（ABI）标定，在部署后无需任何梯度反传即可毫秒级编译、热改与零残余卸载多类抗量化白盒符号程序？",
+    "executiveSummary": "WSP-Arch-Arena 现已完成 Phase 6（NeumannNet v6.0，标签 v6.0-gate2-pass，保留不可变基线标签 v5.4-gate2-pass-baseline），通过最新旗舰独立对抗审稿人 GPT-6.3-Astra（effort=xhigh）五轮法医级 Gate-2 终审（PASS WITH MINOR NOTES，14/14 审稿项 F01–F14 全部 CLOSED，30/30 发行哈希与全部逐例原始日志独立复算无误）。v6.0 从第一性原理出发，不靠堆模块而是用三大零可训练参数代数算子升级替代 v5.4 瓶颈，使主板可训练参数净降 -22.81%（5,768,681 → 4,452,841，仅占冻结 Qwen3-4B 40.2 亿权重的 0.1107%；新增 17.25 MB FP32 OSLW 缓冲），并彻底消除 Native BF16 活跃路径最后 1 处 FP32 算术岛（0 次 float upcast）：（1）O(log2 T) 倍增半群扫描与 Kogge-Stone 超前进位将 Chomsky 零重训满分推至 L=1,024（160/160 vs v5.4 0/160）、512 位最坏进位 999…9+1 达 5/5（vs 0/5），同卡 L4 全封装端到端提速 4.33×（BF16）/ 7.73×（MB-W8A8，纯核心 29.9×）；（2）零参数规范哈达玛多宽扫描砍掉 1.32M 指针网络，将真实维基 CounterFact 扩至 M=2,000 零撞车且省 31.5% 槽行（M=500 minH=92 / M=2,000 minH=52），3 种子 MB-W8A8 调和分达 S=90.21%±0.15%（M=500，+2.85 pp）与 90.17%±0.15%（M=2,000），34 关系分层 SSDR 仅 4/340（1.18%），全链路首/中/尾单记录删除余 499/499 误差 0.000000；（3）严格因果中层正交子空间潜态回写 OSLW（在递归清洗零交集 3,200 实体上拟合 L8/L12/L16 正交基），以预冻结全量槽与防否定词边界判分将 0-CoT MQuAKE Cat-B 从实测 v5.4 的 2.08%/0.99% 推升至 2 跳 51.67%（124/240，条件 69.94%，p=9.18e-35）与未见 3 跳 19.80%（40/202，条件 54.69%，p=7.28e-12），前缀因果差 0.000000，四槽含活跃 OSLW 并发挂载 ΔWT103=+0.0458 / ARC -0.20 pp / BoolQ-MMLU 0.00 pp（诚实披露同主体无关题 39/40 改写边界）。完整可复现开源发布包（含 v6.0 + v5.4 全套代码、9 份锁哈希清单、逐例 JSONL 证据、矢量架构图与 15 项 CPU 一键核验脚本）已公开于 https://github.com/754717731/NeumannNet-WSP 。",
+    "problemAndMotivation": "前人权重空间编程（WSP）揭示了标准 Transformer 的三大底层硬件矛盾（单残差流串扰、尖峰 Softmax 量化崩塌、模拟电压进位失真）。NeumannNet v5.4 虽借双轨物理隔离、因果位移卷积、整数海明门与施密特逻辑在支柱 A（同代理盲写 W8A8 100% vs StdTrans 79.7%）与支柱 B（Chomsky-4000 与 CounterFact-500）通关，但暴露出三大更深层的代数与结构瓶颈：（1）顺序移位循环 O(T) 固定视野 T_max=300，长度超过 300 直接归零；（2）1.32M 学习式 Span-MAR 指针网络参数沉重且面对 2,000 条知识及 BPE 前缀空格变体易发生跨度定位偏移与行膨胀（2.00×）；（3）槽 3 仅做最终词表 logits 偏置，无法将编辑后的新实体写回冻结大模型的语义潜空间，导致 0-CoT 隐式多跳（MQuAKE Cat-B）几乎为零（2.08% / 0.99%）。NeumannNet v6.0 严格遵守“代数减法优先、零工程堆叠”铁律，从第一性原理逐一导出三个零可训练参数代数算子根治上述三病。",
     "architecture": {
-      "overview": "NeumannNet v5.4 是面向活体大模型的软硬双轨神经冯·诺依曼混合架构（99.86% 仍为冻结标准 Transformer Qwen3-4B 语义底座，外配 5.64M 实训 / 5.77M 总主板接口 + 5.47M 零 SGD 硬电路槽），与传统 Decoder Transformer 存在七大核心模块级结构差异：（1）物理正交双轨总线（2560 维冻结软轨 h_soft + 352 维定界数字总线 r_bus ∈ [-4,+4]^352，划分为 4 个互不重叠硬件地址段，槽 1/3 共用 R[80..340]），避免定界数字核截断破坏语言残差流；（2）三大非注意力严格因果原语取代纯全局 Softmax 计数：核心 3-tap 膨胀逐通道因果 Conv1d 位移寄存器、Stream-1 零注意力 5-tap 逐通道因果词法 Conv1d（直连原始词嵌入 h_emb0，零 RoPE 漂移）、以及 O(T) 定界 Sigmoid cummax 前缀锁存器（Stream-2 仅在上下文关系解析保留 4 头局部 ALiBi 注意力，距离截断 256）；（3）精确整数海明双极门（M2/M3/M4）：查询定格 {-1,+1}^256、键存 {-0.5,+0.5} 使内积 128-k 严格落在 BF16 精确整数格点，减半整数阈值后过 hard_step 257/257 精确产出 {0,1}，配乘法活跃掩码与多命中弃权；（4）3 级级联施密特触发数字 ALU（hard_step(x)=clamp(4x,0,1) + torch.where 精确按位写回）取代无界连续 MLP，编译权重严控 max|W|<=4.0；（5）权重内循环执行与按行冻结（T_max=300/512，零 CoT 草稿 token，校验至 L<=256）；（6）零背诵有序 Span-MAR 指针桥（2 头起止指针 + 7i 位循环滚转区分词序 + 关系异或绑定 + 2 变体 BPE 别名编译）；（7）硬件片选 CE 门控与读出替换桥（CE<0.5 时 torch.where 逐比特直通 h_soft；CE>0.5 时由 M20 均匀随机目标训练的 17→160→2560 读出 MLP 替换 h_soft，槽 3 采用 +240*(sim-0.55) 词表对数偏置，1.141ms 全卸载 0.000000 残差）。",
+      "overview": "NeumannNet v6.0 保留 99.89% 冻结 Qwen3-4B 语义主干（40.2 亿权重逐字节 SHA-256 锁定），外挂参数精简 -22.81% 的 4.45M 可训练主板（4.32M 活跃标定），引入三大零可训练参数代数升级并与 v5.4 硬件级双轨原语深度统一：（1）O(log2 T) 倍增半群扫描与 Kogge-Stone 超前进位内核（DyadicProgramSlotV6，core_v6.py）：将有限状态转移矩阵与进位生成/传递算子按膨胀步长 d=1,2,4,…,512 做 10 级精确整数/布尔复合，单次前向无循环壁障地精确支持 L=1,024 正则语言与 512 位最坏全链进位，权重严控 [-4,+4] 抗 W8A8；（2）零参数规范哈达玛多宽 Span-MAR 扫描桥（CanonHadamardScanBridgeV6，qwen_dualrail_v6.py）：彻底删除 v5.4 的 1.32M 指针网络，通过确定性空格规范化映射表 canon_table 将任意长度 w=1..8 词跨度经循环滚转与关系异或实时编码为 256 位双极哈达玛键，与活跃行索引（F01 精准删除修复）整数海明比对，同时以 1/16=0.0625 精确二次幂缩放消除 decode_mar_logits 最后 1 处 BF16→FP32 升精；（3）严格因果中层正交子空间潜态回写（OrthogonalSubspaceWriteBackV6，OSLW）：仅在递归清洗零交集 3,200 个训练集实体上提取 L8/L12/L16 冻结隐层的 256 维正交实体子空间 Q_ℓ，检测到已编辑主体跨度时仅在该正交子空间内擦旧写新（W8 量化坐标，保留正交补集语法句法），激活冻结 Qwen3-4B 内部后半程隐式多跳推理；其余双轨隔离、整数海明门 257/257 精确开关、施密特 ALU 与 1.88ms 零残差卸载完整延续。",
       "pipelineSteps": [
         {
           "step": "01",
-          "title": "18M 五强擂台 → EngramNet-100M（双速原语验证）",
-          "detail": "完成 18M 同控变量五强擂台赛并升维至 1 亿参数原生 EngramNet-100M，彻底消除 18M 语法税（BLiMP 69.56%）并打通普林斯顿 MQuAKE 快-快 2/3 跳（91.3%/95.3%）。"
+          "title": "18M 五强擂台 → EngramNet-100M → 冻结 Qwen3-4B Prism-WSP（Stage 1–4）",
+          "detail": "依次验证双速外挂架构与零反传闭式 ZCA+LEACE Bank C（0-CoT S2F 41.0% Free-Gen），全部通过 Claude Opus 5.5 双轮对抗审计。"
         },
         {
           "step": "02",
-          "title": "冻结 Qwen3-4B 热插拔 EngramNet v2 与闭式 Bank C（Prism-WSP）",
-          "detail": "先打通 Fast→Slow（4B 3 种子 Q 68.4% / Gen 41.3%），再经四代 RSI 演化提出零反传闭式 ZCA+LEACE 潜态门控 Bank C，将 0-CoT S2F 盲测自由生成从 0.5% 推至 41.0%（W0 逐字节冻结，Opus 5.5 双轮 PASS）。"
+          "title": "NeumannNet 21M / 100M v1–v3.1 原生双轨缩放与零背诵指针验证",
+          "detail": "在 A100-40GB 上完成 2.00B FineWeb-Edu 等参预训练（PPL 18.814 vs StdTrans 18.808、99.5% 吞吐）及 32k 词表零背诵未见实体 100% 闭环。"
         },
         {
           "step": "03",
-          "title": "NeumannNet Phase 0 物理与噪容门控审计",
-          "detail": "验证 31/31 AST 纯张量清洁、max|W|=4.0、4 程序并发 128 位加法/5 跳/DNF/Fact 寄存器级 FP32/BF16/W8 全 100%、施密特触发 ±0.35→±0.40 精确断崖、真实 PyTorch Softmax-Spike W8 坍塌对照与 0.000000 因果/串扰/卸载。"
+          "title": "NeumannNet v5.4 双支柱非玩具真基准验证与 Opus 5.5 Gate-2 终审 PASS",
+          "detail": "完成支柱 A 同代理盲写对决（Gemini Neon XHigh 零编译器 W8A8 100% vs A2 79.66% p=4.88e-4，同卡 60 块 B0 嫁接 +10.72 PPL）与支柱 B 活体 Qwen3-4B Chomsky-4000 / 128d / CounterFact-500 封存测试并永久打标 v5.4-gate2-pass-baseline。"
         },
         {
           "step": "04",
-          "title": "NeumannNet Phase 1 本地 21M 两阶段突破、三轮 Opus 审计与 Colab 缩放封装",
-          "detail": "验证纯 LM 无建筑税（30.390 vs 30.381）、两阶段配方（+0.310 PPL → 30.700）与 26.3ms 编译后 FP32/BF16/W8 9 项全 100%，打磨跨 24h 会话可续训的 Colab A100/H100 100M/304M/1.15B 套件并通过 Claude Opus 5.5 三轮审稿收口。"
+          "title": "NeumannNet v6.0 第一性原理三大数学探针与 RSI 自主递归进化",
+          "detail": "基于瓶颈数学溯因提出倍增半群扫描、规范哈达玛多宽扫描与中层正交子空间回写三大零参数算子，在 L4 上完成探针验证与两轮 RSI 迭代（全跨度擦除 + 多层 L8/L12/L16 注入 + 零重叠关系门控证伪）。"
         },
         {
           "step": "05",
-          "title": "NeumannNet v5.4 双支柱非玩具真基准验证与 Opus 5.5 Gate-2 双轮终审 PASS",
-          "detail": "完成支柱 A 同代理盲写控变量对决（Gemini Neon XHigh 零编译器 W8A8 100% vs A2 79.66% p=4.88e-4 / A3 91.15% + 同卡 60 块 B0 嫁接 +10.72 PPL）与支柱 B 活体冻结 Qwen3-4B（4.02B SHA 锁定）Chomsky-4000（12k/12k 全满分，同 L4 提速 8,507×）、对齐 128d 加法与 CounterFact-500（3 种子 MB-W8A8 S=87.36%，1.535ms），通过 Opus 5.5 Gate-1/Gate-2 终审。"
+          "title": "NeumannNet v6.0 全量 3 种子封存 + L4 闭环 + A100 R3 补测与 GPT-6.3-Astra 五轮终审 PASS",
+          "detail": "在云端 L4 与 A100 完成全套 3 种子封存、F01 全链路删除、活体 v5.4 vs v6.0 对照、递归去重 3,200 实体 SVD 与 442/1000/340 逐例追踪，获 GPT-6.3-Astra（effort=xhigh）五轮法医审稿 14/14 全部 CLOSED（PASS WITH MINOR NOTES），同步上线公开仓库与 15 项 CPU 一键核验。"
         }
       ],
       "coreModules": [
         {
-          "name": "NeumannNet Dual-Rail Backbone (arch.py)",
-          "role": "软语义 GQA 主干 + 64 维定界数字总线 r_bus + 在线 FP32 RoPE",
-          "techDetail": "NoConv 主线在 21M 纯 WT103 预训练达 30.390 PPL（vs 等参 StdTrans 30.381），支持 100M / 304M / 1.15B 参数档位与梯度检查点切换。"
+          "name": "DyadicProgramSlotV6 & SlottedWSPCoreV6 (neumann_net/v6/core_v6.py)",
+          "role": "O(log2 T) 倍增半群 DFA 与 Kogge-Stone 超前进位 BCD 加法内核（max|W|<=4.0）",
+          "techDetail": "10 级并行倍增支持 L=1,024 正则语言与 512 位最坏全链进位 100% 精确外推（BF16 与 W8A8），同卡 L4 全封装端到端提速 4.33×/7.73×（核心 29.9×），19/19 方法纯张量 AST 零违规。"
         },
         {
-          "name": "QuantSafeProgramSlot & Schmitt-Trigger WSP Compiler (wsp_compiler.py)",
-          "role": "零反传闭式 4 槽并发数字电路编译器（max|W|<=4.0）",
-          "techDetail": "26.3ms 并发编译 4-bit BCD 施密特触发加法器、±1.0 Hadamard 多跳机、DNF 安全护栏与 24-Fact 槽；硬件片选（CE）与按行冻结保障 0.0003% 闲置误触与 0.000000 批间/因果隔离。"
+          "name": "CanonHadamardScanBridgeV6 (neumann_net/v6/qwen_dualrail_v6.py)",
+          "role": "0 可训练参数空格规范化多宽哈达玛 Span-MAR 桥（砍 1.32M 参数 + 0 BF16 升精）",
+          "techDetail": "以确定性 canon_table 与循环滚转实现 w=1..8 严格因果扫描，CounterFact M=2,000 零撞车（minH=52）省 31.5% 槽行，活跃行 index_select 保障全链路首/中/尾单记录删除余 499/499 误差 0.000000。"
         },
         {
-          "name": "Two-Phase Zero-Leak ABI Calibration & Colab Scaling Kit (train_colab_scale.py)",
-          "role": "Phase A 纯 FineWeb-Edu 预训练 → Phase B 8×4 微批随机 ABI 标定 → Phase C 闭式编译",
-          "techDetail": "100% 脱离平台依赖，修复 CPU/CUDA RNG 与 SkipExamplesIterable 流式断点恢复、内置 Phase A+B 显存探测（--smoke-mem）与实时 HF Hub 续训冒烟单元。"
+          "name": "OrthogonalSubspaceWriteBackV6 (neumann_net/v6/qwen_dualrail_v6.py)",
+          "role": "0 可训练参数严格因果中层（L8/L12/L16）正交实体子空间潜态回写（OSLW）",
+          "techDetail": "在递归去重零交集 3,200 实体上拟合正交基 Q_ℓ（17.25 MB FP32 缓冲），仅在实体子空间擦旧写新，使 0-CoT MQuAKE 2 跳达 51.67%（条件 69.94%）、未见 3 跳达 19.80%（条件 54.69%），前缀因果 0.000000。"
         },
         {
-          "name": "Prism-EngramNet-4B Closed-Form Tri-Bank (upcycle_llm/prism_wsp_4b.py)",
-          "role": "冻结 Qwen3-4B 零反传外挂路线（Bank A 精确码本 + Bank B 软前缀 + Bank C 闭式 ZCA/LEACE 隐式桥接）",
-          "techDetail": "在 8.04GB W0 逐字节 SHA-256 锁定与 0-CoT 约束下实现 S2F 41.0% 自由生成（W8A16 41.5%）及完整四支柱白盒控制审计。"
+          "name": "Fail-Closed 9-Manifest Runner & 15-Check CPU Verifier (run_v6_qwen4b_suite.py / verify_repro.py)",
+          "role": "强闭环 9 清单双锁文件、唯一随机种子护栏与 15 秒 CPU 全链路复核引擎",
+          "techDetail": "启动前强制核验 4 份 v6 + 5 份 v5 清单精确键集、SHA-256 与整数行数，拦截缺项/替换/重复种子与错位续跑；公开仓库 verify_repro.py 15 秒全检 v5.4 + v6.0 全部哈希、代数 exactness、逐例追踪与论文图重绘。"
         }
       ],
       "modules": [
         {
-          "name": "Soft-Hard Dual-Rail Engine (NeumannNet)",
-          "role": "软轨 h_soft 主导语言直觉与模板 ABI 词法解析，硬轨 r_bus ∈ [-4,+4]^64 承载低动态范围数字电路；二者经零初始化软硬桥解耦，未启用程序时对语言主干严格零干扰。"
+          "name": "O(log2 T) Dyadic Semigroup & Kogge-Stone Carry Engine",
+          "role": "用有限群/单群转移矩阵倍增复合与进位生成/传递树替代线性移位循环，打破 T_max=300 长度壁垒并保持全整数抗量化。"
         },
         {
-          "name": "3-Stage Schmitt-Trigger 4-Bit BCD & Hadamard Compiler",
-          "role": "以 w1=2.0, b1=-0.75 将软轨读入的模拟抖动量化整形回 {0,1} 数字电平（±0.375 噪容），彻底根治模拟电压漂移；同步编译 ±1.0 Hadamard 多跳状态机（支持 O(1) S→F→S 原位改边）与 DNF 策略热替换。"
+          "name": "Zero-Parameter Canonical Hadamard Multi-Width Bridge",
+          "role": "以零参数词表规范化与哈达玛多宽扫描取代 1.32M 学习指针，消除跨度预测误差并把 1/16 缩放锁死在纯 BF16 精确表示域。"
         },
         {
-          "name": "Two-Phase Replay-Protected ABI Driver",
-          "role": "Phase A 100% 纯自然语料预训练保护底座语言能力；Phase B 仅用 400 步回放保护 + 均匀随机输出目标教软轨读懂统一总线接口（对评测程序零接触、零泄漏），将校准语言税从 +5.58 PPL 降至 +0.310 PPL。"
+          "name": "Mid-Layer Orthogonal Subspace Latent Write-Back (OSLW)",
+          "role": "在冻结大模型中层正交子空间内直接覆写 W8 量化实体坐标，让冻结后半程 Transformer 自主完成 0-CoT 隐式 2/3 跳推理。"
         },
         {
-          "name": "Frozen Qwen3-4B Prism-EngramNet Tri-Bank (Stage 3–4 Legacy Milestone)",
-          "role": "完整保留面向现成冻结大模型的无预训练外挂方案：Bank A/B（Fast→Slow 3 种子 Q 68.4% / Gen 41.3%）与闭式 Bank C（S2F 41.0% Free-Gen / 1.11× 延迟 / W0 100% 冻结）。"
+          "name": "Preserved v5.4 Dual-Rail Foundation & Pillar A Evidence",
+          "role": "完整保留永久不可变标签 v5.4-gate2-pass-baseline 与支柱 A 同代理盲写证据（Gemini Neon XHigh W8A8 100% vs StdTrans 79.7%）。"
         }
       ]
     },
     "quantitativeResults": {
-      "sectionTitle": "NeumannNet v5.4 双支柱真实公开基准封存实证（Phase 5-5，Opus 5.5 PASS）与历史缩放全景",
-      "summary": "汇总 Phase 5-5（c73d16a7）同代理盲写支柱 A、活体冻结 Qwen3-4B 支柱 B（A100/L4/RTX 4060 Ti 原始 JSON）及前序 100M/21M 缩放记录。（M8 精度勘误：Phase 1–4 早期 BF16 实为 BF16 存储/FP32 计算；v5 首次实现全链路真原生 BF16，Pillar B 量化档诚实标为 MB-W8A8/BB-W8A16。）",
+      "sectionTitle": "NeumannNet v6.0 全量封存与法医闭环实证（GPT-6.3-Astra 五轮 14/14 PASS）及 v5.4 对比全景",
+      "summary": "汇总 Phase 6（NeumannNet v6.0，L4 3 种子封存 + L4 闭环 + A100 R3 补测，30/30 发行哈希与全部逐例 JSONL 追踪经 GPT-6.3-Astra effort=xhigh 独立核真）与永久保留的 Phase 5-5 v5.4（Opus 5.5 PASS）及历史缩放基线。",
       "table": {
         "columns": [
-          "模型 / 阶段（同随机种子 & 同数据流）",
-          "纯语言验证集 PPL & 吞吐",
-          "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
-          "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
+          "模型 / 实验维度（精确标注硬件与范围）",
+          "参数 / 延迟 / 通用底座保留",
+          "核心准确率 / 多跳 / 知识编辑（含 3 种子均值与 W8A8）",
+          "白盒控制 · 显著性 · 独立审计与诚实边界"
         ],
         "rows": [
           [
-            "Phase 5-5 支柱 A 同代理盲写 (Gemini Neon XHigh, 零编译器, n=5×7 题)",
-            "FP32 三路均 100.00% (35/35 零稻草人)",
-            "真 W8A8 OOD：Neumann B1 100.00% vs 固定 StdTrans A2 79.66% (p=4.88e-4) vs 循环 StdTrans A3 91.15% (p=0.125 NS)",
-            "max|attn_beta|：A2 1.105e8 / A3 359.2 vs B1 0；同卡 60 块嫁接 B0 +10.72 PPL vs A1 +0.0067；Qwen3.5-9B 白名单复评 0/35"
+            "NeumannNet v6.0 主板架构 & 纯 BF16 审计（vs v5.4）",
+            "4.45M 总 / 4.32M 实训（-22.81%，0.111% 底座）· +17.25 MB OSLW 缓冲 · 0 次活跃 BF16 升精",
+            "W_0 40.2 亿权重逐字节 SHA-256 锁定不变；51 注册 / 21 实执行钩子全链路纯 BF16 零 upcast",
+            "GPT-6.3-Astra (effort=xhigh) 五轮 Gate-2 终审 PASS（14/14 CLOSED，30/30 哈希全验）"
           ],
           [
-            "Phase 5-5 支柱 B 活体冻结 Qwen3-4B (4.02B SHA 锁定 + 5.64M 实训主板)",
-            "WT103 15.6150→15.6160 (+0.0010, 每 tok CE ≤0.114%) · ARC/BoolQ/MMLU n=500 实测 Δ=0.00 pp",
-            "Chomsky-4000 3 种子 BF16 & MB-W8A8 全 12k/12k (100%，零重训换 3 程序 100% vs 拔槽 56% p=4.77e-7) · 对齐 128d 1,500/1,500 (100%)",
-            "同 L4 提速 Thinking-16k (非截断 ≤37.5%, 653s) 8,507×/5,659×；自然未对齐加法槽未触发 (CE 0/20)；200 组门控/双槽串扰 0.0"
+            "v6.0 升级 1：倍增半群 Chomsky & Kogge-Stone 512d 加法（L4 活体对照）",
+            "全封装 L4 同步延迟（255 字）：BF16 369→85.3 ms（4.33×）/ W8A8 907→117.3 ms（7.73×，核心 29.9×）",
+            "Chomsky L<=256 12,000/12,000 & L=512..1024 160/160（vs v5.4 0/160）；512d 随机 25/25 & 最坏进位 999…9+1 5/5（vs v5.4 0/5）",
+            "零重训外推在 Native BF16 与 MB-W8A8/BB-W8A16 下全 100%；自然横排 A+B= 仍留待 v6.1 双游标"
           ],
           [
-            "Phase 5-5 支柱 B 真实 Wikipedia CounterFact-500 (主体去重, M=500, 1.535ms)",
-            "1.535ms 一次编译 997 行 (M9 W8 嵌入位翻转 0.3311%) · 全卸载 1.141ms (Δ=0.0)",
-            "3 种子 MB-W8A8/BB-W8A16 S=87.36±0.28% (ES 92.0/PS 87.1/NS 83.4%, -0.38 pp) vs RAG-Prepend 64.78% / LoRA+回放 53.48% (336s)",
-            "换目标跟随 95–97.5% · 500 行单行删除余 499/499 误差 0.0 · 12-tok 生成 EM 95–97.5% (0% 重复) · Opus 5.5 Gate-2 PASS"
+            "v6.0 升级 2：零参数哈达玛 CounterFact M=500 / 2,000（3 种子 L4 + A100 R3 追踪）",
+            "砍 1.32M 指针 · 省 31.5% 槽行（M=500 683 行 / M=2,000 2,740 行）· 编译安装 1.76/2.75 ms",
+            "3 种子 MB-W8A8：M=500 S=90.21±0.15%（+2.85 pp vs v5.4，PS +6.03 pp）；M=2,000 S=90.17±0.15%；M22 边界前缀 39/40（97.5%）",
+            "打包键库 CPU 验真 minH=92/52（0 撞车）；1,000-NS 逐例追踪 828/827 vs 底座 830；34 关系 SSDR 4/340（1.18%）；F01 首/中/尾删 1 行余 499/499 误差 0.0"
           ],
           [
-            "NeumannNet-100M v3.1 (100.59M, 80d MAR 零背诵指针, 1.00B 复用 + 800 步校准)",
-            "23.9806 → 24.2341 (+0.2535 标定税 · 0.0000 编译 ΔPPL)",
-            "未见实体 2/3/5 跳 100% · KV M=32→512 全 100% (FP32/W8) · S→F→S 16/16 (42μs) · 128d 100% · 10 项 Spec 99.5% (1.5ms/条)",
-            "18 万词误触 1 次 (0.0006%) · X 光双未见指针 96.9% (瓶颈纯在 100M 语义 CE → Step B Qwen3 嫁接)"
+            "v6.0 升级 3：中层正交回写 OSLW 0-CoT MQuAKE Cat-B（A100 R3 预冻结槽 + 防否定判分）",
+            "0 可训练参数 · 递归去重 3,200 实体 SVD（10 组 0 交集）· L4 前缀因果差 0.000000",
+            "2 跳全量 124/240（51.67%，条件 114/163=69.94%）vs 实测 v5.4 5/240（2.08%）；未见 3 跳全量 40/202（19.80%，条件 35/64=54.69%）vs v5.4 2/202（0.99%）",
+            "McNemar p=9.18e-35（2 跳）/ 7.28e-12（3 跳）；1,768/1,768 逐例判定与理由可复算；2 跳含 60 开发样例，未见 3 跳为严格确证集"
           ],
           [
-            "NeumannNet-100M v2 (100.39M, 1.00B tok, 128d 总线, Phase 5-3)",
-            "纯 LM 23.971 · 低税标定 +0.238 (800st) / 均衡标定 +0.999 (1600st)",
-            "5 未见 ISA 越狱 (seen_vocab_jb) 4 精度 400/400 (100.0%, 1.7ms 热换) · 散文 128d OOD 320/320 (100.0%) · 18 万词误触 0.0061%",
-            "编译 ΔPPL=+0.0139 · 0.826ms 零残余卸载；诚实边界：0 重叠隐喻平齐地板 (78.8%)，256 实体随机码顿悟截断 (多跳 0/32, KV 3–6/32)"
+            "v6.0 四槽并发含活跃 OSLW 底座保留与硬件门控（L4）",
+            "ΔWT103 +0.0458 · ΔFineWeb +0.0222 · ARC -0.20 pp · BoolQ/MMLU 0.00 pp · 卸载 1.880 ms（0.0 差）",
+            "自然文本 OSLW 触发率 0.062%（WT103）/ 0.024%（FineWeb）；200 组 W8A8 因果/批独立及 34/50 双槽同开串扰全 0.000000",
+            "诚实权衡披露（F10）：直接向已编辑主体提 40 道无关问句时无关系门控 OSLW 触发 40/40 并改写 39/40 回答，待 v6.1 开放关系门控攻克"
           ],
           [
-            "Phase 5-3 四路对手 PK（复用 2.00B StdTrans-100M 强对照）",
-            "StdTrans-2B 基线 18.8085 · LoRA+Replay 后 24.5623 (+5.7538 PPL 遗忘)",
-            "Prompting P1 越狱 35% (0重叠 20%) · Regex 越狱 81–96% (0重叠 38–81%) · LoRA+Replay 182s 训练后 P1 82.5% / P2 78.8% / 3-Class 45.0%",
-            "NeumannNet-v2 换规则快 ~100,000×、遗忘低 414×、越狱精度高 +16.2 至 +55.0 pp"
+            "Phase 5-5 支柱 A 同代理盲写（v5.4 基线，Gemini Neon XHigh，零编译器，n=5×7 题）",
+            "FP32 三路全 100.00%（35/35 零稻草人）· 同卡 60 块嫁接 B0 +10.72 PPL vs A1 +0.0067",
+            "真 W8A8 OOD：Neumann B1 100.00% vs 固定 StdTrans A2 79.66%（p=4.88e-4）vs 循环 StdTrans A3 91.15%（p=0.125 NS）",
+            "max|attn_beta|：A2 1.105e8 / A3 359.2 vs B1 0；Qwen3.5-9B 白名单复评 0/35；永久锁定于 v5.4-gate2-pass-baseline"
           ],
           [
-            "StdTrans-100M 等参对照 (100.54M, 2.00B FineWeb-Edu)",
-            "Val PPL 18.8083 · 76.09k tok/s · 35.3 GB (7.31h)",
-            "纯传统基线（无法 61ms 零反传装入精确符号电路）",
-            "100M 尺度同数据流纯语言锚点"
+            "Phase 5-5 支柱 B 强基线锚点（活体冻结 Qwen3-4B，同基准对比）",
+            "Thinking-16k 单题 653s（L4，62.5% 截断）· LoRA+50%回放训练 336s",
+            "Chomsky：0-shot 33.1% / 3-shot 33.6% / Thinking-16k 非截断上界 ≤37.5%；CF-500：RAG-Prepend 64.78% / LoRA 53.48%",
+            "v6.0 在 Chomsky L=256 同卡提速 >7,600×（L=1024 满分），CF 领先 RAG +25.4 pp、领先 LoRA +36.7 pp"
           ],
           [
-            "NeumannNet-100M 两阶段主方案 (100.24M, 2.00B FineWeb-Edu)",
-            "纯 LM 18.8138 (+0.0055) · 75.71k tok/s (99.5%) · 标定后 19.5254",
-            "61.2ms 零反传编译 · 真 FP32 / BF16 / W8(100.3M Q) / W8+BF16 全部 36/36=100.0%（含 128 位 20/20、5 跳 24/24、DNF 64/64、Fact 24/24）",
-            "编译后 ΔPPL=0.0000 · S→F→S 8/8 · 策略热换 64/64 · 串扰 0.000000 · 0.843ms 卸载 0.000000 · 29/39 检查点领先 StdTrans"
-          ],
-          [
-            "NeumannNet-21M 本地原型 (21.32M, WT103, Opus 5.5 3 轮过关)",
-            "纯 LM 30.390 (vs Std 30.381) · 标定后 30.700 (vs LoRA+Replay 31.114)",
-            "26.3ms 零反传编译 · FP32/BF16/W8 9 项全 100%（W8+BF16 5 跳 95.8% -> 100M 升至 100%）",
-            "验证双轨吞吐差从 21M 的 -10.0% 缩至 100M 的 -0.50%"
-          ],
-          [
-            "Abl-3 同卡对照：真实 PyTorch Softmax-Spike (16384:1)",
-            "A100-40GB 同精度框架评测",
-            "FP32 / BF16 100% · W8 抵消进位坍塌至 50.0% bit / 0.0% 精确",
-            "与 NeumannNet-100M W8 128 位 100.0% 形成鲜明物理反差"
-          ],
-          [
-            "阶段 4 里程碑：冻结 Qwen3-4B Prism-EngramNet (Bank C)",
-            "8.04GB W0 逐字节 SHA-256 冻结 · 1.108× 延迟 · 0 CoT",
-            "S2F-Test Free-Gen 41.0% (3 种子 42.0%±3.1%, W8A16 41.5%) vs Raw 0.5%",
-            "四支柱白盒审计完整通过 · Claude Opus 5.5 终审 PASS"
+            "前序原生缩放里程碑：NeumannNet-100M × 2.00B FineWeb-Edu & v3.1 零背诵指针",
+            "纯 LM 18.8138 vs 等参 StdTrans 18.8083（+0.0055 PPL / 99.5% 吞吐）",
+            "100M 4 精度×9 项 36/36 全 100%；v3.1 未见实体 M=512 W8 100% & 10 项 Spec-to-Weights 99.5%",
+            "验证原生双轨无建筑税且吞吐差随规模趋零（21M -10% → 100M -0.5%）"
           ]
         ],
         "headers": [
-          "模型 / 阶段（同随机种子 & 同数据流）",
-          "纯语言验证集 PPL & 吞吐",
-          "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
-          "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
+          "模型 / 实验维度（精确标注硬件与范围）",
+          "参数 / 延迟 / 通用底座保留",
+          "核心准确率 / 多跳 / 知识编辑（含 3 种子均值与 W8A8）",
+          "白盒控制 · 显著性 · 独立审计与诚实边界"
         ]
       },
       "keyFindings": [
         {
-          "title": "支柱 A 证伪“仅靠写权重就能在 Transformer 上抗量化”：同代理盲写 W8A8 差距达 +20.34 pp（p=4.88e-4）",
-          "detail": "Gemini Neon XHigh 在 FP32 下将固定 StdTrans（A2）、循环 StdTrans（A3）与原始 NeumannNet（B1）全部写到 100%，但一进入真 W8A8，A2 因依赖 1.105e8 尖峰注意力与 156 权重跌至 79.66%（L=256 CycleNav5 仅 21.6%），A3 也在 128 位进位（44.1%）与 8 跳（80%）跌至 91.15%，唯独 B1 保持 100.00%。同时 B0 共享残差嫁接使 WT103 暴涨 +10.72 PPL，强力说明定界数字核与双轨物理隔离相辅相成。"
+          "title": "做减法反赢做加法：削减 -22.81% 可训练参数同时打穿长度、容量与潜态多跳三大天花板",
+          "detail": "v6.0 没有堆砌额外旁路与超参，而是用三个严格零可训练参数的代数算子（倍增半群、规范哈达玛多宽扫描、中层正交子空间回写）精准根治 v5.4 的三处数学病根，参数从 5.77M 降至 4.45M，却将精确外推长度翻 4 倍至 L=1,024/512d、知识库容量翻 4 倍至 M=2,000 且 S 提升 +2.85 pp、0-CoT 隐式 2/3 跳从 ~1–2% 拉升至 51.7%/19.8%（条件 69.9%/54.7%）。"
         },
         {
-          "title": "支柱 B 脱离玩具题：活体 Qwen3-4B 在 Chomsky-4000 与 Wikipedia CounterFact-500 上同步兑现零反传、抗量化与保底能力",
-          "detail": "仅用 L<=20 随机符号标定 5.64M 主板（M20 防火墙），即可在 L<=256 官方 ICLR 2023 Chomsky-4000（含乘法优先 MOD_ARITH_5）取得 3 种子 12,000/12,000 满分，较 L4 Thinking-16k 提速 8,507×/5,659×；在去重 CounterFact-500 上 1.535ms 零反传烧录即达 3 种子 MB-W8A8 S=87.36%（领先 RAG-Prepend +22.6 pp、LoRA +33.9 pp），同时 WT103 Δ=+0.0010、ARC/BoolQ/MMLU Δ=0.00 pp。"
+          "title": "五轮顶级对抗审稿零容忍闭环：所有关键指标均有逐例原始日志与 CPU 可复算密码学链",
+          "detail": "GPT-6.3-Astra（effort=xhigh）在五轮只读审稿中先后揪出扫描删除索引截断、SVD 嵌套跳泄漏、子串误判、缺锁项与重复种子续跑等 14 项问题并逐一复现验证闭环，最终确认 14/14 CLOSED、30/30 发行哈希完全匹配、1,768 次 MQuAKE 判分与 1,000 NS / 340 SSDR 逐例日志精确复算一致。"
         },
         {
-          "title": "全链路透明边界披露（Opus 5.5 Gate-2 双轮过关）",
-          "detail": "报告如实披露读出桥在 CE 激活位点采用 torch.where 替换 h_soft（已由 50/50 换程序与 28/50 拔槽因果实证）、Pillar B 底座为 W8A16（主板真 W8A8）、自然未对齐加法槽未触发（CE 0/20）、DFA 固定 T_max=300（验证至 L<=256）、B1 vs A3 在 n=5 下 p=0.125 不显著，以及 MQuAKE B/C、TOFU 与安全护栏延后至 Night-2。"
+          "title": "透明披露中层 OSLW 开放关系门控边界，为 v6.1 指明精确科学方向",
+          "detail": "由于零样本正交补集余弦关系门控被实验证伪（0.1946 vs 0.1978），当前中层 OSLW 采取实体跨度触发：虽然在 10 万词自然语料与 1,500 道通用常识题上几乎零损（ΔWT103 +0.0458，ARC -0.20 pp，BoolQ/MMLU 0.00 pp），但直接向已编辑主体提无关问题会改写 39/40 回答。这与自然横排加法一起构成清晰的 v6.1 攻关靶点。"
         }
       ],
       "headers": [
-        "模型 / 阶段（同随机种子 & 同数据流）",
-        "纯语言验证集 PPL & 吞吐",
-        "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
-        "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
+        "模型 / 实验维度（精确标注硬件与范围）",
+        "参数 / 延迟 / 通用底座保留",
+        "核心准确率 / 多跳 / 知识编辑（含 3 种子均值与 W8A8）",
+        "白盒控制 · 显著性 · 独立审计与诚实边界"
       ],
       "columns": [
-        "模型 / 阶段（同随机种子 & 同数据流）",
-        "纯语言验证集 PPL & 吞吐",
-        "零反传编译 & 全精度大考（含 128 位 OOD / W8+BF16）",
-        "遗忘 ΔPPL · 白盒控制 · 关键缩放发现"
+        "模型 / 实验维度（精确标注硬件与范围）",
+        "参数 / 延迟 / 通用底座保留",
+        "核心准确率 / 多跳 / 知识编辑（含 3 种子均值与 W8A8）",
+        "白盒控制 · 显著性 · 独立审计与诚实边界"
       ],
       "rows": [
         [
-          "Phase 5-5 支柱 A 同代理盲写 (Gemini Neon XHigh, 零编译器, n=5×7 题)",
-          "FP32 三路均 100.00% (35/35 零稻草人)",
-          "真 W8A8 OOD：Neumann B1 100.00% vs 固定 StdTrans A2 79.66% (p=4.88e-4) vs 循环 StdTrans A3 91.15% (p=0.125 NS)",
-          "max|attn_beta|：A2 1.105e8 / A3 359.2 vs B1 0；同卡 60 块嫁接 B0 +10.72 PPL vs A1 +0.0067；Qwen3.5-9B 白名单复评 0/35"
+          "NeumannNet v6.0 主板架构 & 纯 BF16 审计（vs v5.4）",
+          "4.45M 总 / 4.32M 实训（-22.81%，0.111% 底座）· +17.25 MB OSLW 缓冲 · 0 次活跃 BF16 升精",
+          "W_0 40.2 亿权重逐字节 SHA-256 锁定不变；51 注册 / 21 实执行钩子全链路纯 BF16 零 upcast",
+          "GPT-6.3-Astra (effort=xhigh) 五轮 Gate-2 终审 PASS（14/14 CLOSED，30/30 哈希全验）"
         ],
         [
-          "Phase 5-5 支柱 B 活体冻结 Qwen3-4B (4.02B SHA 锁定 + 5.64M 实训主板)",
-          "WT103 15.6150→15.6160 (+0.0010, 每 tok CE ≤0.114%) · ARC/BoolQ/MMLU n=500 实测 Δ=0.00 pp",
-          "Chomsky-4000 3 种子 BF16 & MB-W8A8 全 12k/12k (100%，零重训换 3 程序 100% vs 拔槽 56% p=4.77e-7) · 对齐 128d 1,500/1,500 (100%)",
-          "同 L4 提速 Thinking-16k (非截断 ≤37.5%, 653s) 8,507×/5,659×；自然未对齐加法槽未触发 (CE 0/20)；200 组门控/双槽串扰 0.0"
+          "v6.0 升级 1：倍增半群 Chomsky & Kogge-Stone 512d 加法（L4 活体对照）",
+          "全封装 L4 同步延迟（255 字）：BF16 369→85.3 ms（4.33×）/ W8A8 907→117.3 ms（7.73×，核心 29.9×）",
+          "Chomsky L<=256 12,000/12,000 & L=512..1024 160/160（vs v5.4 0/160）；512d 随机 25/25 & 最坏进位 999…9+1 5/5（vs v5.4 0/5）",
+          "零重训外推在 Native BF16 与 MB-W8A8/BB-W8A16 下全 100%；自然横排 A+B= 仍留待 v6.1 双游标"
         ],
         [
-          "Phase 5-5 支柱 B 真实 Wikipedia CounterFact-500 (主体去重, M=500, 1.535ms)",
-          "1.535ms 一次编译 997 行 (M9 W8 嵌入位翻转 0.3311%) · 全卸载 1.141ms (Δ=0.0)",
-          "3 种子 MB-W8A8/BB-W8A16 S=87.36±0.28% (ES 92.0/PS 87.1/NS 83.4%, -0.38 pp) vs RAG-Prepend 64.78% / LoRA+回放 53.48% (336s)",
-          "换目标跟随 95–97.5% · 500 行单行删除余 499/499 误差 0.0 · 12-tok 生成 EM 95–97.5% (0% 重复) · Opus 5.5 Gate-2 PASS"
+          "v6.0 升级 2：零参数哈达玛 CounterFact M=500 / 2,000（3 种子 L4 + A100 R3 追踪）",
+          "砍 1.32M 指针 · 省 31.5% 槽行（M=500 683 行 / M=2,000 2,740 行）· 编译安装 1.76/2.75 ms",
+          "3 种子 MB-W8A8：M=500 S=90.21±0.15%（+2.85 pp vs v5.4，PS +6.03 pp）；M=2,000 S=90.17±0.15%；M22 边界前缀 39/40（97.5%）",
+          "打包键库 CPU 验真 minH=92/52（0 撞车）；1,000-NS 逐例追踪 828/827 vs 底座 830；34 关系 SSDR 4/340（1.18%）；F01 首/中/尾删 1 行余 499/499 误差 0.0"
         ],
         [
-          "NeumannNet-100M v2 (100.39M, 1.00B tok, 128d 总线, Phase 5-3)",
-          "纯 LM 23.971 · 低税标定 +0.238 (800st) / 均衡标定 +0.999 (1600st)",
-          "5 未见 ISA 越狱 (seen_vocab_jb) 4 精度 400/400 (100.0%, 1.7ms 热换) · 散文 128d OOD 320/320 (100.0%) · 18 万词误触 0.0061%",
-          "编译 ΔPPL=+0.0139 · 0.826ms 零残余卸载；诚实边界：0 重叠隐喻平齐地板 (78.8%)，256 实体随机码顿悟截断 (多跳 0/32, KV 3–6/32)"
+          "v6.0 升级 3：中层正交回写 OSLW 0-CoT MQuAKE Cat-B（A100 R3 预冻结槽 + 防否定判分）",
+          "0 可训练参数 · 递归去重 3,200 实体 SVD（10 组 0 交集）· L4 前缀因果差 0.000000",
+          "2 跳全量 124/240（51.67%，条件 114/163=69.94%）vs 实测 v5.4 5/240（2.08%）；未见 3 跳全量 40/202（19.80%，条件 35/64=54.69%）vs v5.4 2/202（0.99%）",
+          "McNemar p=9.18e-35（2 跳）/ 7.28e-12（3 跳）；1,768/1,768 逐例判定与理由可复算；2 跳含 60 开发样例，未见 3 跳为严格确证集"
         ],
         [
-          "Phase 5-3 四路对手 PK（复用 2.00B StdTrans-100M 强对照）",
-          "StdTrans-2B 基线 18.8085 · LoRA+Replay 后 24.5623 (+5.7538 PPL 遗忘)",
-          "Prompting P1 越狱 35% (0重叠 20%) · Regex 越狱 81–96% (0重叠 38–81%) · LoRA+Replay 182s 训练后 P1 82.5% / P2 78.8% / 3-Class 45.0%",
-          "NeumannNet-v2 换规则快 ~100,000×、遗忘低 414×、越狱精度高 +16.2 至 +55.0 pp"
+          "v6.0 四槽并发含活跃 OSLW 底座保留与硬件门控（L4）",
+          "ΔWT103 +0.0458 · ΔFineWeb +0.0222 · ARC -0.20 pp · BoolQ/MMLU 0.00 pp · 卸载 1.880 ms（0.0 差）",
+          "自然文本 OSLW 触发率 0.062%（WT103）/ 0.024%（FineWeb）；200 组 W8A8 因果/批独立及 34/50 双槽同开串扰全 0.000000",
+          "诚实权衡披露（F10）：直接向已编辑主体提 40 道无关问句时无关系门控 OSLW 触发 40/40 并改写 39/40 回答，待 v6.1 开放关系门控攻克"
         ],
         [
-          "StdTrans-100M 等参对照 (100.54M, 2.00B FineWeb-Edu)",
-          "Val PPL 18.8083 · 76.09k tok/s · 35.3 GB (7.31h)",
-          "纯传统基线（无法 61ms 零反传装入精确符号电路）",
-          "100M 尺度同数据流纯语言锚点"
-        ],
-        [
-          "NeumannNet-100M 两阶段主方案 (100.24M, 2.00B FineWeb-Edu)",
-          "纯 LM 18.8138 (+0.0055) · 75.71k tok/s (99.5%) · 标定后 19.5254",
-          "61.2ms 零反传编译 · 真 FP32 / BF16 / W8(100.3M Q) / W8+BF16 全部 36/36=100.0%（含 128 位 20/20、5 跳 24/24、DNF 64/64、Fact 24/24）",
-          "编译后 ΔPPL=0.0000 · S→F→S 8/8 · 策略热换 64/64 · 串扰 0.000000 · 0.843ms 卸载 0.000000 · 29/39 检查点领先 StdTrans"
-        ],
-        [
-          "NeumannNet-21M 本地原型 (21.32M, WT103, Opus 5.5 3 轮过关)",
-          "纯 LM 30.390 (vs Std 30.381) · 标定后 30.700 (vs LoRA+Replay 31.114)",
-          "26.3ms 零反传编译 · FP32/BF16/W8 9 项全 100%（W8+BF16 5 跳 95.8% -> 100M 升至 100%）",
-          "验证双轨吞吐差从 21M 的 -10.0% 缩至 100M 的 -0.50%"
-        ],
-        [
-          "Abl-3 同卡对照：真实 PyTorch Softmax-Spike (16384:1)",
-          "A100-40GB 同精度框架评测",
-          "FP32 / BF16 100% · W8 抵消进位坍塌至 50.0% bit / 0.0% 精确",
-          "与 NeumannNet-100M W8 128 位 100.0% 形成鲜明物理反差"
-        ],
-        [
-          "阶段 4 里程碑：冻结 Qwen3-4B Prism-EngramNet (Bank C)",
-          "8.04GB W0 逐字节 SHA-256 冻结 · 1.108× 延迟 · 0 CoT",
-          "S2F-Test Free-Gen 41.0% (3 种子 42.0%±3.1%, W8A16 41.5%) vs Raw 0.5%",
-          "四支柱白盒审计完整通过 · Claude Opus 5.5 终审 PASS"
+          "Phase 5-5 支柱 A 同代理盲写（v5.4 基线，Gemini Neon XHigh，零编译器，n=5×7 题）",
+          "FP32 三路全 100.00%（35/35 零稻草人）· 同卡 60 块嫁接 B0 +10.72 PPL vs A1 +0.0067",
+          "真 W8A8 OOD：Neumann B1 100.00% vs 固定 StdTrans A2 79.66%（p=4.88e-4）vs 循环 StdTrans A3 91.15%（p=0.125 NS）",
+          "max|attn_beta|：A2 1.105e8 / A3 359.2 vs B1 0；Qwen3.5-9B 白名单复评 0/35；永久锁定于 v5.4-gate2-pass-baseline"
         ]
       ]
     },
     "codebaseMap": [
       {
-        "path": "neumann_net/NEUMANN_PHASE5_V5_NONTOY_REPORT.md",
-        "description": "Phase 5-5 NeumannNet v5.4 完整技术报告（含模块级 Transformer 对比表、支柱 A/B 全数据、Opus 5.5 Gate-1/Gate-2 闭环表与诚实局限）。"
+        "path": "docs/NEUMANN_V6_REPORT.md",
+        "description": "NeumannNet v6.0 完整技术报告（v2.1，含三大代数升级公式与实现、L4/A100 全部封存数据、30 路径发行台账与诚实边界）。"
       },
       {
-        "path": "neumann_net/v5/OPUS55_V5_FINAL_AUDIT.md",
-        "description": "Claude Opus 5.5（effort=high）Gate-2 双轮独立对抗法医审计档案（Round-2 Verdict: PASS WITH MINOR NOTES）。"
+        "path": "docs/INDEPENDENT_V6_FINAL_AUDIT.md",
+        "description": "GPT-6.3-Astra（effort=xhigh）五轮独立对抗法医审计全记录（Round-5 Final Verdict: PASS WITH MINOR NOTES，14/14 CLOSED）。"
       },
       {
-        "path": "figures/fig13_pillarA_same_agent_wsp_showdown.png",
-        "description": "支柱 A 三联高清论文图（5 精度量化梯、T1–T7 逐题 W8A8 分解含防偏心 T7、权重/注意力动态范围与同卡 60 块嫁接遗忘）。"
+        "path": "figures/fig0_neumann_v6_architecture.png",
+        "description": "NeumannNet v6.0 顶会风格莫兰迪双轨矢量架构总图（同步附可编辑 SVG 与渲染脚本，展示三大代数升级与双轨隔离）。"
       },
       {
-        "path": "figures/fig14_neumann_v5_real_benchmarks_4b.png",
-        "description": "支柱 B 三联高清论文图（Chomsky-4000 与零重训换程序因果、Wikipedia CounterFact-500 对比、5 精度不变性与 3 种子汇总）。"
+        "path": "figures/fig15_neumann_v6_breakthroughs.png",
+        "description": "NeumannNet v6.0 四联高清突破总图（100% 原始 JSON 驱动：倍增扫描/延迟、CounterFact M=2000 缩放、0-CoT MQuAKE 2/3 跳与记分卡）。"
       },
       {
-        "path": "neumann_net/v5/",
-        "description": "NeumannNet v5.4 核心实现（core_v5.py、qwen_dualrail_v5.py、stdtrans_wsp_core.py、pillarA_harness.py、run_v5_qwen4b_suite.py、gate2_supplements/）。"
+        "path": "neumann_net/v6/",
+        "description": "NeumannNet v6.0 核心源码与锁清单套件（core_v6.py、qwen_dualrail_v6.py、run_v6_qwen4b_suite.py、run_v6_gate2_closure.py、run_v6_gate2_r3_patch.py、plot_v6_figures.py、manifests/）。"
       },
       {
-        "path": "results/colab_v5_qwen4b/",
-        "description": "活体冻结 Qwen3-4B 封存测试、3 种子汇总、M2 257/257 单元测试、Gate-2 同卡 60 块嫁接/单行删除/200 组门控补测原始 JSON。"
+        "path": "results/colab_v6_qwen4b/",
+        "description": "v6.0 3 种子封存 JSON、L4 闭环 JSON、A100 R3 补测 JSON、打包 256-bit 键库、3,200 实体 SVD 清单及 442/1000/340 逐例 JSONL 证据包与发行台账。"
       },
       {
-        "path": "neumann_net/NEUMANN_PHASE4_V3_POINTER_REPORT.md",
-        "description": "Phase 5-4 NeumannNet-100M v3.1 零背诵 32k 词表指针总线与 10 项 Spec-to-Weights 完整技术报告（含 6 阶段 X 光因果审计）。"
+        "path": "scripts/verify_repro.py",
+        "description": "公开仓库 15 秒一键 CPU 核验脚本（15 项自动化自检：9 清单双锁、纯张量 AST、M2 257/257、L=1023/512d 代数 exactness、F01 删除、minH 复算、1768 判分复算、3200 实体零交集、NS/SSDR 追踪复算与 Fig 13–15 重绘）。"
       },
       {
-        "path": "figures/fig12_neumann_v3_zeromem_pointer_100m.png",
-        "description": "Phase 5-4 四联高清论文图（未见实体 M=32→512 KV 曲线 vs v2 悬崖、6 阶段 X 光审计、4 精度量化免疫、10 项 Spec-to-Weights 闭环）。"
-      },
-      {
-        "path": "neumann_net/v3/pointer_bus.py",
-        "description": "ZeroMemPointerBridge + NeumannNetV3 均值居中 80 维 MAR 指针总线核心实现（18/18 方法纯张量 AST 零违规）。"
-      },
-      {
-        "path": "results/colab_100m_v3/",
-        "description": "Colab L4 实测原始 JSON、X 光诊断与日志证据包（重权重 0 本机占用存于共享云盘 Colab_Shared/neumann_v3_100m）。"
-      },
-      {
-        "path": "neumann_net/NEUMANN_PHASE3_V2_DETOYED_REPORT.md",
-        "description": "Phase 5-3 NeumannNet-100M v2 去玩具化四路 PK 完整技术报告（含 5 未见 ISA 100% 与两大诚实边界剖析）。"
-      },
-      {
-        "path": "figures/fig11_neumann_v2_detoyed_100m.png",
-        "description": "Phase 5-3 四联高清论文图（越狱 4 路 PK、工程白盒记分卡、Phase-B 四通道顿悟曲线、零重叠隐喻边界）。"
-      },
-      {
-        "path": "neumann_net/v2/",
-        "description": "NeumannNet v2 通用 Neumann-ISA 编译器（isa_compiler.py）、零重叠自然语言/越狱考题（nl_benchmarks.py）与 A100/L4 自动复用续跑套件（run_v2_a100_suite.py）。"
-      },
-      {
-        "path": "results/colab_100m_v2/",
-        "description": "Colab A100 + L4 轻量化原始 JSON 与日志证据包（重权重 0 本机占用存于共享云盘 Colab_Shared/neumann_v2_100m）。"
-      },
-      {
-        "path": "neumann_net/NEUMANN_PHASE2_100M_COLAB_REPORT.md",
-        "description": "NeumannNet-100M × 2.00B FineWeb-Edu Colab A100 缩放实证完整技术报告（含 36/36 全精度矩阵与 21M→100M 缩放定律）。"
-      },
-      {
-        "path": "figures/fig10_neumann_phase2_100m_colab.png",
-        "description": "100M 缩放四联高清论文图（2B 验证集 PPL 曲线、36/36 全精度热力图、21M→100M 缩放演进、W8 存活对照）。"
-      },
-      {
-        "path": "results/colab_100m/",
-        "description": "Colab A100 100M 完整原始 JSON 证据包（NeumannNet/StdTrans 3814 步轨迹、wsp_eval_100m_neumann.json 与 Step-0 体检）。"
-      },
-      {
-        "path": "neumann_net/colab_a100/",
-        "description": "升级版零落盘 PAT 四端协同引擎（git_auth.py、local_sync_control.py、run_neumann_a100.py、colab_worker_loop.py、build_colab_bundle.py 与离线 bare-git 闭环测试）。"
-      },
-      {
-        "path": "neumann_net/NEUMANN_PHASE1_21M_REPORT.md",
-        "description": "NeumannNet Phase 0/1（21M 两阶段原型与全量消融）技术报告及 Claude Opus 5.5 三轮审稿档案。"
-      },
-      {
-        "path": "PRISM_WSP_4B_REPORT.md",
-        "description": "阶段 4 冻结 Qwen3-4B 闭式 Bank C（Prism-EngramNet-4B）完整技术报告与双轮 Opus 5.5 PASS 审计档案。"
+        "path": "docs/NEUMANN_PHASE5_V5_NONTOY_REPORT.md",
+        "description": "永久保留的 Phase 5-5 NeumannNet v5.4 完整技术报告（支柱 A 同代理盲写 + 支柱 B 基准）及 Claude Opus 5.5 Gate-2 PASS 审计档案。"
       }
     ],
     "chronologicalLog": [
@@ -4597,41 +4507,40 @@
       },
       {
         "date": "2026-12-26",
-        "event": "上线零落盘 PAT 四端 GitHub/Drive/Colab 闭环总控，在单卡 A100-40GB 14.8 小时全自动跑通 NeumannNet-100M vs StdTrans-100M（2.00B FineWeb-Edu tokens）：纯 LM 18.8138 vs 18.8083（+0.0055 PPL / 99.5% 吞吐持平），61.2ms 编译后 4 精度×9 项 36/36 全部 100.0%（含 128 位 OOD 与 W8+BF16），ΔPPL=0.0000，完赛远程一键释放 A100。"
+        "event": "在单卡 A100-40GB 14.8 小时全自动跑通 NeumannNet-100M vs StdTrans-100M（2.00B FineWeb-Edu tokens）：纯 LM 18.8138 vs 18.8083（99.5% 吞吐持平），4 精度×9 项 36/36 全部 100.0%。"
       },
       {
         "date": "2026-12-28",
-        "event": "通过 Colab Local Pilot V4.5.0（双层防 45 分钟误踢心跳 + Drive FUSE 硬门禁 + 250 步原子断点 + --auto-stop）在 A100 + L4 完成 NeumannNet-100M v2 去玩具化全套四路 PK：5 套未见 Neumann-ISA 程序越狱四精度 400/400（100.0%，1.7ms 热换，全面领先 Regex/Prompting/2B-LoRA+Replay）、散文 128 位 OOD 320/320（100.0%）、18 万词误触 0.0061%；同时诚实暴露零词重叠隐喻天花板与 256 实体随机码顿悟悬崖，确立 v3 零背诵词嵌入投影寻址与 1B–4B+ 底座路线。"
-      },
-      {
-        "date": "2026-12-28",
-        "event": "完成 Phase 5-4（NeumannNet-100M v3.1 零背诵 32k 词表指针总线，单卡 L4 1.25 CU 自动退卡）：仅增 198.1k（0.197%）指针参数引入均值居中 80 维 MAR，32k 全词表随机 1k 词解码 1000/1000；384 个全新未见实体 & 32 个未见值 0% 暴露下，全 4 精度（FP32/BF16/全机 W8 101.3M/W8+BF16）2/3/5 跳 100%、S→F→S 42μs 热改 16/16、KV M=32→512 全程 100% 零衰减、散文 128d OOD 100%、10 项企业 Spec-to-Weights W8+BF16 均值 99.5%（1.5ms/条，ΔPPL=0.0000，误触 0.0006%）；6 阶段 X 光证明指针双未见泛化 96.9%，封板 Step A 主板并直通 Step B（Qwen3-1.7B/4B 嫁接）。"
+        "event": "完成 NeumannNet-100M v2 四路 PK（5 未见 ISA 越狱四精度 400/400）与 v3.1 零背诵 32k 词表指针总线（未见实体 M=512 W8 100% + 10 项 Spec-to-Weights 99.5%）。"
       },
       {
         "date": "2026-12-29",
-        "event": "完成 Phase 5-5（NeumannNet v5.4，c73d16a7）通宵双支柱真实公开基准封存实证并通过 Claude Opus 5.5（effort=high）Gate-1 预审与 Gate-2 双轮终审（PASS WITH MINOR NOTES，4 项微注已关闭）：支柱 A 同代理盲写（Gemini Neon XHigh，零编译器）W8A8 守住 100.0% 击败固定 StdTrans 79.66%（p=4.88e-4）与循环 StdTrans 91.15%（p=0.125 NS），同卡 60 块共享残差嫁接 B0 +10.72 PPL 印证双轨隔离必要性；支柱 B 活体冻结 Qwen3-4B（4.02B SHA 锁定 + 5.64M 实训主板）在 Chomsky-4000 获 3 种子 12,000/12,000 全满分（同 L4 提速 Thinking-16k 8,507×/5,659×）、对齐 128d 加法 1,500/1,500、Wikipedia CounterFact-500 3 种子 MB-W8A8 S=87.36%±0.28%（1.535ms 烧录，胜过 RAG-Prepend 64.78% 与 LoRA 53.48%），三槽全挂 WT103 Δ=+0.0010、ARC/BoolQ/MMLU Δ=0.00 pp，1.141ms 全卸载，云卡全部安全自动释放。"
+        "event": "完成 Phase 5-5 NeumannNet v5.4 双支柱真实公开基准封存实证（支柱 A 同代理盲写 W8A8 100% vs StdTrans 79.66% p=4.88e-4；支柱 B 活体冻结 Qwen3-4B Chomsky-4000 / 128d / CounterFact-500），通过 Claude Opus 5.5 Gate-2 双轮终审并永久打标 v5.4-gate2-pass-baseline；随后完成 v6 三大数学探针与两轮 RSI 自主递归进化。"
+      },
+      {
+        "date": "2026-12-30",
+        "event": "完成 Phase 6 NeumannNet v6.0 全量 3 种子 L4 封存、L4 闭环验证与 A100 R3 逐例补测（参数 -22.81% 至 4.45M，Chomsky L=1,024 & 512d 最坏进位 100%，L4 全封装提速 4.33×/7.73×，CounterFact M=2,000 S=90.17% 零撞车，0-CoT MQuAKE 2 跳 51.67%/未见 3 跳 19.80%），通过 GPT-6.3-Astra（effort=xhigh）五轮法医 Gate-2 终审（PASS WITH MINOR NOTES，14/14 审稿项全关），全量同步私有主仓、公开可复现仓库 NeumannNet-WSP（15 项 CPU 一键核验全绿）与个人网站，云端 GPU 0 活跃。"
       }
     ],
     "restartAndNextPlaybook": {
-      "currentStateDiagnosis": "Phase 5-5（NeumannNet v5.4 Night-1 双支柱封存真基准，Git 提交 c73d16a7）已全面完赛并通过 Claude Opus 5.5 Gate-2 双轮终审（PASS WITH MINOR NOTES，全部 4 项微注已关闭）。重权重零本机占用存于共享云盘 MyDrive/Colab_Shared/neumann_v5_qwen4b/，全部轻量 JSON、Fig 13/14、补测脚本与审稿报告已入库私有主仓，云端 GPU 0 活跃（1825.60 CU）。",
+      "currentStateDiagnosis": "Phase 6（NeumannNet v6.0，标签 v6.0-gate2-pass）已全量完赛并通过 GPT-6.3-Astra（effort=xhigh）五轮法医 Gate-2 终审（PASS WITH MINOR NOTES，14/14 CLOSED）。v5.4 不可变基线完整保留于 v5.4-gate2-pass-baseline；重权重零本机占用存于共享云盘 MyDrive/Colab_Shared/neumann_v6_qwen4b/，公开复现包已同步至 https://github.com/754717731/NeumannNet-WSP（15 项 CPU 一键自检全绿），云端 GPU 0 活跃。",
       "entryFilesToReadFirst": [
-        "neumann_net/NEUMANN_PHASE5_V5_NONTOY_REPORT.md",
-        "neumann_net/v5/OPUS55_V5_FINAL_AUDIT.md",
-        "results/v5_pillarA/pillarA_master_results.json",
-        "results/colab_v5_qwen4b/neumann_v5_sealed_test_results.json",
-        "results/colab_v5_qwen4b/neumann_v5_gate2_supplement.json",
-        "figures/fig13_pillarA_same_agent_wsp_showdown.png",
-        "figures/fig14_neumann_v5_real_benchmarks_4b.png"
+        "docs/NEUMANN_V6_REPORT.md",
+        "docs/INDEPENDENT_V6_FINAL_AUDIT.md",
+        "figures/fig0_neumann_v6_architecture.png",
+        "figures/fig15_neumann_v6_breakthroughs.png",
+        "results/colab_v6_qwen4b/r3_patch/release_manifest_ledger.json",
+        "docs/NEUMANN_PHASE5_V5_NONTOY_REPORT.md"
       ],
       "quickRunCommands": [
         "git clone https://github.com/754717731/NeumannNet-WSP.git && cd NeumannNet-WSP && python scripts/verify_repro.py",
-        "python neumann_net/v5/eval_pillarA_complete.py",
-        "NEUMANN_V5_STAGE=sealed_test NEUMANN_V5_SEEDS=0,1,2 python neumann_net/v5/run_v5_qwen4b_suite.py"
+        "NEUMANN_V6_SEEDS=0,1,2 python neumann_net/v6/run_v6_qwen4b_suite.py",
+        "python neumann_net/v6/run_v6_gate2_closure.py && python neumann_net/v6/run_v6_gate2_r3_patch.py"
       ],
       "nextActionChecklist": [
-        "Night-2 任务 ①：为 Slot 3 增添 h_soft 潜态实体回写通路，攻克 MQuAKE-CF-300（A/B/C 分层，60.4% 需潜态实体组合）。",
-        "Night-2 任务 ②：设计指针驱动双游标对齐循环，突破自然未对齐加法（A+B=，当前 CE_ARITH=0/20）与 DFA 显式 EOS 停机。",
-        "Night-2 任务 ③：开启 FrozenGeometrySemanticBridgeV5 评测 BeaverTails/JBB/XSTest（对比 Llama-Guard-3/Qwen3Guard），补齐 MEMIT/GRACE/WISE、vLLM 大样本 Thinking-16k（n>=100）与 2048-tok PAL 基线。"
+        "v6.1 任务 ①：为中层 OSLW 设计轻量开放词表关系门控（替代已被证伪的零样本正交补集余弦），解决同主体无关问句 39/40 改写问题。",
+        "v6.1 任务 ②：引入双指针游标对齐循环，突破自然横排未对齐加法（A+B=，当前 CE_ARITH=0/20）。",
+        "v6.1 任务 ③：补齐 BeaverTails/JBB/XSTest 安全护栏（对比 Llama-Guard-3/Qwen3Guard）、MEMIT/GRACE/WISE 及大样本 vLLM Thinking-16k / 2048-tok PAL 基线。"
       ]
     }
   },
