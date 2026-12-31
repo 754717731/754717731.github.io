@@ -159,36 +159,45 @@
       "titleEn": "Programmable-by-Design Neural Von Neumann Architecture & Closed-Form WSP Platform",
       "subtitle": "NeumannNet v6.0（GPT-6.3-Astra 五轮终审 14/14 PASS）：省 22.8% 参数解锁 L=1024/512d 满分与 7.73× 全栈提速 + 2,000 维基热改 S=90.2% + 0-CoT MQuAKE 2/3 跳 51.7%/19.8%",
       "category": "ai-research",
-      "status": "milestone",
-      "statusText": "阶段里程碑",
-      "progress": 99,
-      "updatedAt": "2026-12-30",
+      "status": "completed",
+      "statusText": "已结题 · v6.1 终审 PASS · 顶会论文成稿",
+      "progress": 100,
+      "updatedAt": "2026-12-31",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
-      "summary": "本项目围绕权重空间编程（WSP）底层硬件矛盾完成六阶段全栈科研闭环，最新 Phase 6（NeumannNet v6.0，独立分支与主线已合入标签 v6.0-gate2-pass；immutable v5.4 基线永久锁标 v5.4-gate2-pass-baseline）在不新增任何可训练参数的前提下提出三大第一性原理代数算子升级，将可训练主板参数净削减 -22.81%（5.77M→4.45M，仅占冻结 40.2 亿参数 Qwen3-4B 的 0.1107%；额外使用 17.25 MB FP32 OSLW 缓冲），彻底消除全链路最后 1 处 FP32 算术岛（Native BF16 活跃路径 0 次 upcast），并通过最新旗舰独立对抗审稿人 GPT-6.3-Astra（effort=xhigh）五轮法医级 Gate-2 终审（PASS WITH MINOR NOTES，全部 14/14 审稿项 F01–F14 CLOSED，30/30 发行哈希与全部逐例原始日志核验无误）。【升级 1 · O(log2 T) 倍增半群扫描与 Kogge-Stone 超前进位】：用 10 步并行倍增取代 v5.4 的 O(T) 定长移位，在活体冻结 Qwen3-4B 上零重训直接攻破 Chomsky L=512..1024（160/160 vs v5.4 0/160）与 512 位最坏全链进位 999…9+1（5/5 vs v5.4 0/5），同卡 L4 全封装端到端提速 4.33×（BF16，369→85 ms）/ 7.73×（MB-W8A8，907→117 ms，纯核心 29.9×）。【升级 2 · 零参数规范哈达玛多宽扫描（-1.32M 参数）】：删除 v5.4 的 1.32M 词跨度指针网络，用确定性词表规范化多宽哈达玛扫描将维基百科 CounterFact 从 500 条扩至 2,000 条零撞车且省 31.5% 槽行（M=500 minH=92 / M=2,000 minH=52，0 冲突），3 种子 MB-W8A8 调和分 S 升至 90.21%±0.15%（M=500，+2.85 pp，PS +6.03 pp）与 90.17%±0.15%（M=2,000），34 关系分层误触 SSDR 仅 4/340（1.18%），全链路首/中/尾单记录精准删除剩余 499/499 误差 0.000000。【升级 3 · 严格因果中层正交子空间潜态回写 OSLW】：在递归清洗零重叠 3,200 实体上拟合 L8/L12/L16 正交实体子空间（10 组零交集），在预冻结全量槽与严格词边界防否定判分下（1,768 次逐例可复算），将 0-CoT MQuAKE Cat-B 多跳推理从实测 v5.4 的 2.08%（2 跳）/ 0.99%（未见 3 跳）跃升至 51.67%（124/240，条件集 69.94%，p=9.18e-35）与 19.80%（40/202，条件集 54.69%，p=7.28e-12），前缀因果差 0.000000；四槽含活跃 OSLW 并发挂载下通用语料退化极小（ΔWT103 +0.0458、ΔFineWeb +0.0222、ARC -0.20 pp、BoolQ/MMLU 0.00 pp，1.88 ms 零残差卸载），同时诚实披露同主体无关提问 39/40 改写边界。全部 v6.0 + v5.4 可复现代码、9 份锁哈希清单、逐例 JSONL 证据、矢量架构图与 15 项 15 秒 CPU 一键核验脚本已公开于 https://github.com/754717731/NeumannNet-WSP 。",
+      "summary": "本项目完成面向权重空间编程（WSP）的专用双轨神经冯·诺依曼架构 NeumannNet 全七阶段闭环（v5.4→v6.0→v6.1 结题封板，标签 v6.1-camera-ready），通过旗舰独立对抗审稿人 GPT-6.3-Astra（effort=xhigh）四轮法医级 Gate-2 终审（PASS，11/11 项全部 CLOSED；139 份传递账本与 53/53 逐例 JSONL 轨迹零误差，20 项只读 CPU 自检 9.5 秒全通）。核心突破涵盖四大零可训练参数代数算子：（1）O(log₂ L) 倍增半群并行扫描与 Kogge-Stone 超前进位（Chomsky L≤1,024 与 512 位最坏进位 100% 满分，A100-40GB bs=1 单遍 68.9–168.5 ms vs A100-80GB Thinking-16k 25.0%/12.5%/0.0% 严格准确、PAL-2048 外部沙箱）；（2）零参数规范哈达玛扫描与 257/257 精确整数海明门（CounterFact M=2,000 首词偏好调和分 S 达 90.17% Qwen / 91.51% Llama，同卡 A100 槽安装 2.14 ms / 端到端 3.04 s 碾压 AlphaEdit 686.3 s，0 顺序漂移、499/499 精确逻辑删除）；（3）递归 10 路零重叠清洗 3,200 实体正交子空间回写 OSLW 与（4）零可训练参数严格因果 L0 局部窗口关系门控 RG-OSLW v2（冻结 dev-60 阈值，在严格零实体重叠盲测集 mq_2h_disj179 与 mq_3h_disjoint202 统一公共掩码下达 60.71%/39.06%，1.74×–2.27× AlphaEdit，McNemar p=8.17e-5 / 5.19e-4；全新未见模板无关题改写由 39/40 压至 0/40 短题、2/40 长题，中段/全段对抗因果 0/40 门控失配，四槽并发 ΔWT103=+0.0044、ARC/BoolQ/MMLU 全 0.00% 退化）。全套范式以 0.0747% 活跃主板参数无损迁移至 80.3 亿参数 Llama-3.1-8B-Instruct（100% L≤1,024/512d、CF-2k 91.51%、盲测 2 跳 55.56%、全新短/长题 0/40 与 1/40、四槽并发 QA 全 0.00% 退化、2.03 ms 零残差卸载）。已交付双盲顶会 Word 论文（36 篇核真文献、4 幅出版级高清图、5 张三线表）与 ICLR/NeurIPS/TMLR 投稿方案，完整可复现代码与 20 项只读核验脚本已公开于 https://github.com/754717731/NeumannNet-WSP 。",
       "highlights": [
-        "减法式三大代数升级（主板可训练参数净减 -22.81% 至 4.45M = 0.11% 底座，Native BF16 活跃路径 0 次 FP32 升精），通过 GPT-6.3-Astra（effort=xhigh）五轮法医级 Gate-2 终审（PASS WITH MINOR NOTES，14/14 审稿项全关，30/30 发行哈希与全部逐例日志核真）",
-        "升级 1（O(log2 T) 倍增半群 + Kogge-Stone）：零重训直接攻破 Chomsky L=1,024（160/160 vs v5.4 0/160）与 512 位最坏全链进位 999…9+1（5/5 vs 0/5），同卡 L4 全封装端到端提速 4.33×（BF16）/ 7.73×（MB-W8A8，纯核心 29.9×）",
-        "升级 2（零参数规范哈达玛多宽扫描，砍 1.32M 参数）：CounterFact 扩至 M=2,000 零撞车且省 31.5% 槽行（minH=92/52），3 种子 W8A8 S=90.21%/90.17%（超 v5.4 +2.85 pp，PS +6.03 pp），34 关系 SSDR 仅 4/340（1.18%），全链路首/中/尾单记录删除余 499/499 误差 0.000000",
-        "升级 3（严格因果中层正交子空间回写 OSLW，递归去重 3,200 实体 10 组零交集）：0-CoT MQuAKE Cat-B 2 跳从 v5.4 2.08% 跃至 51.67%（条件 69.94%，p=9.18e-35），未见 3 跳从 0.99% 跃至 19.80%（条件 54.69%，p=7.28e-12），四槽并发 ΔWT103 +0.0458 / ARC -0.20 pp（诚实披露同主体无关题 39/40 影响）；开源仓库 https://github.com/754717731/NeumannNet-WSP 一键 15 项 CPU 自检全绿"
+        "GPT-6.3-Astra (effort=xhigh) 独立法医 Gate-2 终审无条件 PASS（11/11 CLOSED，139 份传递哈希 + 53/53 逐例 JSONL 轨迹 + 20 项只读 CPU 自检 9.5 秒全通）",
+        "零污染实体隔离盲测（mq_2h_disj179 / mq_3h_disjoint202 统一公共掩码）：RG-OSLW v2 达 60.71%/39.06%（1.74×–2.27× AlphaEdit，p=8.17e-5/5.19e-4），全新短/长无关题改写由 39/40 降至 0/40 与 2/40，中段截断因果 0/40 失配",
+        "2023–2026 顶会强基线同底座大考（AlphaEdit/MEMIT/WISE/IKE/MeLLo-Lite + 三路 W0 验真无截断 Thinking-16k n=100 & PAL-2048 n=180）：CF-2k 90.17% 胜出、A100 槽装 2.14 ms（端到端 3.04 s）、100% 单遍毫秒级算法执行完胜 16k 截断悬崖",
+        "跨家族迁移至冻结 80.3 亿参数 Llama-3.1-8B-Instruct（0.0747% 活跃主板）：100% L≤1,024 & 512d、CF-2k 91.51%、盲测 2 跳 55.56%、全新短/长/异关系 0/40、1/40、4/80、四槽并发 ΔQA 全 0.00%、2.03 ms 卸载",
+        "已交付完整双盲顶会 Word 学术论文（7,426 词、36 篇 1973–2026 核真文献、4 幅 300-DPI 论文图、5 张三线表）及 ICLR/NeurIPS/TMLR 投稿优先级策略"
       ],
       "metrics": [
         {
-          "label": "v6.0 代数减法与全封装提速",
-          "value": "参数 -22.81% (4.45M) · L=1024/512d 100% · L4 4.33×/7.73×"
+          "label": "Gate-2 终审",
+          "value": "PASS 11/11"
         },
         {
-          "label": "CounterFact M=500 / 2,000 (W8A8)",
-          "value": "S=90.21% / 90.17% (minH 92/52) · SSDR 1.18% · 删 1 余 0.0"
+          "label": "L≤1024 & 512d",
+          "value": "100.0%"
         },
         {
-          "label": "0-CoT MQuAKE 2跳 / 未见 3跳 (W8A8)",
-          "value": "51.67% (条件 69.9%) / 19.80% (条件 54.7%) vs v5.4 2.1%/1.0%"
+          "label": "CF-2k S (Q/L)",
+          "value": "90.2% / 91.5%"
         },
         {
-          "label": "双旗舰独立 Gate-2 终审",
-          "value": "GPT-6.3-Astra v6 PASS (14/14) · Opus 5.5 v5.4 PASS"
+          "label": "盲测多跳 vs AE",
+          "value": "1.74×–2.27×"
+        },
+        {
+          "label": "未见无关短题",
+          "value": "0/40 (Q&L)"
+        },
+        {
+          "label": "四槽 ΔARC/BQ/MMLU",
+          "value": "0.00% (双底座)"
         }
       ],
       "techStack": [
@@ -205,72 +214,85 @@
         {
           "title": "五大真实顶会公开基准接入与 18M Transformer+LoRA 建标",
           "done": true,
-          "date": "2026-12-23"
+          "date": "2026-12-23",
+          "current": false
         },
         {
           "title": "同款控变量 4 种 18M 后 Transformer 新架构六关真题出榜",
           "done": true,
-          "date": "2026-12-23"
+          "date": "2026-12-23",
+          "current": false
         },
         {
           "title": "1 亿参数原生双速架构 EngramNet-100M 与普林斯顿 MQuAKE 七关完赛",
           "done": true,
-          "date": "2026-12-23"
+          "date": "2026-12-23",
+          "current": false
         },
         {
           "title": "冻结 Qwen3-0.6B/4B 热插拔 EngramNet v2：全量公平对照、3 种子方差、10 项历史 WSP 考古与 Claude Opus 5.5 双轮对抗审计通过",
           "done": true,
-          "date": "2026-12-24"
+          "date": "2026-12-24",
+          "current": false
         },
         {
           "title": "闭式零反传 Bank C（Prism-EngramNet-4B）攻克单遍零 CoT 隐式多跳 S2F 瓶颈（0.5%→41.0% Free-Gen），完成 7 大模块一次性封存验证与 Opus 5.5 双轮终审 PASS",
           "done": true,
-          "date": "2026-12-25"
+          "date": "2026-12-25",
+          "current": false
         },
         {
           "title": "原生可编程双轨神经冯·诺依曼架构 NeumannNet（Phase 0 物理审计 + Phase 1 21M 两阶段 9 项全 100% + Opus 5.5 三轮审稿收口）",
           "done": true,
-          "date": "2026-12-25"
+          "date": "2026-12-25",
+          "current": false
         },
         {
           "title": "Colab A100-40GB 100M × 2.00B FineWeb-Edu 真实等参缩放实证（NeumannNet 18.814 vs StdTrans 18.808、99.5% 吞吐持平、4 精度×9 项 36/36 全 100% 含 128 位 OOD 与 W8+BF16、四端零落盘闭环自动退卡）",
           "done": true,
-          "date": "2026-12-26"
+          "date": "2026-12-26",
+          "current": false
         },
         {
           "title": "NeumannNet-100M v2 去玩具化云端四路 PK 完赛（通用 Neumann-ISA 5 未见程序越狱 4 精度全 100%、散文 128 位 OOD 全 100%、18 万词误触 0.0061%，并诚实锁定零重叠隐喻与 256 实体顿悟悬崖边界）",
           "done": true,
-          "date": "2026-12-28"
+          "date": "2026-12-28",
+          "current": false
         },
         {
           "title": "NeumannNet-100M v3.1 零背诵 32k 词表指针总线（未见实体 M=512 W8 100% + 10 项 Spec-to-Weights 99.5%）",
           "done": true,
-          "date": "2026-12-28"
+          "date": "2026-12-28",
+          "current": false
         },
         {
           "title": "Phase 5-5 NeumannNet v5.4 脱离玩具化双支柱封存实证（支柱 A 同代理盲写 W8A8 100% vs StdTrans 79.7% + 支柱 B 活体冻结 Qwen3-4B Chomsky-4000/128d/CounterFact-500 + Opus 5.5 Gate-2 双轮终审 PASS WITH MINOR NOTES）",
           "done": true,
-          "date": "2026-12-29"
+          "date": "2026-12-29",
+          "current": false
         },
         {
           "title": "Phase 6 NeumannNet v6.0 三大第一性原理代数升级全量封存 + L4 闭环 + A100 R3 逐例补测 + GPT-6.3-Astra（effort=xhigh）五轮法医 Gate-2 终审 PASS（14/14 审稿项全闭环）并公开开源 NeumannNet-WSP",
           "done": true,
-          "date": "2026-12-30"
+          "date": "2026-12-30",
+          "current": false
         },
         {
           "title": "v6.1 后续攻坚：开放词表中层 OSLW 关系门控（破解同主体无关题 39/40 误触发）、自然横排未对齐加法双指针循环、BeaverTails/JBB/XSTest 安全护栏与 MEMIT/GRACE/WISE 及大样本 vLLM Thinking-16k 对照",
-          "done": false,
-          "current": true
+          "done": true,
+          "current": false
+        },
+        {
+          "title": "v6.1 终版结题封板（v6.1-camera-ready）：零参数 L0 关系门控 RG-OSLW v2 盲测通关、AlphaEdit/MEMIT/WISE/IKE/MeLLo/Thinking-16k/PAL-2048 顶会 SOTA 对决、Llama-3.1-8B 跨底座复现、GPT-6.3-Astra Gate-2 无条件 PASS（11/11 CLOSED）与顶会 Word 论文交付",
+          "done": true,
+          "current": false
         }
       ],
-      "nextStepOrBlocker": "NeumannNet v6.0 已于 2026-12-30 完成 L4 封存套件/闭环验证与 A100 R3 逐例补测，获 GPT-6.3-Astra（effort=xhigh）五轮 Gate-2 终审 PASS WITH MINOR NOTES（14/14 全闭环），私有总仓（tag v6.0-gate2-pass，v5.4 基线永久保留于 v5.4-gate2-pass-baseline）与公开可复现仓库 https://github.com/754717731/NeumannNet-WSP（15 项 CPU 一键核验全绿）均已上线，云端 0 卡空烧。下一步 v6.1 主攻：中层 OSLW 开放关系门控、自然横排加法双游标循环与安全护栏 / MEMIT-GRACE-WISE 对照。",
+      "nextStepOrBlocker": "课题已 100% 正式结题封板（v6.1-camera-ready，0 卡在跑、0 漏洞）；下一步可直接按 paper/VENUE_RECOMMENDATIONS.md 将 Word 论文转排为 ICLR 2027 / NeurIPS / TMLR 官方 LaTeX 模板投稿。",
       "repoUrl": "https://github.com/754717731/NeumannNet-WSP",
       "repoVisibility": "public",
       "suggestedRepoUrl": null,
-      "heroMetric": {
-        "value": "L=1024 · CF 90.2% · 2H 51.7%",
-        "label": "NeumannNet v6.0（-22.8% 参数，GPT-6.3-Astra PASS 14/14）"
-      },
+      "heroMetric": "100% L≤1024/512d · CF-2k S=90.2%/91.5% · 1.74×–2.27× AlphaEdit · Gate-2 PASS 11/11",
       "visibility": "public"
     },
     {
