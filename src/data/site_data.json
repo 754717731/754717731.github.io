@@ -162,7 +162,7 @@
       "status": "completed",
       "statusText": "已结题 · v6.1 终审 PASS · 顶会论文成稿",
       "progress": 100,
-      "updatedAt": "2026-12-31",
+      "updatedAt": "2027-01-01",
       "featured": true,
       "accent": "indigo",
       "priority": 99,
@@ -172,7 +172,8 @@
         "零污染实体隔离盲测（mq_2h_disj179 / mq_3h_disjoint202 统一公共掩码）：RG-OSLW v2 达 60.71%/39.06%（1.74×–2.27× AlphaEdit，p=8.17e-5/5.19e-4），全新短/长无关题改写由 39/40 降至 0/40 与 2/40，中段截断因果 0/40 失配",
         "2023–2026 顶会强基线同底座大考（AlphaEdit/MEMIT/WISE/IKE/MeLLo-Lite + 三路 W0 验真无截断 Thinking-16k n=100 & PAL-2048 n=180）：CF-2k 90.17% 胜出、A100 槽装 2.14 ms（端到端 3.04 s）、100% 单遍毫秒级算法执行完胜 16k 截断悬崖",
         "跨家族迁移至冻结 80.3 亿参数 Llama-3.1-8B-Instruct（0.0747% 活跃主板）：100% L≤1,024 & 512d、CF-2k 91.51%、盲测 2 跳 55.56%、全新短/长/异关系 0/40、1/40、4/80、四槽并发 ΔQA 全 0.00%、2.03 ms 卸载",
-        "已交付完整双盲顶会 Word 学术论文（7,426 词、36 篇 1973–2026 核真文献、4 幅 300-DPI 论文图、5 张三线表）及 ICLR/NeurIPS/TMLR 投稿优先级策略"
+        "已交付完整双盲顶会 Word 学术论文（7,426 词、36 篇 1973–2026 核真文献、4 幅 300-DPI 论文图、5 张三线表）及 ICLR/NeurIPS/TMLR 投稿优先级策略",
+        "视觉跨模态拓展 v7.1（冻结 ViT-B/16 & YOLO11m）：Neon/Carbon 盲写 4 规则并发 W8A8 稳守 100%（普通残差网络崩至 65%~69%），ImageNet 4 类退化零反传修补 +15.5pp 且 800 张未改动 ImageWoof 类 0.00% 遗忘，YOLO 实景 704 框挂载 Neon 权重达 99.86%"
       ],
       "metrics": [
         {
@@ -284,6 +285,11 @@
         },
         {
           "title": "v6.1 终版结题封板（v6.1-camera-ready）：零参数 L0 关系门控 RG-OSLW v2 盲测通关、AlphaEdit/MEMIT/WISE/IKE/MeLLo/Thinking-16k/PAL-2048 顶会 SOTA 对决、Llama-3.1-8B 跨底座复现、GPT-6.3-Astra Gate-2 无条件 PASS（11/11 CLOSED）与顶会 Word 论文交付",
+          "done": true,
+          "current": false
+        },
+        {
+          "title": "跨模态视觉分支 v7.1（NeumannNet-Vision，分支 branch/post-v6.1-next）：将双轨主板拓展至冻结 ViT-B/16（ImageNet-1K）与 YOLO11m（COCO128），完成 Qwen-7B / Gemini Carbon / Gemini Neon 三大家族盲写 WSP 实测（单任务 Neon/Carbon 均 100%，4 规则并发 W8A8 下普通网络崩至 65.0%/69.4% 而 NeumannNet-Vision 稳守 100.0%）；ImageNet 4 类光学退化零反传修补 +15.54pp 且 800 张未改动 ImageWoof 名犬类 0.00pp 遗忘（100% 严格零漂移）；YOLO11m 704 真实框直接挂载 Neon/Carbon 盲写权重达 99.86%（W8A8，热换 0.78ms）",
           "done": true,
           "current": false
         }
